@@ -4,7 +4,7 @@ Ces instructions ne valent que pour le dépôt du modèle. Ce fichier ne figure 
 
 - **Projet** : le modèle de projet. C'est le point de départ des projets de l'équipe : méthode Claude Code, skills, hooks, CI, dev container, direction artistique et kits. Le skill `bootstrap` le rend dans chaque projet.
 - **`CLAUDE.md` est un seed** : ses `{{…}}` restent tels quels ici, car le rendu les remplace dans chaque projet. Ne les remplis pas et n'y ajoute rien de propre au modèle : ça va dans ce fichier.
-- **Jalon en cours** : **v1 — modèle utilisable**. Il remplace `{{CURRENT_MILESTONE}}` de `CLAUDE.md`  : `gh issue list --milestone "v1 — modèle utilisable"`.
+- **Jalon en cours** : **v1 — modèle utilisable**. Il remplace `{{CURRENT_MILESTONE}}` de `CLAUDE.md` : au changement de jalon, on modifie cette ligne-ci, jamais `CLAUDE.md`. Issues du jalon : `gh issue list --milestone "v1 — modèle utilisable"` en local ; en session cloud, `gh api 'repos/ThibAuResto/project-template/issues?milestone=<n°>&state=open'` (n° via `gh api repos/ThibAuResto/project-template/milestones`).
 
 ## Commandes
 - Avant une PR : `tools/ci/local-checks.sh "<titre>"` après un `git fetch origin main`, puis `template/test/selftest.sh` (rendu toutes options puis aucune, hooks, commitlint ; workflow `Modèle` en CI).
