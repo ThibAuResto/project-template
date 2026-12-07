@@ -1,6 +1,7 @@
 # Project dev container (docs/adr/0002-devcontainer.md): the shared tooling and Chrome for documents
 # and slides. Each language of the project adds its toolchain here (skill add-language).
-# Versions are pinned here and kept equal to CI (.github/workflows/), checked by tools/ci/check-versions.sh.
+# Versions are pinned here. CI reads bun and uv from this file (tools/ci/pinned-version.sh); other tools
+# repeated in .github/workflows/ are kept equal, checked by tools/ci/check-versions.sh.
 # Debian, not Ubuntu: its `chromium` package is a real one (Ubuntu's is a snap), for arm64.
 # Images pinned by tag and digest, bumped by Dependabot (docker ecosystem). Dependabot only
 # rewrites FROM lines, so tools come from named stages, not `COPY --from=<image>`.
