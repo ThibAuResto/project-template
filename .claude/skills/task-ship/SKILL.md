@@ -7,7 +7,7 @@ description: Termine l'issue en cours du projet, de bout en bout — critères, 
 
 Le point d'entrée **unique** de fin de tâche. L'utilisateur le tape, ou `/task-start <n°> auto` le lance avec l'argument `auto` ; ne le lance jamais de toi-même en dehors de ce cas. Tu enchaînes les étapes ci-dessous dans l'ordre, sans lancer d'autre skill réservé à l'utilisateur (`/task-start`, `/ship`).
 
-**Mode `auto`** : seule l'étape e change (constats corrigés sans demander). Tout le reste tient : un critère non rempli ou une vérification en échec arrête la chaîne, jamais de `--no-verify` ni de vérification contournée, jamais de merge. **Une question, et tu t'arrêtes** : une information manque ou un point est ambigu → tu la poses à l'utilisateur, avec ta recommandation, au lieu de deviner.
+**Mode `auto`** : seule la revue change (étape e, constats corrigés sans demander, et sa trace dans le corps de la PR, étape d). Tout le reste tient : un critère non rempli ou une vérification en échec arrête la chaîne, jamais de `--no-verify` ni de vérification contournée, jamais de merge. **Une question, et tu t'arrêtes** : une information manque ou un point est ambigu → tu la poses à l'utilisateur, avec ta recommandation, au lieu de deviner.
 
 Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le poste local, git et gh dans WSL, les vérifications et la génération des supports dans le dev container. Le numéro d'issue est dans le nom de la branche (`<type>/<n°>-<slug>`) ; en session cloud (branche `claude/…`), dans le `Closes #n` des commits ou de la PR.
 

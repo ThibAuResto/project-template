@@ -22,7 +22,7 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement »). Le jalon en 
 
 ## Mode autonome : `/task-start <n°> auto`
 
-Le même chemin, sans repasser par l'utilisateur entre les étapes. Il n'intervient que pour répondre aux questions, pour le feu vert du plan et pour le merge.
+`auto` et `go` ne sont reconnus qu'après un numéro d'issue ; en cas de doute (description libre qui finit par ces mots), demande. Le même chemin, sans repasser par l'utilisateur entre les étapes. Il n'intervient que pour répondre aux questions, pour le feu vert du plan et pour le merge.
 
 - **Une question, et tu t'arrêtes.** Dès qu'une information manque ou qu'un point est ambigu (comportement attendu, nom, texte, seuil, choix entre deux options, décision produit), arrête-toi et pose la question, avec ta recommandation marquée comme telle. **Ne devine pas et ne déduis pas** pour avancer. Après la réponse, reprends là où tu t'étais arrêté. Une issue `product` suit l'étape 6 telle quelle : rien n'y est autonome.
 - **Plan** (étape 7) : c'est le modèle de la session qui l'écrit, pas un sous-agent. Fais-le relire par l'outil `advisor` s'il est disponible ; sinon, relis-le toi-même contre les critères de l'issue et dis que l'advisor manquait. Tiens compte de la relecture, puis montre le plan.
