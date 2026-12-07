@@ -1,10 +1,10 @@
 ---
 name: task-start
-description: Démarre le travail sur une issue GitHub du projet — choisit ou crée l'issue, la rattache au jalon en cours, crée la branche depuis main à jour, propose un plan. Utiliser au début de chaque session de code, avec un numéro d'issue, ou sans pour choisir la prochaine.
+description: Démarre le travail sur une issue GitHub du projet — choisit ou crée l'issue, la rattache au jalon en cours, crée la branche depuis main à jour, propose un plan. Utiliser au début de chaque session de code, avec un numéro d'issue, ou sans pour choisir la prochaine. Avec `auto`, enchaîne jusqu'à la PR verte.
 disable-model-invocation: true
 ---
 
-# /task-start [n° | description]
+# /task-start [n° | description] [auto [go]]
 
 Lance les commandes comme le dit `CLAUDE.md` (« Environnement »). Le jalon en cours est nommé dans `CLAUDE.md` (« Le quoi faire maintenant »).
 
@@ -19,3 +19,14 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement »). Le jalon en 
 6. **Issue `product`** (question produit ou de stack à trancher) : pas de plan de code. Lance `/grilling` sur la question de l'issue, avec les règles « Séance de décision » de `CLAUDE.md` (rien de tranché à la place de l'utilisateur, point d'étape sur l'issue après chaque série). Une fois la réponse tranchée, propose le texte à écrire dans le doc concerné de `docs/` (ou un ADR) et attends le feu vert. Une fois le doc écrit, l'utilisateur tape `/task-ship` pour livrer : n'ouvre pas la PR toi-même.
 7. **Plan** : fichiers touchés, étapes, tests prévus, comment on vérifiera (navigateur, supports régénérés, CI). Rappelle le périmètre : ce qui est **hors** de l'issue sera parqué avec `/idea`.
 8. Attends le feu vert avant de coder. À la fin du travail, c'est `/task-ship` qui vérifie, livre et ouvre ou met à jour la PR.
+
+## Mode autonome : `/task-start <n°> auto`
+
+Le même chemin, sans repasser par l'utilisateur entre les étapes. Il n'intervient que pour répondre aux questions, pour le feu vert du plan et pour le merge.
+
+- **Une question, et tu t'arrêtes.** Dès qu'une information manque ou qu'un point est ambigu (comportement attendu, nom, texte, seuil, choix entre deux options, décision produit), arrête-toi et pose la question, avec ta recommandation marquée comme telle. **Ne devine pas et ne déduis pas** pour avancer. Après la réponse, reprends là où tu t'étais arrêté. Une issue `product` suit l'étape 6 telle quelle : rien n'y est autonome.
+- **Plan** (étape 7) : c'est le modèle de la session qui l'écrit, pas un sous-agent. Fais-le relire par l'outil `advisor` s'il est disponible ; sinon, relis-le toi-même contre les critères de l'issue et dis que l'advisor manquait. Tiens compte de la relecture, puis montre le plan.
+- **Feu vert** (étape 8) : on l'attend toujours, sauf si l'utilisateur l'a levé pour cette issue en tapant `/task-start <n°> auto go`. Le plan est alors montré, puis exécuté sans attendre. Rien n'est enregistré : la levée ne vaut que pour cette commande.
+- **Implémentation** : confie-la à un sous-agent plus léger, avec l'outil Agent et `model: "sonnet"`. Il démarre sans contexte : son prompt contient le plan validé en entier, les fichiers à toucher, les règles de `CLAUDE.md` qui s'y appliquent, et ses limites (pas de commit, pas de push, pas de PR, rien hors du plan). **Il ne devine rien** : à la première question ou ambiguïté, il s'arrête et la renvoie ; tu la poses à l'utilisateur, puis tu relances le sous-agent avec la réponse. Relis ensuite son travail (diff, tests) avant de livrer.
+- **Design** (écran, composant, DA, animation) : pas de sous-agent générique. Passe par le skill `impeccable` et ses sous-agents (`impeccable-finish-reviewer`, `impeccable-motion-reviewer`…), et `da` pour la direction artistique. **Tout choix visuel est posé à l'utilisateur** (piste, palette, typographie, variante) : comme à l'étape 2 de `da`, tu proposes, il choisit.
+- **Livraison** : lance `/task-ship auto` (skill `task-ship`, argument `auto`). Il vérifie, livre, corrige les constats de la revue sans demander, et surveille la CI. Il ne merge jamais.
