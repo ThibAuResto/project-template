@@ -32,7 +32,7 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le post
 
 ## c. Commit et push
 
-- Commits conventionnels, en anglais, avec les lignes d'attribution prévues. Pas de `.env`, pas de clé, pas d'aperçu `*.png` ni de `slides.pdf` (ignorés par git).
+- Commits conventionnels, en anglais, sans signature Claude (voir `method.md`). Pas de `.env`, pas de clé, pas d'aperçu `*.png` ni de `slides.pdf` (ignorés par git).
 - En session cloud (branche `claude/…`), au moins un commit porte `Closes #<n°>` : sinon, ajoute-le au corps du prochain commit.
 - `git push -u origin <branche>`.
 
@@ -40,7 +40,7 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le post
 
 - **Pas de PR ouverte** pour la branche (`gh pr view --json number`) : `gh pr create --base main --title "<titre prévu>"`.
 - **PR déjà ouverte** : mets-la à jour avec `gh pr edit` (titre et corps).
-- Corps en français : résumé, critères de l'issue cochés (avec comment chacun a été vérifié), comment tester, `Closes #<n°>`, puis la ligne « Generated with Claude Code ». Écris-le dans `.git/gh-body.md` (voir `CLAUDE.md`), **relis le fichier** avant `gh pr create --body-file` ou `gh pr edit --body-file`, et si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
+- Corps en français : résumé, critères de l'issue cochés (avec comment chacun a été vérifié), comment tester, `Closes #<n°>`, sans signature Claude. Écris-le dans `.git/gh-body.md` (voir `CLAUDE.md`), **relis le fichier** avant `gh pr create --body-file` ou `gh pr edit --body-file`, et si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
 
 ## e. Revue
 

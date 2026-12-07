@@ -5,6 +5,11 @@
       "mcp__context7__query-docs"
     ]
   },
+  "attribution": {
+    "commit": "",
+    "pr": "",
+    "sessionUrl": false
+  },
   "enabledPlugins": {
     "ponytail@ponytail": true,
     "claude-code-setup@claude-plugins-official": true,

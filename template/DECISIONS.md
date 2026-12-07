@@ -1,0 +1,62 @@
+# Décisions de création du modèle
+
+Décisions prises pendant le grilling de création du modèle (issue #2, phases 1 à 4). Elles font foi pour la v1. Une décision qui change passe par une issue `product`, puis par une mise à jour de ce fichier dans la même PR.
+
+Ce fichier ne sert qu'au dépôt du modèle : il ne figure pas dans `template/manifest.yml` et ne part dans aucun projet. Les numéros (Q1…) sont ceux du grilling.
+
+## Contenu du modèle
+
+- **Q1 Langue** : modèle en français, code en anglais. Pas de paramètre de langue.
+- **Q2 Stack** : aucun langage livré. Quand le projet choisit sa stack (grilling puis ADR), le skill `add-language` l'ajoute (Q22).
+- **Q3 Front web** : question posée au démarrage (`HAS_WEB_FRONT`). Si oui : `modern-web-guidance` et son hook, les skills d'Emil, les règles navigateur (`.claude/web.md`) et `launch.json`.
+- **Q4 Données personnelles** : question posée au démarrage (`HAS_PERSONAL_DATA`). Si oui : `gdpr-data-handling`, `.claude/privacy.md` et le squelette `docs/07-privacy.md`. La nLPD (Suisse) n'est pas une option : elle a sa section dans `07-privacy.md`.
+- **Q6 Équipe** : question solo ou équipe (`HAS_TEAM`), avec les membres (login, rôle) en paramètre. En solo, pas de synthèse hebdomadaire et une version courte de `05-team`.
+- **Q7 Direction artistique** : la DA et les kits (document, slides) sont toujours livrés, avec une DA neutre minimale par défaut.
+- **Q8 Règles et mentions** : `{{LEGAL_NOTICE}}` est facultatif ; la section « Règles du projet » est livrée vide ; le sous-agent `rules-reviewer` reste générique.
+- **Q10 Licence** : question posée au démarrage, « aucune » par défaut.
+- **Q13 DA** : skill `da` léger, qui s'appuie sur `impeccable`, toujours installé.
+- **Q15 Docs** : `01-product`, `02-architecture`, `03-data-model`, `04-glossary`, `05-team`, `06-user-interview`, `07-privacy` (si données personnelles).
+- **Q16 ADR fondateurs** : 0001 (supports en HTML et Marp) et 0002 (dev container). Les ADR du projet commencent à 0003.
+- **Q17 Toujours installés** : `ponytail`, `security-guidance`, `claude-code-setup`, `impeccable`, Context7. Le choix des MCP peut encore changer (#8).
+- **Q19 Dev container** : toujours livré, avec bun, gh, shellcheck, actionlint, Trivy et Chrome.
+- **Q25 Images Docker** : sujet propre au modèle, **bloquant pour la v1** (#3).
+
+## Git, CI et sécurité
+
+- **Q11 Trunk-based** : une seule branche longue, `main`. La préproduction et la production sont des cibles de déploiement, pas des branches. *Décision changée* : la promotion par tag (#7) se fait d'abord dans le modèle, sans attendre le projet d'origine, qui la recevra à sa conversion ou à sa mise à jour.
+- **Q12 Secrets** : gitleaks (règles par défaut) en CI, et `tools/secrets/patterns.txt` prérempli (AWS, GitHub, Stripe, Slack, Anthropic, OpenAI, Google, clés PEM), lu par le hook `pre-commit` et par `guard-secrets.sh`.
+- **Q14 Dépôt GitHub** : le démarrage crée les labels (`idea`, `product`, `bug`, `enhancement`, `documentation`) et le premier jalon.
+- **Q18 Permissions WSL** : hors du dépôt, écrites par `bootstrap` dans `.claude/settings.local.json`.
+- **Q37 Lockfiles** : `guard-lockfiles.sh` contient en dur la liste de tous les lockfiles courants.
+- **Q40 `setup-repo.sh`** : squash seul, labels, premier jalon, ruleset `protect-main` (JSON), case « template » pour le dépôt du modèle. Si GitHub refuse une étape, le script continue et la liste à la fin comme étape manuelle.
+- **Q41 Modèle de PR** : `.github/pull_request_template.md`, court et `managed`.
+- **Q42 Méthode** : jamais de `git stash`, `git reset` ni `git checkout .` pour vérifier quelque chose ; une section « Limites connues » dans `CLAUDE.md`.
+- **Q45 Signature Claude** : pas de `Co-Authored-By`, de `Claude-Session` ni de « Generated with Claude Code » dans les commits et les PR, inutiles et coûteux en tokens. Coupé par `attribution` dans `.claude/settings.json` et rappelé dans `method.md`. Le pied des commentaires GitHub en session cloud reste, car la plateforme l'impose.
+
+## Rendu et mise à jour (phase 3, consigne : rester simple)
+
+- **Q20 Paramètres** : en anglais, sous la forme `{{UPPER_SNAKE}}`. C'est `bootstrap` qui les remplit (questions et valeurs devinées), jamais la main.
+- **Q21 Liste** : paramètres `PROJECT_SLUG`, `PROJECT_TITLE`, `PROJECT_PITCH`, `GITHUB_OWNER`, `GITHUB_REPO`, `CURRENT_MILESTONE`, `TEAM_MEMBERS`, `TRIAGE_OWNER`, `LEGAL_NOTICE`, `LICENSE` ; options `HAS_WEB_FRONT`, `HAS_PERSONAL_DATA`, `HAS_TEAM`. Le garde-fou « hors MVP » renvoie à `docs/01-product.md`.
+- **Q22** : skill `add-language`, lancé quand l'ADR de la stack est accepté.
+- **Q26 Script** : `tools/template/render.ts` (bun, testé) fait le travail mécanique ; le skill pose les questions, lance le script et montre les diffs.
+- **Q27 Extensions** : un projet ne modifie jamais un fichier suivi. Il ajoute ses propres fichiers (`ci-<langage>.yml`, `tools/ci/checks.d/*.sh`).
+- **Q28 Manifeste** : `template/manifest.yml`. `managed` : comparaison à trois (identique à l'ancienne version rendue → remplacé ; sinon diff et choix). `seed` : créé au démarrage, jamais retouché. Absent : jamais lu ni écrit. `when: <OPTION>` pour les fichiers conditionnels.
+- **Q29 Suivi** : `.template-version` (tag semver, une ligne) et `.template-answers.yml` (dépôt source, paramètres, options ; jamais de secret).
+- **Q30 Versions** : tags semver protégés. « Ce qui a changé » = `git log vA..vB` sur les fichiers du manifeste.
+- **Q31 Accès au modèle** : `gh` ou `git clone --branch vX --depth 1` dans un dossier temporaire ; en session cloud, on attache le dépôt du modèle.
+- **Q32 Nouveau projet** : dépôt privé vide créé par `gh api user/repos`, rendu au tag, premier commit propre. Le dépôt du modèle reste coché « template ».
+- **Q33** : le skill `bootstrap` est `managed` et présent dans chaque projet.
+- **Q34 Conversion** : c'est une mise à jour sans ancienne version ; les `seed` existants ne sont jamais remplacés.
+- **Q35 CI du modèle** : rendu dans un dossier temporaire, puis tests des hooks, commitlint, actionlint et recherche des termes interdits.
+- **Q36 `CLAUDE.md`** (seed) importe `@.claude/method.md` (managed), `@.claude/web.md` (si front web) et `@.claude/privacy.md` (si données personnelles) : ni marqueurs ni conditions dans un fichier.
+- **Q38 Variantes testées** : décidé « une seule variante, toutes options à oui ». En pratique, `template/test/selftest.sh` rend aussi la variante sans aucune option (`all-off.yml`).
+- **Q39 Statuts** : la répartition `managed` / `seed` / jamais touché est celle de `template/manifest.yml`.
+- **Q43 Premier projet** : le README explique comment installer `bootstrap` dans `~/.claude/skills/`.
+
+## Projet d'origine
+
+Le modèle est né d'un projet existant. Ces décisions ne concernent que ce projet :
+
+- **Q23** : une partie de ses issues a été déplacée dans le modèle, les autres y sont restées.
+- **Q24** : son issue trunk-based a été réécrite en conséquence.
+- **Q44** : un commentaire sur le flux de promotion y a été posté (anonymisé).
