@@ -80,7 +80,8 @@ fi
 echo "ok"
 
 step "Versions des outils (Dockerfile et workflows)"
-bash tools/ci/check-versions.sh && bash tools/ci/test.sh >/dev/null || fail "Versions des outils"
+bash tools/ci/check-versions.sh || fail "Versions des outils"
+bash tools/ci/test.sh >/dev/null || fail "Versions des outils : tests de check-versions.sh"
 
 # --- 2 bis. tests des hooks Claude Code (même étape que le job « Outillage ») --------
 step "Hooks Claude Code"

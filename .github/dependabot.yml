@@ -31,6 +31,9 @@ updates:
     groups:
       devcontainer:
         patterns: ["*"]
+        # bun et uv à part : leur PR reste rouge tant que les workflows ne suivent pas, et ne doit
+        # pas retenir le digest de l'image de base (correctifs de sécurité Debian)
+        exclude-patterns: ["*bun*", "*uv*"]
 
   # commitlint de la CI : seule source de sa version (tools/commitlint/package.json)
   - package-ecosystem: bun
