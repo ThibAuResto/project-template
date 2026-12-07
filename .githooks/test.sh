@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Tests des hooks git (.githooks/) dans un dépôt jetable. Lancés par tools/ci/local-checks.sh et le job
+# « Supports » de ci.yml. Il faut commitlint installé : bun install --cwd tools/commitlint.
+set -uo pipefail
+root="$(git rev-parse --show-toplevel)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp" || exit 1
+git init -q
+git config user.name test && git config user.email test@example.invalid
+git config commit.gpgsign false
+git config core.hooksPath "$root/.githooks"
+mkdir tools && ln -s "$root/tools/commitlint" tools/commitlint && ln -s "$root/tools/secrets" tools/secrets
+key="AKIA""IOSFODNN7EXAMPLE"   # coupée pour que les gardes ne la voient pas ici
+
+failed=0
+check() {   # nom, code attendu (0 accepté, 1 refusé), fichier, contenu, message
+  printf '%s\n' "$4" > "$3"
+  git add -f "$3"
+  git commit -q -m "$5" >/dev/null 2>&1
+  local got=$?; [ "$got" = 0 ] || got=1
+  if [ "$got" = "$2" ]; then echo "ok   $1"; else echo "FAIL $1 (attendu $2, obtenu $got)"; failed=1; fi
+  git reset -q --hard 2>/dev/null; git clean -qfd -e tools
+}
+
+check "commit conventionnel accepté"   0 a.txt "un" "chore: add a file"
+check "message non conventionnel"      1 b.txt "deux" "added a file"
+check "clé AWS dans le contenu"        1 c.txt "KEY=$key" "chore: add config"
+check "mention AKIA sans clé"          0 d.txt "keys start with AKIA…" "docs: explain keys"
+check "fichier .env indexé"            1 .env "X=1" "chore: add env"
+check ".env.example accepté"           0 .env.example "X=" "chore: add env example"
+mkdir dé && check ".env sous un chemin accentué" 1 dé/.env "X=1" "chore: add env"
+git config color.ui always
+check "clé AWS avec color.ui=always"   1 e.txt "KEY=$key" "chore: add config"
+
+exit "$failed"

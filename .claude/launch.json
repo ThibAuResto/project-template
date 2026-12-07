@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "mockup",
+      "runtimeExecutable": "wsl.exe",
+      "runtimeArgs": [
+        "--",
+        "python3",
+        "-m",
+        "http.server",
+        "4173",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "packages/design"
+      ],
+      "port": 4173
+    }
+  ]
+}

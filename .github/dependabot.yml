@@ -1,0 +1,28 @@
+# Mises à jour hebdomadaires des actions GitHub et de l'outillage, en Conventional Commits (ci:).
+# Les actions sont épinglées par SHA (avec la version en commentaire) : Dependabot les suit.
+# Chaque langage du projet ajoute son entrée (skill add-language), en chore(deps), mineures et
+# correctifs groupés ; une version majeure reste une PR à part.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      actions:
+        patterns: ["*"]
+
+  # commitlint de la CI : seule source de sa version (tools/commitlint/package.json)
+  - package-ecosystem: bun
+    directory: /tools/commitlint
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      commitlint:
+        patterns: ["@commitlint/*"]

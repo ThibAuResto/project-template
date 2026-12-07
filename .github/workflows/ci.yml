@@ -1,0 +1,167 @@
+# Vérifications de chaque pull request et de chaque push sur main.
+# Ici, ce qui est commun à tout projet du modèle (commits, outillage, supports) ; chaque langage
+# du projet a son workflow ci-<langage>.yml (skill add-language). Mêmes vérifications que
+# tools/ci/local-checks.sh.
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]   # le titre de la PR : pr-title.yml
+  push:
+    branches: [main]
+
+permissions: {}   # aucun droit par défaut : chaque job déclare les siens
+
+# Mêmes versions que .devcontainer/Dockerfile : on les monte ensemble (docs/adr/0002-devcontainer.md).
+env:
+  BUN_VERSION: 1.4.5
+  UV_VERSION: 0.12.24
+  SHELLCHECK_VERSION: 0.12.0   # binaire officiel ; SHA-256 dans .devcontainer/Dockerfile et ci-dessous
+  ACTIONLINT_VERSION: 1.7.12   # idem
+  ZIZMOR_VERSION: 1.33.1       # par uvx, comme semgrep : rien à installer
+
+concurrency:
+  # une PR : seule sa dernière exécution compte ; main : une exécution en cours va au bout
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  commits:
+    name: Commits conventionnels
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: commitlint (tools/commitlint, version verrouillée)
+        run: bun install --cwd tools/commitlint --frozen-lockfile
+      - name: Commits de la PR, ou commits poussés sur main
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          commitlint() { tools/commitlint/node_modules/.bin/commitlint --config tools/commitlint/commitlint.config.mjs "$@"; }
+          if [ "$EVENT" = pull_request ]; then
+            commitlint --from "$BASE" --to "$HEAD" --verbose
+          elif git cat-file -e "$BEFORE^{commit}" 2>/dev/null && git merge-base --is-ancestor "$BEFORE" "$AFTER"; then
+            commitlint --from "$BEFORE" --to "$AFTER" --verbose
+          else
+            # nouvelle branche ou force-push : pas d'ancien commit de départ, on vérifie le dernier
+            commitlint --last --verbose
+          fi
+
+  tooling:
+    # Scripts (shellcheck), workflows (actionlint, zizmor) et tests des hooks Claude Code et git.
+    name: Outillage
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: shellcheck (version épinglée, la même que le dev container)
+        run: |
+          # Binaire officiel par URL directe (pas d'API GitHub, donc pas de rate limit), vérifié.
+          curl -fsSL -o /tmp/sc.tar.xz "https://github.com/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz"
+          echo "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754  /tmp/sc.tar.xz" | sha256sum -c -
+          tar -xJf /tmp/sc.tar.xz -C /tmp
+          sudo install "/tmp/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck
+          shellcheck --version
+          git ls-files -z '*.sh' '.githooks/*' | xargs -0 --no-run-if-empty shellcheck
+      - name: actionlint (syntaxe et expressions des workflows ; shellcheck sur les run:)
+        run: |
+          curl -fsSL -o /tmp/al.tar.gz "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  /tmp/al.tar.gz" | sha256sum -c -
+          sudo tar -xzf /tmp/al.tar.gz -C /usr/local/bin actionlint
+          actionlint --version
+          actionlint
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      - name: zizmor (sécurité des workflows)
+        env:
+          # Audits en ligne (tags des actions, avis connus). Risque accepté : zizmor vient de PyPI,
+          # épinglé par version sans hash, et reçoit ce jeton en lecture seule, valable le temps du job.
+          GH_TOKEN: ${{ github.token }}
+        run: uvx "zizmor@${ZIZMOR_VERSION}" .github/workflows
+      - name: Hooks Claude Code (gardes npm, secrets, lockfiles)
+        run: bash tools/claude/hooks/test.sh
+      - name: "Hooks git (.githooks/ : message de commit, secrets indexés)"
+        run: bun install --cwd tools/commitlint --frozen-lockfile && bash .githooks/test.sh
+
+  supports:
+    # Documents (HTML → PDF) et présentations (Marp → HTML) : ils se génèrent sans page qui
+    # déborde, sans police manquante, et da.css correspond à la DA déclarée dans current.css.
+    name: Supports (documents et présentations)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+          fetch-depth: 2   # HEAD^ : base de la PR (commit de fusion) ou commit d'avant sur main (un seul commit par push : squash imposé par protect-main)
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      # docs/deliverables/<slug>/ : une présentation a un slides.md, un document a un index.html sans
+      # slides.md ; un dossier sans l'un ni l'autre (notes, synthèse en Markdown…) n'est pas généré.
+      # Le cas de test du kit de documents (packages/design/kits/document/example/) est généré aussi.
+      - name: Documents
+        env:
+          BROWSER: google-chrome
+        run: |
+          shopt -s nullglob
+          for d in packages/design/kits/document/example docs/deliverables/*/; do
+            d="${d%/}"
+            if [ ! -f "$d/slides.md" ] && [ -f "$d/index.html" ]; then
+              packages/design/kits/document/build-pdf.sh "$d/index.html" --png
+            fi
+          done
+      - name: da.css à jour avec packages/design/current.css
+        run: |
+          git diff --exit-code -- packages/design/kits/document/da.css \
+            || { echo "::error::packages/design/kits/document/da.css ne correspond pas à packages/design/current.css. Relance build-pdf.sh et commite da.css."; exit 1; }
+      - name: Présentations
+        env:
+          BROWSER: google-chrome
+        run: |
+          shopt -s nullglob
+          # Un deck weekly-* est une photo de la semaine : vérifié seulement dans la PR (ou le push
+          # sur main) qui le change.
+          for f in docs/deliverables/*/slides.md; do
+            d="$(dirname "$f")"
+            if [[ "$d" == docs/deliverables/weekly-* ]] \
+              && git diff --quiet HEAD^ HEAD -- "$d"; then
+              echo "$d : inchangé, sauté"
+              continue
+            fi
+            packages/design/kits/slides/build-slides.sh "$f" --png --pdf
+          done
+      - name: PDF et aperçus, à télécharger pour relire
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: supports
+          path: |
+            packages/design/kits/document/example/index.pdf
+            packages/design/kits/document/example/index.png
+            docs/deliverables/*/index.pdf
+            docs/deliverables/*/index.png
+            docs/deliverables/*/index.html
+            docs/deliverables/*/slides.pdf
+            docs/deliverables/*/preview.png
+          if-no-files-found: ignore

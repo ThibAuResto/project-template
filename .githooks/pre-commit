@@ -1,0 +1,16 @@
+#!/bin/sh
+# Ce qui est indexé, sans secret : ni fichier .env (hors .env.example), ni secret aux formats de tools/secrets/patterns.txt. Mêmes règles que la
+# garde Claude Code tools/claude/hooks/guard-secrets.sh ; gitleaks (.gitleaks.toml) revérifie en CI.
+# Seulement grep et git : tourne tel quel dans WSL comme dans le dev container. Sortie brute de git
+# (sans couleur, outil de diff externe ni chemin entre guillemets) : sinon les motifs ne la reconnaissent plus.
+diff() { git -c core.quotePath=false diff --cached --no-color --no-ext-diff --diff-filter=ACMR "$@"; }
+if diff --name-only | grep -E '(^|/)\.env($|\.)' | grep -qv '\.env\.example$'; then
+  echo "pre-commit : un fichier .env est indexé (les secrets restent hors de git) : git restore --staged <fichier>"
+  exit 1
+fi
+patterns="$(git rev-parse --show-toplevel)/tools/secrets/patterns.txt"
+regex=$( [ -f "$patterns" ] && grep -Ev '^[[:space:]]*(#|$)' "$patterns" | tr -d '\r' | paste -sd '|' -)
+if [ -n "$regex" ] && diff -U0 | grep '^+' | grep -Eq -e "$regex"; then
+  echo "pre-commit : un secret (format de tools/secrets/patterns.txt) est indexé : retire-le, il va dans .env"
+  exit 1
+fi

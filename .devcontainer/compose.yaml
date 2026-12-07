@@ -1,0 +1,12 @@
+# Dev container (docs/adr/0002-devcontainer.md). A service the project needs (a database…) is
+# added here, next to dev, by the language or ADR that brings it. Local development only.
+services:
+  dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../..:/workspaces:cached
+    command: sleep infinity
+    # an init process reaps headless Chrome's child processes (no zombies)
+    init: true

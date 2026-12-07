@@ -1,0 +1,65 @@
+/* GÉNÉRÉ par build-pdf.sh depuis packages/design/current.css : ne pas modifier. */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:ital,opsz,wght@0,14..32,400;0,14..32,500;0,14..32,600;0,14..32,700;1,14..32,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;0,8..60,600;1,8..60,400&display=swap");
+/* =========================================================
+   DA NEUTRE · tokens scopés sous .doc
+   La DA par défaut du modèle de projet : sobre, lisible, sans parti pris. Elle sert à faire
+   tourner les kits (documents, présentations, maquette) en attendant la vraie DA du projet,
+   choisie avec le skill `da`. Mêmes noms de tokens que toute DA du projet : les kits ne lisent
+   que ceux-là.
+   ========================================================= */
+
+/* ---------- CLAIR (défaut) ---------- */
+.doc{
+  --bg:#F7F7F8; --surface:#FFFFFF; --surface-2:#EFEFF1;
+  --border:#D9D9DE; --border-strong:#A8A8B0;
+  --text:#17171C; --text-2:#46464F; --text-3:#696973;
+  --accent:#2F5BD3; --accent-text:#2A51BD; --accent-soft:#E7EDFB; --on-accent:#FFFFFF; --accent-hover:#2347A8;
+  --cheer:#F5C518; --on-cheer:#17171C; --cheer-text:#6B5400; --cheer-soft:#FFF4C7;
+  --ok:#1F8A50; --ok-text:#16693C; --ok-soft:#E2F3E9;
+  --ko:#CC3A2F; --ko-text:#A3271E; --ko-soft:#FBE5E2;
+  --partial:#D4802C; --partial-text:#8C4B0E; --partial-soft:#FBEBDA;
+  --estimate:#7D7D86; --estimate-text:#5E5E67;
+  --track:#E4E4E8; --tick:#9C9CA5; --tick-major:#5E5E67; --grid:#EBEBEE;
+  --shadow-pop:0 1px 0 rgba(23,23,28,.04),0 8px 24px -8px rgba(23,23,28,.18);
+  --shadow-sheet:0 1px 2px rgba(23,23,28,.06),0 12px 32px -12px rgba(23,23,28,.16);
+
+  --radius-0:0; --radius-xs:2px; --radius:6px; --radius-lg:10px;
+  --font-display:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-data:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+
+  --fs-display:56px; --fs-h1:30px; --fs-h2:22px; --fs-h3:17px;
+  --fs-body:15px; --fs-small:12px; --fs-label:11px;
+  --fs-data-xl:40px; --fs-data:14px; --fs-data-sm:11px; --fs-ai:16px;
+  --lh-body:22px; --lh-ai:24px;
+
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px; --sp-6:32px; --sp-7:48px; --sp-8:72px;
+  --row-h:40px; --card-pad:20px; --btn-h:36px; --gutter:20px; --track-h:8px; --cell:18px;
+}
+
+/* ---------- SOMBRE ---------- */
+.doc [data-mode="dark"], .doc[data-mode="dark"]{
+  --bg:#131316; --surface:#1B1B20; --surface-2:#24242A;
+  --border:#33333B; --border-strong:#4D4D57;
+  --text:#EDEDF0; --text-2:#B7B7C0; --text-3:#8E8E98;
+  --accent:#8FA8FF; --accent-text:#A6BAFF; --accent-soft:#1E2850; --on-accent:#0D1433; --accent-hover:#A6BAFF;
+  --cheer:#E5C53A; --on-cheer:#17171C; --cheer-text:#EEDD9A; --cheer-soft:#33301A;
+  --ok:#41BE7B; --ok-text:#62D396; --ok-soft:#12301F;
+  --ko:#EF6A5F; --ko-text:#FF8B82; --ko-soft:#3A1715;
+  --partial:#EFA24F; --partial-text:#F5B66E; --partial-soft:#3A2610;
+  --estimate:#8F8F99; --estimate-text:#A0A0AA;
+  --track:#27272D; --tick:#4D4D57; --tick-major:#8E8E98; --grid:#19191D;
+  --shadow-pop:none; --shadow-sheet:none;
+}
+
+/* ---------- Repeindre chaque portée ---------- */
+.doc, .doc [data-mode]{
+  background:var(--bg); color:var(--text);
+  font-family:var(--font-body); font-size:var(--fs-body); line-height:var(--lh-body);
+}
+
+.doc :focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
+
+@media (prefers-reduced-motion:reduce){
+  .doc *{ animation:none !important; transition:none !important; }
+}

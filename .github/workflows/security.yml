@@ -1,0 +1,100 @@
+# Secrets : gitleaks sur tout l'historique (règles par défaut et celles du projet : .gitleaks.toml).
+# Dépendances : bun audit de l'outillage (commitlint) ; chaque langage audite les siennes dans
+# son workflow ci-<langage>.yml (skill add-language).
+# SAST : Semgrep CE (règles du registre semgrep.dev) sur notre code et nos workflows. Pas CodeQL :
+# ses conditions interdisent un dépôt privé sans licence GitHub Advanced Security.
+# Trivy : dépendances vulnérables, mauvaises configurations (Dockerfile…) et secrets du dépôt,
+# en sortie texte (pas de SARIF : code scanning demande la même licence).
+name: Sécurité
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "27 5 * * 1"      # lundi 05:27 UTC : nouvelles règles sur un historique inchangé
+  workflow_dispatch:
+
+permissions: {}   # aucun droit par défaut : chaque job déclare les siens
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gitleaks:
+    name: Secrets (gitleaks)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_VERSION: 8.30.1          # celle de l'action (8.24.3) ignore les [[allowlists]] de .gitleaks.toml
+          GITLEAKS_ENABLE_COMMENTS: false   # le résultat reste dans la vérification, sans droit d'écriture
+
+  audit:
+    name: Dépendances (bun audit)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      BUN_VERSION: 1.4.5     # même version que ci.yml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: commitlint (tools/commitlint/bun.lock)
+        run: bun audit --cwd tools/commitlint
+
+  semgrep:
+    name: SAST (semgrep)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      UV_VERSION: 0.12.24    # même version que ci.yml
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        with:
+          version: ${{ env.UV_VERSION }}
+      # --error : rouge dès un constat ; --metrics=off : rien n'est envoyé à Semgrep hormis le
+      # téléchargement des règles ; p/default couvre les langages courants, quels que soient ceux du
+      # projet. Les skills tiers (.claude/, .agents/) et les docs ne sont pas analysés.
+      - run: >-
+          uvx semgrep@1.185.0 scan --metrics=off --error
+          --config p/default --config p/github-actions
+          --exclude .claude --exclude .agents --exclude docs .
+
+  trivy:
+    name: Vulnérabilités et configuration (Trivy)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TRIVY_VERSION: 0.77.0   # même version que .devcontainer/Dockerfile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+      # Binaire officiel vérifié par SHA-256, pas trivy-action : une action tierce de moins.
+      - name: Trivy (version épinglée, la même que le dev container)
+        run: |
+          curl -fsSL -o /tmp/tv.tar.gz "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          echo "c9504e6ff8184b91e8e7266c84ad8538f76347f1e5488e07cb083855883cd9a6  /tmp/tv.tar.gz" | sha256sum -c -
+          sudo tar -xzf /tmp/tv.tar.gz -C /usr/local/bin trivy
+          trivy --version
+      # Rouge dès un constat HIGH ou CRITICAL ; une exception se justifie dans .trivyignore.
+      - run: trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 1 .

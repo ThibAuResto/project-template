@@ -1,0 +1,4 @@
+# Tout le texte en LF, même avec core.autocrlf=true : le dev container (Linux) lit
+# le dossier tel quel, et gofmt, ruff et les scripts shell refusent le CRLF.
+* text=auto eol=lf
+*.sh text eol=lf

@@ -1,0 +1,61 @@
+---
+name: task-ship
+description: Termine l'issue en cours du projet, de bout en bout — critères, vérifications locales identiques à la CI, commit et push, PR vers main créée ou mise à jour, revue code-review en high avec correction des findings validés, Auto-fix, lien et état de la CI. Ne merge jamais.
+disable-model-invocation: true
+---
+
+# /task-ship
+
+Le point d'entrée **unique** de fin de tâche. L'utilisateur le tape ; toi, tu enchaînes les étapes ci-dessous dans l'ordre, sans lancer d'autre skill réservé à l'utilisateur (`/task-start`, `/ship`).
+
+Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le poste local, git et gh dans WSL, les vérifications et la génération des supports dans le dev container. Le numéro d'issue est dans le nom de la branche (`<type>/<n°>-<slug>`) ; en session cloud (branche `claude/…`), dans le `Closes #n` des commits ou de la PR.
+
+## a. Critères de l'issue
+
+1. Relis l'issue (`gh issue view <n°>`). Pour chaque critère d'acceptation, dis s'il est rempli et comment tu l'as vérifié. **Un critère non rempli arrête la chaîne** : on en parle.
+2. Vérifie au passage :
+   - **Doc** : si une décision a changé, le doc de `docs/` ou un ADR (`docs/adr/`) est mis à jour dans cette PR ; si une commande a changé, `CLAUDE.md` aussi.
+   - **Idées croisées en route** : parquées avec `/idea`, pas codées.
+   - **App** (dès qu'elle existe) : tests, typecheck, lint et build de la section « Commandes » de `CLAUDE.md`, puis l'app lancée dans le navigateur sans erreur console (`/run`).
+
+## b. Vérifications locales, identiques à la CI
+
+1. **Supports modifiés** : si la branche change le source d'un document ou d'une présentation de `docs/deliverables/` (ou le cas de test du kit), régénère-le avec son script (`packages/design/kits/document/build-pdf.sh … --png`, `packages/design/kits/slides/build-slides.sh … --png`), regarde l'aperçu, et prépare la sortie (PDF ou HTML) pour le commit. Même chose pour `packages/design/kits/document/da.css` si `packages/design/current.css` ou une direction change.
+2. **Choisis le titre de la PR** maintenant : conventionnel, type en anglais (`feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`…), sujet en français, sans majuscule obligatoire. Exemple : `ci: aligner les skills de workflow sur la CI`. Il devient le commit de squash sur `main`.
+3. `git fetch origin main`, puis lance **`tools/ci/local-checks.sh "<titre prévu>"`** (sur le poste local : fetch dans WSL, script dans le dev container). Il rejoue ce que vérifie la CI :
+   - commitlint sur `origin/main..HEAD` et sur le titre (config `tools/commitlint/`) ;
+   - shellcheck sur tous les scripts suivis, dans la version épinglée en CI ;
+   - régénération des supports dont le dossier change sur la branche (tous si le kit, la DA ou le script change, ou avec `--all` ; la CI, elle, régénère toujours tout), et `da.css` à jour (il remet ensuite les sorties dans leur état d'avant, sauf un `da.css` qui n'était pas à jour : celui-là est à commiter) ;
+   - si `.github/` change : validation des workflows ;
+   - aucun `.env` suivi (gitleaks, lui, ne tourne qu'en CI).
+4. **Un échec arrête la chaîne** : corrige, puis relance le script. Un commit déjà poussé et hors format se corrige par un nouveau commit, pas en réécrivant l'historique poussé.
+
+## c. Commit et push
+
+- Commits conventionnels, en anglais, avec les lignes d'attribution prévues. Pas de `.env`, pas de clé, pas d'aperçu `*.png` ni de `slides.pdf` (ignorés par git).
+- En session cloud (branche `claude/…`), au moins un commit porte `Closes #<n°>` : sinon, ajoute-le au corps du prochain commit.
+- `git push -u origin <branche>`.
+
+## d. PR vers `main`
+
+- **Pas de PR ouverte** pour la branche (`gh pr view --json number`) : `gh pr create --base main --title "<titre prévu>"`.
+- **PR déjà ouverte** : mets-la à jour avec `gh pr edit` (titre et corps).
+- Corps en français : résumé, critères de l'issue cochés (avec comment chacun a été vérifié), comment tester, `Closes #<n°>`, puis la ligne « Generated with Claude Code ». Écris-le dans `.git/gh-body.md` (voir `CLAUDE.md`), **relis le fichier** avant `gh pr create --body-file` ou `gh pr edit --body-file`, et si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
+
+## e. Revue
+
+1. `git fetch origin main`, puis appelle le skill intégré **`code-review`** avec `args: "high origin/main...HEAD plus uncommitted changes"`. C'est lui, pas `engineering:code-review`, qui connaît `CLAUDE.md` et rapporte des findings.
+   **En même temps**, si la section « Règles du projet » de `CLAUDE.md` contient des règles et que la branche touche le code de l'application, un texte vu par l'utilisateur ou un support marketing, lance le sous-agent **`rules-reviewer`** sur la même plage : il vérifie ces règles, que `code-review` ne couvre pas. Pour une branche qui ne touche que l'outillage, la CI ou des docs internes, saute-le et dis-le.
+2. Montre les findings des deux revues (ceux de conformité marqués comme tels), un par ligne : fichier et ligne, le problème, ton degré de certitude. **Demande lesquels corriger** et attends la réponse.
+3. Corrige ceux que l'utilisateur valide, puis reprends **b** (vérifications) et **c** (commit et push) ; mets à jour le corps de la PR si besoin. Ne relance pas la revue sauf demande.
+4. Rapporte l'issue de chaque finding (corrigé, inutile, laissé) comme le demande le skill `code-review`.
+
+## f. Auto-fix
+
+L'utilisateur l'autorise d'avance en tapant `/task-ship` : active la surveillance de la PR : sur le poste local, `set_monitor` avec `auto_fix` et `address_comments`, et l'URL de la PR ; en session cloud, `subscribe_pr_activity` avec le dépôt et le numéro de la PR. Si l'app demande encore son accord, c'est normal. Ensuite, un échec de CI ou un conflit se corrige sans redemander : corrige, vérifie (b), commite et pousse.
+
+## g. Fin
+
+- Donne le lien de la PR et l'état des **vérifications obligatoires** de `protect-main` : Commits conventionnels, Titre de la PR, Outillage, Supports (documents et présentations), Secrets (gitleaks), plus celles des langages ajoutés. N'attends pas la CI en boucle : l'Auto-fix réveillera la session si besoin.
+- **Ne merge jamais.** L'auteur merge en squash vers `main`, après relecture selon [docs/05-team.md](../../../docs/05-team.md).
+- Quand il annonce le merge : `git switch main && git pull --prune`, supprime la branche locale, et propose l'issue suivante avec `/task-start` (assignée à l'utilisateur ou sans assigné, comme le choisit `/task-start`).

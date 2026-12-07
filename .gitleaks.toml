@@ -1,0 +1,12 @@
+# gitleaks (CI : .github/workflows/security.yml) : les règles par défaut (environ 150 formats connus),
+# plus celles du projet. Un format propre au projet s'ajoute ici comme [[rules]] ET dans
+# tools/secrets/patterns.txt (lu par le hook git et la garde Claude Code) : gitleaks ne lit pas ce fichier.
+[extend]
+useDefault = true
+
+# Exemple de règle de projet :
+# [[rules]]
+# id = "my-service-key"
+# description = "Clé de l'API de mon service"
+# regex = '''MYSVC-[0-9a-f]{32}'''
+# keywords = ["mysvc"]

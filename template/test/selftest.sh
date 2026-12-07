@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+# Self-test of the project template (not copied into projects): renders it with every option on,
+# then every option off, and runs the checks a new project would run. Used by template.yml and
+# by hand: template/test/selftest.sh
+set -euo pipefail
+root=$(cd "$(dirname "$0")/../.." && pwd)
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+
+bun test "$root/tools/template/"
+bun "$root/tools/template/render.ts" check --template "$root"
+
+# A clean export: what a project gets, without ignored files (node_modules, previews).
+git -C "$root" ls-files -z --cached --others --exclude-standard | (cd "$root" && xargs -0 tar -cf -) | (mkdir -p "$work/tpl" && tar -xf - -C "$work/tpl")
+
+for answers in all-on all-off; do
+  p="$work/$answers"
+  mkdir -p "$p"
+  cp "$root/template/test/$answers.yml" "$p/.template-answers.yml"
+  bun "$root/tools/template/render.ts" sync --template "$work/tpl" --project "$p" > "$p.log"
+  if grep -v '^add \|^rendered ' "$p.log"; then echo "FAIL $answers: a new project must only get additions"; exit 1; fi
+  if grep -rnE '\{\{[A-Z][A-Z0-9_]*\}\}' --exclude-dir=node_modules "$p" | grep -v "^$p/tools/template/"; then
+    echo "FAIL $answers: placeholders left"; exit 1
+  fi
+  (
+    cd "$p"
+    git init -q -b main && git config user.email t@example.com && git config user.name t
+    git config core.hooksPath .githooks
+    (cd tools/commitlint && bun install --frozen-lockfile > /dev/null)
+    bash .githooks/test.sh
+    bash tools/claude/hooks/test.sh
+    bun test tools/template/ > /dev/null 2>&1 || { echo "FAIL: render.ts tests in the rendered project"; exit 1; }
+    git add -A && git commit -qm "chore: start from project template"
+    if git commit -q --allow-empty -m "bad message" 2> /dev/null; then echo "FAIL $answers: commit-msg hook let a bad message through"; exit 1; fi
+    if command -v actionlint > /dev/null; then actionlint; fi
+  )
+  echo "ok: $answers"
+done
+# Second sync with the same version: nothing to do.
+bun "$root/tools/template/render.ts" sync --template "$work/tpl" --project "$work/all-on" --base "$work/tpl" | grep -v '^rendered ' && { echo "FAIL: second sync is not a no-op"; exit 1; }
+echo "template self-test ok"

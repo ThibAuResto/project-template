@@ -1,0 +1,145 @@
+# Manifeste du modèle : ce que le skill `bootstrap` copie dans un projet, et comment il le suit.
+#
+# status
+#   managed : suivi par la mise à jour. Un fichier que le projet n'a pas modifié depuis la version
+#             rendue d'origine est remplacé ; un fichier modifié est un conflit, montré en diff.
+#   seed    : écrit une seule fois, s'il manque. Le projet le possède ensuite.
+# Un fichier absent de ce manifeste n'est jamais lu ni écrit (apps/, ADR à partir de 0003…).
+#
+# when : option (HAS_…) ou paramètre (vrai s'il est renseigné et différent de « none ») ; « !X » l'inverse.
+# from : source dans le modèle quand elle diffère de la destination (variantes, licences).
+# raw : copié tel quel, sans remplacer les {{…}} (le script du modèle et ses tests).
+# Une entrée plus bas remplace le statut d'une entrée plus haut pour le même fichier.
+#
+# Paramètres et options : voir README.md (« Paramètres »). `bun tools/template/render.ts check
+# --template .` vérifie que chaque chemin existe et que chaque {{PARAM}} est connu.
+
+params:
+  - PROJECT_SLUG        # nom technique, kebab-case (dépôt, paquet, dev container)
+  - PROJECT_TITLE       # nom affiché
+  - PROJECT_PITCH       # une phrase : pour qui, pour quoi
+  - GITHUB_OWNER        # compte ou organisation GitHub
+  - GITHUB_REPO         # nom du dépôt
+  - CURRENT_MILESTONE   # premier jalon GitHub
+  - TEAM_MEMBERS        # lignes de tableau Markdown « | @login | rôle | »
+  - TRIAGE_OWNER        # qui tranche le tri des idées (@login)
+  - LEGAL_NOTICE        # mention légale des documents et slides (vide si aucune)
+  - LICENSE             # none | MIT | Apache-2.0
+
+options:
+  - HAS_WEB_FRONT       # interface web : modern-web-guidance, skills d'Emil, règles navigateur
+  - HAS_PERSONAL_DATA   # données personnelles : RGPD, gdpr-data-handling, docs/07-privacy.md
+  - HAS_TEAM            # plusieurs personnes : 05-team en équipe, synthèse hebdo
+
+files:
+  # --- Claude Code : méthode, réglages, agents ---
+  - { path: CLAUDE.md, status: seed }
+  - { path: .claude/method.md, status: managed }
+  - { path: .claude/settings.json, status: managed }
+  - { path: .mcp.json, status: managed }
+  - { path: .claude/agents/rules-reviewer.md, status: managed }
+  - { path: .claude/skills/SOURCES.md, status: managed }
+  - { path: .claude/web.md, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/launch.json, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/privacy.md, status: managed, when: HAS_PERSONAL_DATA }
+
+  # --- Skills communs ---
+  - { path: .claude/skills/grilling/, status: managed }
+  - { path: .claude/skills/tdd/, status: managed }
+  - { path: .claude/skills/domain-modeling/, status: managed }
+  - { path: .claude/skills/diagnosing-bugs/, status: managed }
+  - { path: .claude/skills/humanizer/, status: managed }
+  - { path: .claude/skills/task-start/, status: managed }
+  - { path: .claude/skills/task-ship/, status: managed }
+  - { path: .claude/skills/idea/, status: managed }
+  - { path: .claude/skills/issue/, status: managed }
+  - { path: .claude/skills/sort/, status: managed }
+  - { path: .claude/skills/adr/, status: managed }
+  - { path: .claude/skills/document/, status: managed }
+  - { path: .claude/skills/presentation/, status: managed }
+  - { path: .claude/skills/da/, status: managed }
+  - { path: .claude/skills/add-language/, status: managed }
+  - { path: .claude/skills/bootstrap/, status: managed }
+
+  # --- Front web ---
+  - { path: .claude/skills/modern-web-guidance/, status: managed, when: HAS_WEB_FRONT }
+  - { path: tools/claude/hooks/allow-web-guidance.sh, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/emil-design-eng/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/animate/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/animation-performance/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/animation-vocabulary/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/apple-design/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/break-ui/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/choreograph/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/find-animation-opportunities/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/gestures/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/improve-animations/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/learn-taste/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/prototype/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/remove-animations/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/review-animations/, status: managed, when: HAS_WEB_FRONT }
+
+  # --- Données personnelles ---
+  - { path: .claude/skills/gdpr-data-handling, status: managed, when: HAS_PERSONAL_DATA }
+  - { path: .agents/, status: managed, when: HAS_PERSONAL_DATA }
+  - { path: skills-lock.json, status: managed, when: HAS_PERSONAL_DATA }
+  - { path: docs/07-privacy.md, status: seed, when: HAS_PERSONAL_DATA }
+
+  # --- Équipe ---
+  - { path: tools/claude/weekly-summary.md, status: managed, when: HAS_TEAM }
+  - { path: docs/05-team.md, status: seed, from: template/variants/05-team.team.md, when: HAS_TEAM }
+  - { path: docs/05-team.md, status: seed, from: template/variants/05-team.solo.md, when: "!HAS_TEAM" }
+
+  # --- Outillage ---
+  - { path: .githooks/, status: managed }
+  - { path: tools/commitlint/package.json, status: managed }
+  - { path: tools/commitlint/bun.lock, status: managed }
+  - { path: tools/commitlint/commitlint.config.mjs, status: managed }
+  - { path: tools/claude/hooks/lib.sh, status: managed }
+  - { path: tools/claude/hooks/guard-bash.sh, status: managed }
+  - { path: tools/claude/hooks/guard-lockfiles.sh, status: managed }
+  - { path: tools/claude/hooks/guard-secrets.sh, status: managed }
+  - { path: tools/claude/hooks/session-start.sh, status: managed }
+  - { path: tools/claude/hooks/test.sh, status: managed }
+  - { path: tools/ci/local-checks.sh, status: managed }
+  - { path: tools/ci/checks.d/README.md, status: seed }
+  - { path: tools/template/render.ts, status: managed, raw: true }
+  - { path: tools/template/render.test.ts, status: managed, raw: true }
+  - { path: tools/template/setup-repo.sh, status: managed }
+  - { path: tools/template/protect-main.json, status: managed }
+  - { path: tools/secrets/patterns.txt, status: seed }
+  - { path: .gitleaks.toml, status: seed }
+  - { path: .env.example, status: seed }
+  - { path: package.json, status: seed }
+
+  # --- GitHub ---
+  - { path: .github/workflows/ci.yml, status: managed }
+  - { path: .github/workflows/pr-title.yml, status: managed }
+  - { path: .github/workflows/security.yml, status: managed }
+  - { path: .github/dependabot.yml, status: managed }
+  - { path: .github/pull_request_template.md, status: managed }
+
+  # --- Environnement ---
+  - { path: .devcontainer/, status: managed }
+  - { path: .gitattributes, status: managed }
+  - { path: .gitignore, status: managed }
+
+  # --- Direction artistique et supports ---
+  - { path: packages/design/kits/, status: managed }
+  - { path: packages/design/kits/document/da.css, status: seed }   # régénéré depuis current.css
+  - { path: packages/design/mockup/kit.js, status: managed }
+  - { path: packages/design/mockup/index.html, status: seed }
+  - { path: packages/design/directions/neutral/, status: managed }
+  - { path: packages/design/current.css, status: seed }
+
+  # --- Documentation ---
+  - { path: README.md, status: seed, from: template/variants/README.md }
+  - { path: docs/01-product.md, status: seed }
+  - { path: docs/02-architecture.md, status: seed }
+  - { path: docs/03-data-model.md, status: seed }
+  - { path: docs/04-glossary.md, status: seed }
+  - { path: docs/06-user-interview.md, status: seed }
+  - { path: docs/adr/template.md, status: managed }
+  - { path: docs/adr/0001-documents-and-slides-html-marp.md, status: managed }
+  - { path: docs/adr/0002-devcontainer.md, status: managed }
+  - { path: LICENSE, status: seed, from: "template/licenses/{{LICENSE}}", when: LICENSE }

@@ -1,0 +1,30 @@
+---
+name: add-language
+description: Ajoute un langage ou une app au projet (TypeScript, Go, Python… dans apps/ ou packages/) avec tout ce que le modèle attend autour — job de CI, vérification locale, Dependabot, dev container, commandes de CLAUDE.md, vérification obligatoire. À utiliser quand l'ADR de la stack est accepté et qu'on crée le squelette d'une app, ou qu'un nouveau langage arrive.
+---
+
+# add-language
+
+Le modèle de projet ne livre aucun langage : chacun arrive avec ce skill, une fois la stack décidée (issue `product` puis ADR). Il suit la règle « un squelette par langage, pas encore de fonctionnalité » : une app qui démarre, un test qui passe, et l'outillage autour.
+
+## Avant de commencer
+- La décision est écrite (ADR accepté qui nomme le langage, l'outil de build, le linter et le gestionnaire de paquets). Sinon, propose `/grilling` puis `/adr` d'abord.
+- Plan d'abord : liste les fichiers ci-dessous avec ce que tu y mets, et attends le feu vert.
+- La doc des outils (versions, options) vient de Context7 ou de la doc officielle, jamais de mémoire.
+
+## Ce qu'il faut toucher (un langage = tous ces points)
+1. **Le squelette** dans `apps/<nom>/` ou `packages/<nom>/` : manifeste du paquet, un point d'entrée, un test, la config du linter et du typage stricts. Le gestionnaire de paquets JS reste **bun** (`bun.lock` seul lockfile).
+2. **La CI** : `.github/workflows/ci-<nom>.yml`, sur le modèle de `ci.yml` : `permissions: {}` en tête et droits par job, actions épinglées par SHA (avec la version en commentaire), `persist-credentials: false` sur chaque checkout, versions d'outils lues depuis le dépôt (fichier de version, manifeste), pas recopiées. Un job nommé en français : `<Nom> (<langage>)` — lint, typage, tests, build.
+3. **La vérification locale** : `tools/ci/checks.d/<nom>.sh` (exécutable, `set -euo pipefail`) qui lance exactement les mêmes commandes que le job ; `tools/ci/local-checks.sh` le lance tout seul. Il doit passer shellcheck.
+4. **Les dépendances** : une entrée dans `.github/dependabot.yml` (écosystème, dossier, rythme hebdomadaire) ; l'audit du langage dans `security.yml` (job `Dépendances`) s'il existe un outil standard (`bun audit`, `uv audit`, `govulncheck`…).
+5. **Le dev container** : l'outil dans `.devcontainer/Dockerfile` (version épinglée), et un service dans `compose.yaml` s'il en faut un (base de données). Reconstruis-le et vérifie que les commandes tournent dedans.
+6. **Les hooks Claude** : si le langage a un lockfile qui n'est pas déjà dans `tools/claude/hooks/guard-lockfiles.sh`, ajoute-le (et un test dans `test.sh`).
+7. **CLAUDE.md**, section « Commandes » : install, tout vérifier, par morceau, lancer en dev. Section « Statut » : la stack.
+8. **La vérification obligatoire** : ajoute le nom du job à `protect-main` (GitHub > Settings > Rules > Rulesets) ou, si les droits le permettent, `gh api -X PUT repos/<owner>/<repo>/rulesets/<id> --input <json>` après lecture du ruleset. Ne le fais qu'une fois le job vert sur la PR, sinon elle se bloque elle-même. Dis-le à l'utilisateur s'il faut le faire à la main.
+
+## Terminé quand
+- `tools/ci/local-checks.sh` passe, et le nouveau job est vert sur la PR ;
+- l'app démarre (ou la lib s'importe) et son test passe, dans le dev container ;
+- `.github/dependabot.yml`, `CLAUDE.md` et le ruleset sont à jour.
+
+Ces fichiers (`ci-<nom>.yml`, `checks.d/`, le Dockerfile, `dependabot.yml`) appartiennent ensuite au projet ; les mises à jour du modèle montrent un conflit sur ceux qu'il suit (`Dockerfile`, `dependabot.yml`) : c'est attendu, garde les deux.

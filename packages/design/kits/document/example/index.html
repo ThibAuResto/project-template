@@ -1,0 +1,79 @@
+<!doctype html>
+<!--
+  Document d'exemple du skill `document` : un bilan de projet, avec des données fictives.
+  Il sert de référence visuelle pour tous les blocs du kit, et de cas de test à la CI (job « Supports »).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Bilan de projet · exemple</title>
+<link rel="stylesheet" href="../document.css">
+</head>
+<body class="doc" data-doc-ref="Bilan n° 03 · semaine 48 · exemple">
+
+<!-- ======================= Couverture ======================= -->
+<section class="doc-page doc-page--cover">
+  <div class="doc-cover">
+    <span class="doc-kicker">Bilan de projet · exemple fictif</span>
+    <h1 class="doc-title">Le premier parcours tient en cinq minutes</h1>
+    <p class="doc-subtitle">Ce qui a avancé cette semaine, ce qui bloque, et les deux décisions à prendre lundi.</p>
+    <dl class="doc-meta">
+      <dt>Pour</dt><dd>L'équipe</dd>
+      <dt>Période</dt><dd><span class="doc-data">25/11 → 01/12</span></dd>
+      <dt>Auteur</dt><dd>Exemple</dd>
+    </dl>
+  </div>
+  <p class="doc-legal" style="margin-top:auto">Document d'exemple : toutes les données sont fictives.</p>
+</section>
+
+<!-- ======================= Chiffres et tableau ======================= -->
+<section class="doc-page">
+  <h2 class="doc-h1">La semaine en chiffres</h2>
+  <p class="doc-lead">Quatre chiffres suffisent pour savoir si le jalon tient.</p>
+
+  <div class="doc-kpis">
+    <div class="doc-kpi"><b class="doc-data">12</b><span>issues fermées</span></div>
+    <div class="doc-kpi"><b class="doc-data">3</b><span>PR en relecture</span></div>
+    <div class="doc-kpi"><b class="doc-data">4:52</b><span>durée du parcours (min)</span></div>
+    <div class="doc-kpi doc-kpi--est"><b class="doc-data doc-est">70 %</b><span>du jalon (estimé)</span></div>
+  </div>
+
+  <h3 class="doc-h2">Avancement par chantier</h3>
+  <table class="doc-table">
+    <thead><tr><th>Chantier</th><th>État</th><th class="doc-num">Issues</th><th class="doc-num">Reste</th></tr></thead>
+    <tbody>
+      <tr><td>Inscription</td><td><span class="doc-badge doc-badge--ok">fait</span></td><td class="doc-num">5</td><td class="doc-num">0</td></tr>
+      <tr><td>Tableau de bord</td><td><span class="doc-badge doc-badge--partial">en cours</span></td><td class="doc-num">4</td><td class="doc-num">2</td></tr>
+      <tr><td>Export</td><td><span class="doc-badge doc-badge--ko">bloqué</span></td><td class="doc-num">3</td><td class="doc-num">3</td></tr>
+    </tbody>
+  </table>
+
+  <div class="doc-row">
+    <div class="doc-aside">Point clé</div>
+    <div class="doc-main">
+      <p class="doc-p">Le parcours d'inscription passe sous la barre des <span class="doc-data">5:00</span> fixée au cadrage. <span class="doc-hl">L'export reste bloqué</span> par le choix du format.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= Décisions ======================= -->
+<section class="doc-page">
+  <h2 class="doc-h1">À décider lundi</h2>
+
+  <div class="doc-note">
+    <span class="doc-label">Décision 1</span>
+    <p class="doc-p">Format de l'export : CSV seul pour le MVP, ou CSV et PDF. Recommandation : CSV seul, le PDF attend un retour utilisateur.</p>
+  </div>
+
+  <div class="doc-ai">
+    <div class="doc-ai-head"><span class="doc-badge doc-badge--ia">IA</span> Résumé rédigé par l'IA</div>
+    <p class="doc-ai-text">La semaine a surtout servi l'inscription. Le tableau de bord avance, mais ses deux issues restantes dépendent de l'export : trancher son format lundi débloque les deux.</p>
+    <p class="doc-ai-foot">À relire : ce résumé ne remplace pas la lecture des issues.</p>
+  </div>
+
+  <p class="doc-small">Sources : issues et PR du jalon en cours, au <span class="doc-data">01/12</span>.</p>
+</section>
+
+<script src="../doc-kit.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Vidéos produit (skills vidéo) : rushs et rendus
+video-agent/takes/
+video-agent/edits/
+video-agent/.tmp/
+
+# Livrables et cas de test : aperçus de vérification (--png) et PDF de test des slides (--pdf).
+# On versionne le HTML et le PDF des documents, slides.md et index.html des présentations.
+docs/deliverables/*/index.png
+docs/deliverables/*/preview.png
+docs/deliverables/*/slides.pdf
+packages/design/kits/document/example/index.png
+packages/design/kits/document/example/index.pdf
+
+# Outils
+node_modules/
+.venv/
+__pycache__/
+.DS_Store
+.idea/
+.vscode/
+
+# Claude Code, personal settings (CLAUDE.md, « Permissions »)
+.claude/settings.local.json

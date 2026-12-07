@@ -1,0 +1,18 @@
+# Front web (option du modèle : HAS_WEB_FRONT)
+
+Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modifie pas dans le projet**. Il n'existe que si le projet a un front web ; `CLAUDE.md` l'importe.
+
+## Règles
+1. **Plateforme, puis lib, puis code maison** : pour toute UI ou logique côté navigateur, d'abord `modern-web-guidance` (API natives : `<dialog>`, popover, anchor positioning, container queries, view transitions, `:user-invalid`…). Sinon, une lib populaire (maintenue, bien téléchargée) qui vaut la dépendance. Dis ce que tu as trouvé dans le plan ; recode seulement si rien ne convient.
+2. **Support navigateur** : **Baseline Widely available** sans fallback ; une fonctionnalité *Newly available* est permise avec détection et dégradation propre, sans polyfill lourd. La cible précise (desktop, mobile) est dans `docs/01-product.md`.
+3. **Accessibilité et i18n** ne se retirent jamais pour faire court.
+
+## Hook
+`allow-web-guidance.sh` autorise sans demande les seules formes exactes de `modern-web-guidance` (`search "…"`, `retrieve "…"`, `list`, `legacy-scan <chemin>`, arguments sans caractère spécial), via WSL seulement dans la distribution et le dossier du projet, et rien d'autre.
+
+## Skills
+| Situation | Skill |
+|---|---|
+| HTML, CSS ou JS côté client (composant, formulaire, accessibilité, perf, dates, sécurité) | `modern-web-guidance` **en premier**, avant d'écrire le code (`bunx modern-web-guidance@latest search "<2-5 mots>"` puis `retrieve`) |
+| Moderniser du code existant (audit large, sans composant précis) | `modern-web-guidance` en mode `legacy-scan` |
+| Finition UI, animations, interactions | skills d'Emil : `emil-design-eng` (point d'entrée), `animate`, `choreograph`, `gestures`, `break-ui` ; propose `/review-animations`, `/prototype` et `/learn-taste`, que seul l'utilisateur lance (liste complète dans `SOURCES.md`) |

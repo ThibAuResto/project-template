@@ -1,0 +1,6 @@
+#!/bin/sh
+# Le message de commit, vérifié comme le job « Commits conventionnels » de ci.yml : même commitlint,
+# même config (tools/commitlint/). Activer : git config core.hooksPath .githooks ; passer une fois : --no-verify.
+bin=tools/commitlint/node_modules/.bin/commitlint
+[ -x "$bin" ] || { echo "commit-msg : commitlint absent, lance : bun install --cwd tools/commitlint"; exit 1; }
+exec "$bin" --config tools/commitlint/commitlint.config.mjs --edit "$1"

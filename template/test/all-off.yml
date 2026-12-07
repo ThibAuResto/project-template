@@ -1,0 +1,16 @@
+template: example/project-template
+params:
+  PROJECT_SLUG: sample-app
+  PROJECT_TITLE: Sample App
+  PROJECT_PITCH: "Une application d’exemple : elle sert à tester le modèle."
+  GITHUB_OWNER: example
+  GITHUB_REPO: sample-app
+  CURRENT_MILESTONE: Phase 1 — cadrage
+  TEAM_MEMBERS: "| @alice | produit |\n| @bob | technique |"
+  TRIAGE_OWNER: "@alice"
+  LEGAL_NOTICE: ""
+  LICENSE: none
+options:
+  HAS_WEB_FRONT: false
+  HAS_PERSONAL_DATA: false
+  HAS_TEAM: false

@@ -1,0 +1,16 @@
+{
+  "name": "{{PROJECT_SLUG}}",
+  "dockerComposeFile": "compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+  "remoteUser": "vscode",
+  "features": {
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "postCreateCommand": "bun install --cwd tools/commitlint --frozen-lockfile && git config core.hooksPath .githooks",
+  "customizations": {
+    "vscode": {
+      "extensions": []
+    }
+  }
+}

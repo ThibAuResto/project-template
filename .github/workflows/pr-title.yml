@@ -1,0 +1,38 @@
+# Titre des PR vers main : en squash, il devient le commit sur main, il suit donc les
+# Conventional Commits. Vérification obligatoire dans le ruleset protect-main.
+# Workflow à part pour qu'une modification de la PR (titre, description) ne relance pas toute la CI.
+name: Titre de PR
+
+on:
+  pull_request:
+    types: [opened, edited, reopened, synchronize]
+    branches: [main]
+
+permissions: {}   # aucun droit par défaut : chaque job déclare les siens
+
+env:
+  BUN_VERSION: 1.4.5   # même version que ci.yml et .devcontainer/Dockerfile : on les monte ensemble
+
+concurrency:
+  group: pr-title-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pr-title:
+    name: Titre de la PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: commitlint (tools/commitlint, version verrouillée)
+        run: bun install --cwd tools/commitlint --frozen-lockfile
+      - name: commitlint sur le titre
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: printf '%s\n' "$TITLE" | tools/commitlint/node_modules/.bin/commitlint --config tools/commitlint/commitlint.config.mjs --verbose

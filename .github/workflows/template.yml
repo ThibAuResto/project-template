@@ -1,0 +1,32 @@
+# Auto-test du modèle de projet : rend le modèle avec toutes les options, puis sans aucune, et lance
+# sur chaque rendu ce qu'un nouveau projet lance (hooks, commitlint, tests de render.ts).
+# Propre au dépôt du modèle : absent de template/manifest.yml, donc jamais copié dans un projet.
+name: Modèle
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  push:
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: template-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  selftest:
+    name: Modèle (rendu et vérifications)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.4.5
+      - name: Rendus toutes options / aucune option
+        run: template/test/selftest.sh

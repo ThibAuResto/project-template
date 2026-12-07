@@ -1,0 +1,56 @@
+<!doctype html>
+<!--
+  Gabarit de document (HTML → PDF A4).
+  À copier dans docs/deliverables/<slug>/index.html : les chemins ../../../packages/design/kits/document/ en dépendent.
+  Une section « doc-page » = une page A4. L'en-tête, le pied et les numéros
+  de page sont ajoutés par doc-kit.js. Générer : packages/design/kits/document/build-pdf.sh docs/deliverables/<slug>/index.html
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Titre du document</title>
+<link rel="stylesheet" href="../../../packages/design/kits/document/document.css">
+</head>
+<body class="doc" data-doc-ref="Type de document · v1 · JJ/MM/AAAA">
+
+<!-- ======================= Couverture ======================= -->
+<section class="doc-page doc-page--cover">
+  <div class="doc-cover">
+    <span class="doc-kicker">Type de document · version</span>
+    <h1 class="doc-title">Titre du document, une idée</h1>
+    <p class="doc-subtitle">Une phrase qui dit à qui s'adresse le document et ce qu'il permet de décider.</p>
+    <dl class="doc-meta">
+      <dt>Pour</dt><dd>Destinataire</dd>
+      <dt>Date</dt><dd>27/11/2026</dd>
+    </dl>
+  </div>
+  <!-- Mention légale du projet, s'il en a une (sinon, retire la ligne) : -->
+  <p class="doc-legal" style="margin-top:auto">{{LEGAL_NOTICE}}</p>
+</section>
+
+<!-- ======================= Page de contenu ======================= -->
+<section class="doc-page">
+  <h2 class="doc-h1">Titre de section</h2>
+
+  <!-- Ligne « carnet » : libellé ou horodatage à gauche, contenu à droite -->
+  <div class="doc-row">
+    <div class="doc-aside">Libellé</div>
+    <div class="doc-main">
+      <p class="doc-p">Texte courant. Un chiffre exact s'écrit en mono : <span class="doc-data">08:42</span>. Un chiffre estimé : <span class="doc-data doc-est">14:20</span>.</p>
+    </div>
+  </div>
+
+  <!--
+  Blocs disponibles (voir .claude/skills/document/SKILL.md) :
+    .doc-kpis > .doc-kpi (> b + span)      chiffres clés ; .doc-kpi--est pour une estimation
+    .doc-table (th, td.doc-num)            tableau
+    .doc-note                              encadré
+    .doc-ai (.doc-ai-head, .doc-ai-text, .doc-ai-foot)   texte rédigé par IA
+    .doc-badge--auto|self|ok|ko|partial|est|ia
+    .doc-hl                                surligneur (un par bloc)
+  -->
+</section>
+
+<script src="../../../packages/design/kits/document/doc-kit.js"></script>
+</body>
+</html>
