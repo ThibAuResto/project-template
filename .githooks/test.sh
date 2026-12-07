@@ -27,6 +27,7 @@ check "commit conventionnel accepté"   0 a.txt "un" "chore: add a file"
 check "message non conventionnel"      1 b.txt "deux" "added a file"
 check "titre Dependabot de plus de 100 caractères" 0 f.txt "six" \
   "chore(deps-dev): bump @typescript-eslint/eslint-plugin from 8.15.0 to 8.16.0 in /apps/web in the npm-minor-patch group"
+check "titre de plus de 150 caractères" 1 g.txt "sept" "chore: $(printf 'a%.0s' {1..144})"
 check "clé AWS dans le contenu"        1 c.txt "KEY=$key" "chore: add config"
 check "mention AKIA sans clé"          0 d.txt "keys start with AKIA…" "docs: explain keys"
 check "fichier .env indexé"            1 .env "X=1" "chore: add env"
