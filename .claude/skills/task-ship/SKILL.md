@@ -1,12 +1,13 @@
 ---
 name: task-ship
-description: Termine l'issue en cours du projet, de bout en bout — critères, vérifications locales identiques à la CI, commit et push, PR vers main créée ou mise à jour, revue code-review en high avec correction des findings validés, Auto-fix, lien et état de la CI. Ne merge jamais.
-disable-model-invocation: true
+description: Termine l'issue en cours du projet, de bout en bout — critères, vérifications locales identiques à la CI, commit et push, PR vers main créée ou mise à jour, revue code-review en high avec correction des findings validés, Auto-fix, lien et état de la CI. Ne merge jamais. Ne le lancer que si l'utilisateur le tape ou depuis `/task-start <n°> auto` ; sinon, le proposer.
 ---
 
-# /task-ship
+# /task-ship [auto]
 
-Le point d'entrée **unique** de fin de tâche. L'utilisateur le tape ; toi, tu enchaînes les étapes ci-dessous dans l'ordre, sans lancer d'autre skill réservé à l'utilisateur (`/task-start`, `/ship`).
+Le point d'entrée **unique** de fin de tâche. L'utilisateur le tape, ou `/task-start <n°> auto` le lance avec l'argument `auto` ; ne le lance jamais de toi-même en dehors de ce cas. Tu enchaînes les étapes ci-dessous dans l'ordre, sans lancer d'autre skill réservé à l'utilisateur (`/task-start`, `/ship`).
+
+**Mode `auto`** : seule la revue change (étape e, constats corrigés sans demander, et sa trace dans le corps de la PR, étape d). Tout le reste tient : un critère non rempli ou une vérification en échec arrête la chaîne, jamais de `--no-verify` ni de vérification contournée, jamais de merge. **Une question, et tu t'arrêtes** : une information manque ou un point est ambigu → tu la poses à l'utilisateur, avec ta recommandation, au lieu de deviner.
 
 Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le poste local, git et gh dans WSL, les vérifications et la génération des supports dans le dev container. Le numéro d'issue est dans le nom de la branche (`<type>/<n°>-<slug>`) ; en session cloud (branche `claude/…`), dans le `Closes #n` des commits ou de la PR.
 
@@ -40,19 +41,20 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le post
 
 - **Pas de PR ouverte** pour la branche (`gh pr view --json number`) : `gh pr create --base main --title "<titre prévu>"`.
 - **PR déjà ouverte** : mets-la à jour avec `gh pr edit` (titre et corps).
-- Corps en français : résumé, critères de l'issue cochés (avec comment chacun a été vérifié), comment tester, `Closes #<n°>`, sans signature Claude. Écris-le dans `.git/gh-body.md` (voir `CLAUDE.md`), **relis le fichier** avant `gh pr create --body-file` ou `gh pr edit --body-file`, et si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
+- Corps en français : résumé, critères de l'issue cochés (avec comment chacun a été vérifié), comment tester, `Closes #<n°>`, sans signature Claude. En mode `auto`, ajoute une section **Constats écartés** (étape e) : un par ligne, avec la raison. Écris-le dans `.git/gh-body.md` (voir `CLAUDE.md`), **relis le fichier** avant `gh pr create --body-file` ou `gh pr edit --body-file`, et si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
 
 ## e. Revue
 
 1. `git fetch origin main`, puis appelle le skill intégré **`code-review`** avec `args: "high origin/main...HEAD plus uncommitted changes"`. C'est lui, pas `engineering:code-review`, qui connaît `CLAUDE.md` et rapporte des findings.
    **En même temps**, si la section « Règles du projet » de `CLAUDE.md` contient des règles et que la branche touche le code de l'application, un texte vu par l'utilisateur ou un support marketing, lance le sous-agent **`rules-reviewer`** sur la même plage : il vérifie ces règles, que `code-review` ne couvre pas. Pour une branche qui ne touche que l'outillage, la CI ou des docs internes, saute-le et dis-le.
 2. Montre les findings des deux revues (ceux de conformité marqués comme tels), un par ligne : fichier et ligne, le problème, ton degré de certitude. **Demande lesquels corriger** et attends la réponse.
-3. Corrige ceux que l'utilisateur valide, puis reprends **b** (vérifications) et **c** (commit et push) ; mets à jour le corps de la PR si besoin. Ne relance pas la revue sauf demande.
+   **En mode `auto`**, ne demande pas : corrige chaque constat pertinent et écarte les autres (faux positif, hors de l'issue, déjà traité), avec la raison, dans la section « Constats écartés » du corps de la PR. Un constat hors de l'issue mais réel devient une issue avec `/idea`. Un constat qui demande une décision de l'utilisateur (produit, design, comportement attendu) n'est ni corrigé ni écarté : tu t'arrêtes et tu poses la question.
+3. Corrige ceux que l'utilisateur valide (en mode `auto`, ceux que tu as retenus), puis reprends **b** (vérifications) et **c** (commit et push) ; mets à jour le corps de la PR si besoin. En mode `auto`, cette mise à jour est obligatoire : la section « Constats écartés » y figure, avec « aucun » si rien n'a été écarté. Ne relance pas la revue sauf demande.
 4. Rapporte l'issue de chaque finding (corrigé, inutile, laissé) comme le demande le skill `code-review`.
 
 ## f. Auto-fix
 
-L'utilisateur l'autorise d'avance en tapant `/task-ship` : active la surveillance de la PR : sur le poste local, `set_monitor` avec `auto_fix` et `address_comments`, et l'URL de la PR ; en session cloud, `subscribe_pr_activity` avec le dépôt et le numéro de la PR. Si l'app demande encore son accord, c'est normal. Ensuite, un échec de CI ou un conflit se corrige sans redemander : corrige, vérifie (b), commite et pousse.
+L'utilisateur l'autorise d'avance en tapant `/task-ship` (ou `/task-start <n°> auto`) : active la surveillance de la PR : sur le poste local, `set_monitor` avec `auto_fix` et `address_comments`, et l'URL de la PR ; en session cloud, `subscribe_pr_activity` avec le dépôt et le numéro de la PR. Si l'app demande encore son accord, c'est normal. Ensuite, un échec de CI ou un conflit se corrige sans redemander : corrige, vérifie (b), commite et pousse. **Après 3 échecs de suite sur la même vérification**, arrête-toi et fais le point avec l'utilisateur (cause supposée, ce qui a été essayé) au lieu de boucler.
 
 ## g. Fin
 
