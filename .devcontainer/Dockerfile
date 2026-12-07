@@ -1,13 +1,19 @@
 # Project dev container (docs/adr/0002-devcontainer.md): the shared tooling and Chrome for documents
 # and slides. Each language of the project adds its toolchain here (skill add-language).
-# Versions are pinned here and bumped on purpose, together with CI (.github/workflows/ci.yml).
+# Versions are pinned here and kept equal to CI (.github/workflows/), checked by tools/ci/check-versions.sh.
 # Debian, not Ubuntu: its `chromium` package is a real one (Ubuntu's is a snap), for arm64.
-FROM mcr.microsoft.com/devcontainers/base:bookworm
+# Images pinned by tag and digest, bumped by Dependabot (docker ecosystem). Dependabot only
+# rewrites FROM lines, so tools come from named stages, not `COPY --from=<image>`.
+FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS bun
+FROM node:24.22.3-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS node
+FROM ghcr.io/astral-sh/uv:0.12.24@sha256:3af4716e991d6956a41e573eab705d0ee08500cd829ed30293eb8472f372c65a AS uv
 
-COPY --from=oven/bun:1.4.5 /usr/local/bin/bun /usr/local/bin/bun
+FROM mcr.microsoft.com/devcontainers/base:bookworm@sha256:06701e75787b0b948709e803f95b42cabf37607b1c308c57471d6f0252149d87
+
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 # node: some CLIs (commitlint) start with `#!/usr/bin/env node`; packages still go through bun.
-COPY --from=node:24.22.3-bookworm-slim /usr/local/bin/node /usr/local/bin/node
-COPY --from=ghcr.io/astral-sh/uv:0.12.24 /uv /uvx /usr/local/bin/
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=uv /uv /uvx /usr/local/bin/
 
 # python3 and perl: used by the support build scripts. uv: runs zizmor and semgrep (uvx), like CI.
 # Browser for headless PDF and screenshots (packages/design/kits/*/build-*.sh): Google Chrome

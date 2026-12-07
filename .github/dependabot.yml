@@ -17,6 +17,21 @@ updates:
       actions:
         patterns: ["*"]
 
+  # Images du dev container (FROM, épinglées par tag et digest). bun et uv vivent aussi dans les
+  # workflows : tools/ci/check-versions.sh fait échouer la PR tant qu'on ne les y monte pas aussi.
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7   # attendre une semaine qu'une version soit éprouvée (paquet piégé, version retirée)
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      devcontainer:
+        patterns: ["*"]
+
   # commitlint de la CI : seule source de sa version (tools/commitlint/package.json)
   - package-ecosystem: bun
     directory: /tools/commitlint

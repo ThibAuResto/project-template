@@ -4,7 +4,8 @@
 # Usage : tools/ci/local-checks.sh [--all] ["titre de PR prévu"]
 #   1. commitlint sur les commits de la branche (origin/main..HEAD) et sur le titre prévu
 #      (même config que la CI : tools/commitlint/) ;
-#   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml, sautée sans le dev container), puis les
+#   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml, sautée sans le dev container), la
+#      concordance des versions entre le Dockerfile et les workflows (tools/ci/check-versions.sh), puis les
 #      tests des hooks Claude Code (tools/claude/hooks/test.sh) et des hooks git (.githooks/test.sh) ;
 #   3. régénération des supports, comme le job « Supports », et da.css à jour :
 #      seulement les documents et présentations dont le dossier change sur la branche ;
@@ -77,6 +78,9 @@ else
   echo "AVERTISSEMENT : shellcheck introuvable (ouvre le dev container) ; la CI vérifiera."
 fi
 echo "ok"
+
+step "Versions des outils (Dockerfile et workflows)"
+bash tools/ci/check-versions.sh && bash tools/ci/test.sh >/dev/null || fail "Versions des outils"
 
 # --- 2 bis. tests des hooks Claude Code (même étape que le job « Outillage ») --------
 step "Hooks Claude Code"

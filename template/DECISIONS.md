@@ -19,7 +19,7 @@ Ce fichier ne sert qu'au dépôt du modèle : il ne figure pas dans `template/ma
 - **Q16 ADR fondateurs** : 0001 (supports en HTML et Marp) et 0002 (dev container). Les ADR du projet commencent à 0003.
 - **Q17 Toujours installés** : `ponytail`, `security-guidance`, `claude-code-setup`, `impeccable`, Context7. Le choix des MCP peut encore changer (#8).
 - **Q19 Dev container** : toujours livré, avec bun, gh, shellcheck, actionlint, Trivy et Chrome.
-- **Q25 Images Docker** : sujet propre au modèle, **bloquant pour la v1** (#3).
+- **Q25 Images Docker** (#3) : pas d'image préconstruite pour la v1, le dev container se construit sur le poste ; images épinglées par digest et suivies par Dependabot, versions contrôlées par `tools/ci/check-versions.sh` ; règles Dockerfile dans `.claude/rules/dockerfile.md`. Détail et conditions de réexamen : ADR 0002.
 
 ## Git, CI et sécurité
 

@@ -38,6 +38,7 @@ files:
   - { path: .claude/settings.json, status: managed }
   - { path: .mcp.json, status: managed }
   - { path: .claude/agents/rules-reviewer.md, status: managed }
+  - { path: .claude/rules/dockerfile.md, status: managed }
   - { path: .claude/skills/SOURCES.md, status: managed }
   - { path: .claude/web.md, status: managed, when: HAS_WEB_FRONT }
   - { path: .claude/launch.json, status: managed, when: HAS_WEB_FRONT }
@@ -102,6 +103,8 @@ files:
   - { path: tools/claude/hooks/session-start.sh, status: managed }
   - { path: tools/claude/hooks/test.sh, status: managed }
   - { path: tools/ci/local-checks.sh, status: managed }
+  - { path: tools/ci/check-versions.sh, status: managed }
+  - { path: tools/ci/test.sh, status: managed }
   - { path: tools/ci/checks.d/README.md, status: seed }
   - { path: tools/template/render.ts, status: managed, raw: true }
   - { path: tools/template/render.test.ts, status: managed, raw: true }
