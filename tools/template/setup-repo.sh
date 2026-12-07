@@ -53,7 +53,7 @@ LABELS
 
 call "jalon $milestone" milestone -X POST "repos/$repo/milestones" -f title="$milestone"
 
-if gh api "repos/$repo/rulesets" --jq '.[].name' 2>/dev/null | grep -qx protect-main; then
+if grep -qx protect-main <<< "$(gh api "repos/$repo/rulesets" --jq '.[].name' 2>/dev/null)"; then
   echo "déjà là : ruleset protect-main"
 else
   call "ruleset protect-main" ruleset -X POST "repos/$repo/rulesets" --input "$here/protect-main.json"

@@ -8,6 +8,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7   # attendre une semaine qu'une version soit éprouvée (paquet piégé, version retirée)
     commit-message:
       prefix: ci
       include: scope
@@ -20,6 +22,8 @@ updates:
     directory: /tools/commitlint
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7   # attendre une semaine qu'une version soit éprouvée (paquet piégé, version retirée)
     commit-message:
       prefix: ci
       include: scope

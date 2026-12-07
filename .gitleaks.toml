@@ -4,6 +4,11 @@
 [extend]
 useDefault = true
 
+[[allowlists]]
+description = "Guides tiers (modern-web-guidance) : noms d'algorithmes pris pour des clés"
+targetRules = ["generic-api-key"]
+paths = ['''^\.claude/skills/modern-web-guidance/''']
+
 # Exemple de règle de projet :
 # [[rules]]
 # id = "my-service-key"
