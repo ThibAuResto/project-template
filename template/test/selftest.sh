@@ -22,6 +22,7 @@ for answers in all-on all-off; do
   if grep -rnE '\{\{[A-Z][A-Z0-9_]*\}\}' --exclude-dir=node_modules "$p" | grep -v "^$p/tools/template/"; then
     echo "FAIL $answers: placeholders left"; exit 1
   fi
+  if [ -e "$p/.claude/rules/template-repo.md" ]; then echo "FAIL $answers: template-only instructions leaked"; exit 1; fi
   (
     cd "$p"
     git init -q -b main && git config user.email t@example.com && git config user.name t
