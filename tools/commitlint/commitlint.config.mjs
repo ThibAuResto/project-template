@@ -9,5 +9,7 @@ export default {
     // reprend les messages des commits de la PR : ses lignes peuvent être longues.
     'body-max-line-length': [0],
     'footer-max-line-length': [0],
+    // Les titres Dependabot (paquet, versions, dossier, groupe) dépassent souvent 100 caractères.
+    'header-max-length': [0],
   },
 };
