@@ -15,7 +15,7 @@ permissions: {}   # aucun droit par défaut : chaque job déclare les siens
 # Mêmes versions que .devcontainer/Dockerfile : on les monte ensemble (docs/adr/0002-devcontainer.md).
 env:
   BUN_VERSION: 1.4.5
-  UV_VERSION: 0.12.24
+  UV_VERSION: 0.13.13
   SHELLCHECK_VERSION: 0.12.0   # binaire officiel ; SHA-256 dans .devcontainer/Dockerfile et ci-dessous
   ACTIONLINT_VERSION: 1.7.12   # idem
   ZIZMOR_VERSION: 1.33.1       # par uvx, comme semgrep : rien à installer
