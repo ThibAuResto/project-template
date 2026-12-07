@@ -27,14 +27,15 @@ reset; edit $D 's#^(FROM ghcr.io/astral-sh/uv:)[0-9.]+#\19.9.9#'; expect 0 "uv m
 expect_pin uv 9.9.9 "la CI lit l'uv monté par Dependabot"
 reset; edit .github/workflows/security.yml 's/^(permissions: .*)$/\1\nenv:\n  UV_VERSION: 9.9.9/'; expect 1 "uv réécrit dans un workflow"
 reset; edit .github/workflows/ci.yml 's/^( +bun-version:) .*/\1 1.4.5/'; expect 1 "bun-version littérale dans un workflow"
+reset; edit .github/workflows/ci.yml 's/^( +version:) \$\{\{ steps.uv.*/\1 0.1.0/'; expect 1 "version littérale sous setup-uv"
+reset; printf '    steps:\n      - uses: pnpm/action-setup@0\n        with:\n          version: 10\n' >> "$tmp/.github/workflows/ci.yml"; expect 0 "version: d'une autre action"
 reset; edit $D 's/^(ARG TRIVY_VERSION=)[0-9.]+/\19.9.9/'; expect 1 "ARG Trivy différent du workflow"
 reset; edit $D 's#^(FROM node:)[0-9.]+#\199.0.0#'; expect 0 "node seulement dans le Dockerfile"
 reset; edit $D 's#^FROM (oven/bun:)[0-9.]+(.*) AS bun#FROM --platform=linux/amd64 \19.9.9\2 as bun#'
 expect_pin bun 9.9.9 "bun en minuscules avec --platform"
 reset; edit $D 's#^(FROM oven/bun:[0-9.]+)#\1-rc1#'
-expect_pin bun 1.4.5-rc1 "préversion de bun gardée"
-reset; edit $D 's#^(FROM node:[0-9.]+)-bookworm-slim#\1#'
-expect_pin node "$(bash "$pinned" node "$root")" "suffixe de distribution retiré"
+expect_pin bun "$(bash "$pinned" bun "$root")-rc1" "préversion de bun gardée"
+reset; expect_pin node "$(sed -nE 's#^FROM node:([0-9.]+)-.*#\1#p' "$tmp/$D")" "suffixe de distribution retiré"
 reset; edit $D 's#^(FROM oven/bun:[0-9.]+)@sha256:[0-9a-f]+#\1#'; expect 1 "image sans digest"
 reset; edit .github/workflows/ci.yml 's/^( +ACTIONLINT_VERSION:) ([0-9.]+)/\1 "\2"/'; expect 0 "version entre guillemets dans un workflow"
 exit "$ko"
