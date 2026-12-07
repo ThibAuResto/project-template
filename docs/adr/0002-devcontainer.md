@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-07
+- Amended: 2026-12-07 (#3 : images épinglées et Dependabot, règles Dockerfile, images préconstruites écartées)
 - Author: `modèle de projet`
 - Domain: `group`
 
