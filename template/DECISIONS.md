@@ -31,6 +31,7 @@ Ce fichier ne sert qu'au dépôt du modèle : il ne figure pas dans `template/ma
 - **Q40 `setup-repo.sh`** : squash seul, labels, premier jalon, ruleset `protect-main` (JSON), case « template » pour le dépôt du modèle. Si GitHub refuse une étape, le script continue et la liste à la fin comme étape manuelle.
 - **Q41 Modèle de PR** : `.github/pull_request_template.md`, court et `managed`.
 - **Q42 Méthode** : jamais de `git stash`, `git reset` ni `git checkout .` pour vérifier quelque chose ; une section « Limites connues » dans `CLAUDE.md`.
+- **Q45 Signature Claude** : pas de `Co-Authored-By`, de `Claude-Session` ni de « Generated with Claude Code » dans les commits et les PR, inutiles et coûteux en tokens. Coupé par `attribution` dans `.claude/settings.json` et rappelé dans `method.md`. Le pied des commentaires GitHub en session cloud reste, car la plateforme l'impose.
 
 ## Rendu et mise à jour (phase 3, consigne : rester simple)
 
