@@ -13,3 +13,4 @@ Ces instructions ne valent que pour le dépôt du modèle. Ce fichier ne figure 
 
 ## Limites connues
 - En session cloud, le proxy bloque les réglages du dépôt, les rulesets (`protect-main`) et la création de tags : ces étapes se font dans l'interface web de GitHub. GraphQL y est refusé aussi (`gh issue list`, `gh pr`) : passer par `gh api repos/ThibAuResto/project-template/…` (REST).
+- En session cloud, `dockerd` se lance (`nohup dockerd &`), mais le proxy refuse `pkg-containers.githubusercontent.com` (fichiers des images GHCR) et `dl.google.com` (Chrome), et les `RUN` d'un build n'ont pas le proxy (apt échoue) : le dev container ne s'y construit pas en entier sans ajouter ces hôtes et passer le proxy au build.
