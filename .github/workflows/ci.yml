@@ -97,6 +97,8 @@ jobs:
           # épinglé par version sans hash, et reçoit ce jeton en lecture seule, valable le temps du job.
           GH_TOKEN: ${{ github.token }}
         run: uvx "zizmor@${ZIZMOR_VERSION}" .github/workflows
+      - name: Versions des outils (Dockerfile du dev container et workflows)
+        run: bash tools/ci/check-versions.sh && bash tools/ci/test.sh
       - name: Hooks Claude Code (gardes npm, secrets, lockfiles)
         run: bash tools/claude/hooks/test.sh
       - name: "Hooks git (.githooks/ : message de commit, secrets indexés)"
