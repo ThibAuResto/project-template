@@ -6,9 +6,15 @@
 #   workflows  : `NOM_VERSION: x` dans un env, version complète (pas seulement la majeure).
 # Échoue aussi sur une image de FROM sans digest (règle 5 de .claude/rules/dockerfile.md).
 # Une version présente d'un seul côté (node, gitleaks…) n'est pas comparée.
+# bun et uv : seulement dans le Dockerfile (tools/ci/pinned-version.sh) ; une version écrite dans un
+# workflow (BUN_VERSION, UV_VERSION, bun-version ou version littérale) est refusée.
 # Usage : tools/ci/check-versions.sh [racine du dépôt]
 set -euo pipefail
 cd "${1:-$(git rev-parse --show-toplevel)}"
+if grep -nE "^ +(BUN|UV)_VERSION:|^ +(bun-)?version: *[\"']?[0-9]" .github/workflows/*.yml; then
+  echo "bun et uv : version écrite dans un workflow ; lis-la dans le Dockerfile (tools/ci/pinned-version.sh)."
+  exit 1
+fi
 
 {
   awk '

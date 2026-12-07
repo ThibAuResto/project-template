@@ -151,8 +151,8 @@ check_version() {   # nom, version épinglée, version locale
     echo "$1 $3 : ok"
   fi
 }
-check_version bun "$(pinned BUN_VERSION)" "$(bun --version)"
-command -v uv >/dev/null 2>&1 && check_version uv "$(pinned UV_VERSION)" "$(uv --version | cut -d' ' -f2)"
+check_version bun "$(tools/ci/pinned-version.sh bun)" "$(bun --version)"   # bun et uv : Dockerfile, comme la CI
+command -v uv >/dev/null 2>&1 && check_version uv "$(tools/ci/pinned-version.sh uv)" "$(uv --version | cut -d' ' -f2)"
 command -v shellcheck >/dev/null 2>&1 && check_version shellcheck "$(pinned SHELLCHECK_VERSION)" "$(shellcheck --version | sed -n 's/^version: //p')"
 command -v actionlint >/dev/null 2>&1 && check_version actionlint "$(pinned ACTIONLINT_VERSION)" "$(actionlint --version | head -1)"
 command -v trivy >/dev/null 2>&1 && check_version trivy "$(pinned TRIVY_VERSION)" "$(trivy --version | sed -n 's/^Version: //p')"

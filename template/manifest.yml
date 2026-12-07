@@ -104,6 +104,7 @@ files:
   - { path: tools/claude/hooks/test.sh, status: managed }
   - { path: tools/ci/local-checks.sh, status: managed }
   - { path: tools/ci/check-versions.sh, status: managed }
+  - { path: tools/ci/pinned-version.sh, status: managed }
   - { path: tools/ci/test.sh, status: managed }
   - { path: tools/ci/checks.d/README.md, status: seed }
   - { path: tools/template/render.ts, status: managed, raw: true }

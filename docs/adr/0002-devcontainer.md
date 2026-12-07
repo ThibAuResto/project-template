@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-07
 - Amended: 2026-12-07 (#3 : images épinglées et Dependabot, règles Dockerfile, images préconstruites écartées)
+- Amended: 2026-12-07 (#20 : bun et uv lus dans le `Dockerfile` par les workflows)
 - Author: `modèle de projet`
 - Domain: `group`
 
@@ -16,7 +17,7 @@ Chaque projet du modèle doit avoir le même environnement de travail sur tous l
 
 ## Décision
 - **Dev container** (`.devcontainer/`) : image `devcontainers/base` Debian bookworm, bun, node (pour les CLI en `#!/usr/bin/env node`, comme commitlint ; les paquets restent gérés par bun), uv (pour lancer zizmor et Semgrep), shellcheck, actionlint et Trivy aux versions de la CI, gh, et Google Chrome sur amd64 (Chromium de Debian sur arm64), lancé sans sandbox par un petit script que `$CHROME_BIN` désigne. Le `postCreateCommand` installe commitlint et active les hooks git.
-- **Images épinglées** : les images de `FROM` sont épinglées par tag et digest, et Dependabot (écosystème `docker`) les met à jour. Il ne réécrit que les lignes `FROM` : bun, node et uv viennent d'étapes nommées (`FROM … AS bun`), pas de `COPY --from=<image>`. `tools/ci/check-versions.sh`, lancé par `local-checks.sh` et la CI, vérifie que chaque outil a la même version dans le `Dockerfile` et dans les workflows.
+- **Images épinglées** : les images de `FROM` sont épinglées par tag et digest, et Dependabot (écosystème `docker`) les met à jour. Il ne réécrit que les lignes `FROM` : bun, node et uv viennent d'étapes nommées (`FROM … AS bun`), pas de `COPY --from=<image>`. **bun et uv** : le `Dockerfile` est la seule source ; chaque job qui les installe lit leur version avec `tools/ci/pinned-version.sh`, et `local-checks.sh` aussi. `tools/ci/check-versions.sh`, lancé par `local-checks.sh` et la CI, refuse une version de bun ou d'uv écrite dans un workflow et vérifie que les autres outils ont la même version dans le `Dockerfile` et dans les workflows.
 - **Règles d'écriture** d'un Dockerfile (dev container ou image de l'app : aucun secret, reconstructions rapides, image minimale, pas de root, images épinglées) : `.claude/rules/dockerfile.md`, que Claude Code charge quand on touche un Dockerfile.
 - **Langages** : chaque langage du projet arrive par le skill `add-language`, qui ajoute sa chaîne d'outils au `Dockerfile`, son workflow `ci-<langage>.yml`, son script `tools/ci/checks.d/` et ses commandes dans `CLAUDE.md`.
 - **Vérifications** : `tools/ci/local-checks.sh` rejoue la CI (commits, outillage, supports, code, workflows, Trivy).
@@ -24,7 +25,8 @@ Chaque projet du modèle doit avoir le même environnement de travail sur tous l
 
 ## Conséquences
 - Docker devient nécessaire pour l'environnement recommandé (Docker Desktop avec l'intégration WSL sous Windows).
-- Les versions vivent à deux endroits (`Dockerfile`, `env` des workflows) : on les monte ensemble, et `check-versions.sh` fait échouer la CI si elles divergent. Une PR Dependabot qui ne monte que le `Dockerfile` se complète à la main dans les workflows. shellcheck, actionlint et Trivy (téléchargés par `ARG`) ne sont pas suivis par Dependabot : on les monte à la main.
+- Une PR Dependabot qui monte bun ou uv dans le `Dockerfile` passe la CI telle quelle : la CI prend la nouvelle version. shellcheck, actionlint et Trivy (téléchargés par `ARG`) vivent à deux endroits (`Dockerfile`, `env` des workflows) et ne sont pas suivis par Dependabot : on les monte à la main, ensemble, et `check-versions.sh` fait échouer la CI si elles divergent.
+- Un job qui installe bun ou uv commence par une étape qui lit la version dans le `Dockerfile` (il lui faut donc le `checkout`).
 - Le premier démarrage du dev container construit l'image sur le poste (plusieurs minutes, Chrome compris).
 - **À réexaminer** (images préconstruites) si plusieurs projets actifs reconstruisent la même base, si le premier démarrage devient un vrai frein, ou si la CI doit tourner dans le conteneur.
 - Un job de langage devient une vérification obligatoire de `protect-main` une fois sur `main`, pas avant (sinon les PR ouvertes restent bloquées).

@@ -13,9 +13,8 @@ on:
 permissions: {}   # aucun droit par défaut : chaque job déclare les siens
 
 # Mêmes versions que .devcontainer/Dockerfile : on les monte ensemble (docs/adr/0002-devcontainer.md).
+# bun et uv n'y sont pas : chaque job les lit dans le Dockerfile (tools/ci/pinned-version.sh).
 env:
-  BUN_VERSION: 1.4.5
-  UV_VERSION: 0.13.13
   SHELLCHECK_VERSION: 0.12.0   # binaire officiel ; SHA-256 dans .devcontainer/Dockerfile et ci-dessous
   ACTIONLINT_VERSION: 1.7.12   # idem
   ZIZMOR_VERSION: 1.33.1       # par uvx, comme semgrep : rien à installer
@@ -36,9 +35,11 @@ jobs:
         with:
           persist-credentials: false   # aucun job ne pousse
           fetch-depth: 0
+      - id: bun   # version du dev container, seule source (docs/adr/0002-devcontainer.md)
+        run: echo "version=$(tools/ci/pinned-version.sh bun)" >> "$GITHUB_OUTPUT"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version: ${{ steps.bun.outputs.version }}
       - name: commitlint (tools/commitlint, version verrouillée)
         run: bun install --cwd tools/commitlint --frozen-lockfile
       - name: Commits de la PR, ou commits poussés sur main
@@ -69,9 +70,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false   # aucun job ne pousse
+      - id: bun   # version du dev container, seule source (docs/adr/0002-devcontainer.md)
+        run: echo "version=$(tools/ci/pinned-version.sh bun)" >> "$GITHUB_OUTPUT"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version: ${{ steps.bun.outputs.version }}
       - name: shellcheck (version épinglée, la même que le dev container)
         run: |
           # Binaire officiel par URL directe (pas d'API GitHub, donc pas de rate limit), vérifié.
@@ -88,9 +91,11 @@ jobs:
           sudo tar -xzf /tmp/al.tar.gz -C /usr/local/bin actionlint
           actionlint --version
           actionlint
+      - id: uv   # version du dev container, seule source (docs/adr/0002-devcontainer.md)
+        run: echo "version=$(tools/ci/pinned-version.sh uv)" >> "$GITHUB_OUTPUT"
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          version: ${{ env.UV_VERSION }}
+          version: ${{ steps.uv.outputs.version }}
       - name: zizmor (sécurité des workflows)
         env:
           # Audits en ligne (tags des actions, avis connus). Risque accepté : zizmor vient de PyPI,
@@ -116,9 +121,11 @@ jobs:
         with:
           persist-credentials: false   # aucun job ne pousse
           fetch-depth: 2   # HEAD^ : base de la PR (commit de fusion) ou commit d'avant sur main (un seul commit par push : squash imposé par protect-main)
+      - id: bun   # version du dev container, seule source (docs/adr/0002-devcontainer.md)
+        run: echo "version=$(tools/ci/pinned-version.sh bun)" >> "$GITHUB_OUTPUT"
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: ${{ env.BUN_VERSION }}
+          bun-version: ${{ steps.bun.outputs.version }}
       # docs/deliverables/<slug>/ : une présentation a un slides.md, un document a un index.html sans
       # slides.md ; un dossier sans l'un ni l'autre (notes, synthèse en Markdown…) n'est pas généré.
       # Le cas de test du kit de documents (packages/design/kits/document/example/) est généré aussi.
