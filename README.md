@@ -49,4 +49,6 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 
 Même méthode que dans les projets : issue, branche, PR vers `main`, squash. Avant la PR : `tools/ci/local-checks.sh "<titre>"` et `template/test/selftest.sh` (rendu toutes options puis aucune, hooks, commitlint ; lancé aussi par la CI, workflow `Modèle`). Une fois mergé, un tag publie la version.
 
-Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`.
+Le `CLAUDE.md` de ce dépôt est le seed des projets : ses `{{…}}` y restent. Les instructions propres au modèle (jalon en cours, commandes, limites connues) sont dans [.claude/rules/template-repo.md](.claude/rules/template-repo.md), que Claude Code charge au démarrage et que le manifeste ne liste pas : elles ne partent dans aucun projet.
+
+Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`, `.claude/rules/template-repo.md`.
