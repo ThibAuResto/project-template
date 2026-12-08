@@ -1,0 +1,43 @@
+# Déploiement d'une version vers un environnement (docs/adr/0003-promotion-by-tag.md du modèle).
+# Fichier du projet : remplace l'étape factice par le déploiement de ton hébergeur ; le modèle ne
+# le réécrit plus. Lancé à chaque merge dans main (environnement dev) et par promote.yml (recette,
+# production, avec le tag de la version).
+# Secrets par environnement : `environment:` sur le job demande GitHub Pro ou Team pour un dépôt
+# privé ; sinon, des secrets du dépôt nommés par environnement.
+name: Déploiement
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      environment:
+        description: dev, recette ou production
+        required: true
+        type: string
+      ref:
+        description: tag (ou commit) à déployer
+        required: true
+        type: string
+
+permissions: {}   # aucun droit par défaut : chaque job déclare les siens
+
+jobs:
+  deploy:
+    name: Déployer
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:   # un déploiement à la fois par environnement, sans annuler celui en cours
+      group: deploy-${{ inputs.environment || 'dev' }}
+      cancel-in-progress: false
+    env:
+      TARGET: ${{ inputs.environment || 'dev' }}
+      REF: ${{ inputs.ref || github.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.REF }}
+          persist-credentials: false   # aucun job ne pousse
+      - name: Déploiement factice (à remplacer par celui de l'hébergeur)
+        run: echo "Déploiement factice de $REF vers $TARGET."

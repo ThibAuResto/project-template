@@ -109,6 +109,8 @@ files:
   - { path: tools/ci/check-versions.sh, status: managed }
   - { path: tools/ci/pinned-version.sh, status: managed }
   - { path: tools/ci/test.sh, status: managed }
+  - { path: tools/ci/next-version.sh, status: managed }
+  - { path: tools/ci/test-next-version.sh, status: managed }
   - { path: tools/ci/checks.d/README.md, status: seed }
   - { path: tools/template/render.ts, status: managed, raw: true }
   - { path: tools/template/render.test.ts, status: managed, raw: true }
@@ -116,6 +118,7 @@ files:
   - { path: tools/template/protect-main.json, status: managed }
   - { path: tools/secrets/patterns.txt, status: seed }
   - { path: .gitleaks.toml, status: seed }
+  - { path: cliff.toml, status: seed }
   - { path: .env.example, status: seed }
   - { path: package.json, status: seed }
 
@@ -123,6 +126,8 @@ files:
   - { path: .github/workflows/ci.yml, status: managed }
   - { path: .github/workflows/pr-title.yml, status: managed }
   - { path: .github/workflows/security.yml, status: managed }
+  - { path: .github/workflows/promote.yml, status: managed }
+  - { path: .github/workflows/deploy.yml, status: seed }   # le déploiement de l'hébergeur
   - { path: .github/dependabot.yml, status: managed }
   - { path: .github/pull_request_template.md, status: managed }
 

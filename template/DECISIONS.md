@@ -23,7 +23,7 @@ Ce fichier ne sert qu'au dépôt du modèle : il ne figure pas dans `template/ma
 
 ## Git, CI et sécurité
 
-- **Q11 Trunk-based** : une seule branche longue, `main`. La préproduction et la production sont des cibles de déploiement, pas des branches. *Décision changée* : la promotion par tag (#7) se fait d'abord dans le modèle, sans attendre le projet d'origine, qui la recevra à sa conversion ou à sa mise à jour.
+- **Q11 Trunk-based** : une seule branche longue, `main`. La préproduction et la production sont des cibles de déploiement, pas des branches. *Décision changée* : la promotion par tag (#7) se fait d'abord dans le modèle, sans attendre le projet d'origine, qui la recevra à sa conversion ou à sa mise à jour. Promotion (#7) : git-cliff et un workflow `Promote` (recette puis production, réservée aux admins), `dev` déployé à chaque merge ; détail dans l'ADR 0003, propre au dépôt du modèle.
 - **Q12 Secrets** : gitleaks (règles par défaut) en CI, et `tools/secrets/patterns.txt` prérempli (AWS, GitHub, Stripe, Slack, Anthropic, OpenAI, Google, clés PEM), lu par le hook `pre-commit` et par `guard-secrets.sh`.
 - **Q14 Dépôt GitHub** : le démarrage crée les labels (`idea`, `product`, `bug`, `enhancement`, `documentation`) et le premier jalon.
 - **Q18 Permissions WSL** : hors du dépôt, écrites par `bootstrap` dans `.claude/settings.local.json`.

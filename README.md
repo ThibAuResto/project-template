@@ -51,4 +51,4 @@ Même méthode que dans les projets : issue, branche, PR vers `main`, squash. Av
 
 Le `CLAUDE.md` de ce dépôt est le seed des projets : ses `{{…}}` y restent. Les instructions propres au modèle (jalon en cours, commandes, limites connues) sont dans [.claude/rules/template-repo.md](.claude/rules/template-repo.md), que Claude Code charge au démarrage et que le manifeste ne liste pas : elles ne partent dans aucun projet.
 
-Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`, `.claude/rules/template-repo.md`.
+Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`, `.claude/rules/template-repo.md`, `docs/adr/0003-promotion-by-tag.md`.
