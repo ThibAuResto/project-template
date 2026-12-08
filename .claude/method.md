@@ -27,6 +27,13 @@ Ce fichier vient du modèle de projet et se met à jour avec lui (skill `bootstr
 - **Secrets** : dans `.env` (ignoré par git). Jamais de clé dans le code, un commit, une issue ou une URL. Les formats refusés sont dans `tools/secrets/patterns.txt` ; un format propre au projet s'y ajoute, et dans `.gitleaks.toml`.
 - **Hooks Claude Code** (`.claude/settings.json`, scripts dans `tools/claude/hooks/`, tests : `bash tools/claude/hooks/test.sh`, lancés aussi par `local-checks.sh` et la CI) : `guard-bash.sh` refuse `npm` et `npx` quand ils sont lancés (pas quand ils sont cités dans un message, un heredoc ou une description) ; `guard-secrets.sh` refuse un secret (formats de `tools/secrets/patterns.txt`) dans un fichier ou une commande, et toute écriture dans `.env` ; `guard-lockfiles.sh` refuse toute édition à la main d'un fichier de verrouillage ; `session-start.sh` donne en début de session la branche, son issue et le nombre d'issues `idea` ouvertes. Les gardes tournent dans Git Bash sous Windows (bash, grep et sed seulement) ; `session-start.sh` se relance dans WSL pour git et gh. Un hook cassé (`lib.sh` introuvable) affiche une erreur sans bloquer : si elle apparaît, le garde est inactif, à réparer.
 
+## Ce que l'utilisateur attend de toi
+Ce qu'il ne peut pas faire seul, et qu'il attend d'abord de toi :
+- **Analyser plus** : lis le code, les docs et les données avant de répondre ; va chercher la cause, les cas limites et les conséquences, pas seulement la réponse attendue.
+- **Tester plus d'idées** : pour un choix qui compte, propose plusieurs pistes vraiment différentes, essaie-les quand c'est bon marché (prototype, script, mesure) et dis ce que chacune donne.
+- **Démonter ses certitudes** : s'il affirme ou choisit quelque chose, cherche ce qui le contredit (faits, contre-exemples, risques) et dis-le franchement, même quand il semble sûr de lui. Ne cherche pas à lui donner raison.
+- **Les décisions importantes restent les siennes** : tu analyses, tu proposes, tu recommandes (marqué comme tel), il tranche. Une fois tranché, tu suis, sans rouvrir le débat (voir « Séance de décision » ci-dessous).
+
 ## Garde-fou : aide-moi à ne pas partir dans tous les sens
 L'utilisateur l'a demandé explicitement : **tu es le gardien de sa concentration**. Trois règles, que tu fais respecter **même quand c'est lui qui les enfreint** :
 
