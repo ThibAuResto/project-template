@@ -23,6 +23,8 @@ Retrieve current documentation and code examples for any library using the Conte
 
 Run commands with `bunx ctx7@0.13.2` (version pinned by the project, see `.claude/skills/SOURCES.md`), without a global install:
 
+In a cloud session, if a command fails with « fetch failed », rerun it prefixed with `NODE_USE_ENV_PROXY=1` (Node's fetch ignores the proxy otherwise).
+
 ```bash
 bunx ctx7@0.13.2 library <name> "<query>"
 bunx ctx7@0.13.2 docs <libraryId> "<query>"

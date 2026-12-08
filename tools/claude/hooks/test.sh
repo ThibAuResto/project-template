@@ -214,6 +214,20 @@ for s in find-docs playwright-cli; do
     fails=$((fails + 1))
   fi
 done
+if [ -f "$root/.claude/skills/find-docs/SKILL.md" ]; then
+  if grep -q "npx ctx7" "$root/.claude/skills/find-docs/SKILL.md" \
+    || [ "$(grep -o 'ctx7@[0-9.]*[0-9]' "$root/.claude/skills/find-docs/SKILL.md" | sort -u | wc -l)" -ne 1 ]; then
+    echo "FAIL find-docs skill: npx ctx7 left, or more than one ctx7 version (see SOURCES.md)"
+    fails=$((fails + 1))
+  fi
+fi
+if [ -f "$root/.claude/skills/playwright-cli/SKILL.md" ]; then
+  if [ "$(cat "$root/.claude/skills/playwright-cli/SKILL.md" "$root/.claude/web.md" "$root/.claude/skills/SOURCES.md" \
+    | grep -o '@playwright/cli@[0-9.]*[0-9]' | sort -u | wc -l)" -ne 1 ]; then
+    echo "FAIL playwright-cli: the version differs between the skill, .claude/web.md and SOURCES.md"
+    fails=$((fails + 1))
+  fi
+fi
 
 # --- session-start.sh: on Windows, reruns itself in the WSL distribution and folder of the project
 fake=$(mktemp -d)
