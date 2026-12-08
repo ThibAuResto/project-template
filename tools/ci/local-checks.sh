@@ -6,7 +6,8 @@
 #      (même config que la CI : tools/commitlint/) ;
 #   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml, sautée sans le dev container), la
 #      concordance des versions entre le Dockerfile et les workflows (tools/ci/check-versions.sh), puis les
-#      tests des hooks Claude Code (tools/claude/hooks/test.sh) et des hooks git (.githooks/test.sh) ;
+#      tests du calcul de version de Promote (tools/ci/test-next-version.sh), des hooks Claude Code
+#      (tools/claude/hooks/test.sh) et des hooks git (.githooks/test.sh) ;
 #   3. régénération des supports, comme le job « Supports », et da.css à jour :
 #      seulement les documents et présentations dont le dossier change sur la branche ;
 #      tous (cas de test compris) si le kit, la DA (packages/design/current.css, directions/)
@@ -82,6 +83,9 @@ echo "ok"
 step "Versions des outils (Dockerfile et workflows)"
 bash tools/ci/check-versions.sh || fail "Versions des outils"
 bash tools/ci/test.sh >/dev/null || fail "Versions des outils : tests de check-versions.sh"
+
+step "Calcul de version de Promote"
+bash tools/ci/test-next-version.sh >/dev/null || fail "Calcul de version de Promote (tools/ci/test-next-version.sh)"
 
 # --- 2 bis. tests des hooks Claude Code (même étape que le job « Outillage ») --------
 step "Hooks Claude Code"

@@ -1,0 +1,37 @@
+# git-cliff : version suivante et notes de version de Promote (.github/workflows/promote.yml,
+# tools/ci/next-version.sh). Version depuis les Conventional Commits depuis le dernier tag v* :
+# feat → mineure, fix/perf/revert → correctif, `!` ou BREAKING CHANGE: → majeure (même en 0.x).
+# Les autres types (chore, docs, ci, test, refactor) n'ouvrent pas de version à eux seuls.
+
+[changelog]
+# Notes d'une seule version (le titre de la release porte déjà le numéro). L'ordre des groupes
+# vient du commentaire <!-- n --> de commit_parsers, retiré à l'affichage.
+body = """
+{% for group, commits in commits | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in commits %}
+- {% if commit.breaking %}**Changement cassant** : {% endif %}\
+{% if commit.scope %}{{ commit.scope }} : {% endif %}\
+{{ commit.message | split(pat="\n") | first | trim }}\
+{%- endfor %}
+{% endfor %}
+"""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+protect_breaking_commits = true   # un `chore!:` compte quand même
+tag_pattern = "v[0-9].*"
+commit_parsers = [
+  { message = "^feat", group = "<!-- 0 -->Nouveautés" },
+  { message = "^fix", group = "<!-- 1 -->Corrections" },
+  { message = "^perf", group = "<!-- 2 -->Performances" },
+  { message = "^revert", group = "<!-- 3 -->Retours arrière" },
+  { message = ".*", group = "<!-- 4 -->Autres changements cassants", skip = true },
+]
+
+[bump]
+features_always_bump_minor = true
+breaking_always_bump_major = true
+initial_tag = "v0.1.0"

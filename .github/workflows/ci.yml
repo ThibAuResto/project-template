@@ -104,6 +104,8 @@ jobs:
         run: uvx "zizmor@${ZIZMOR_VERSION}" .github/workflows
       - name: Versions des outils (Dockerfile du dev container et workflows)
         run: bash tools/ci/check-versions.sh && bash tools/ci/test.sh
+      - name: Calcul de version de Promote (git-cliff, cliff.toml)
+        run: bash tools/ci/test-next-version.sh
       - name: Hooks Claude Code (gardes npm, secrets, lockfiles)
         run: bash tools/claude/hooks/test.sh
       - name: "Hooks git (.githooks/ : message de commit, secrets indexés)"

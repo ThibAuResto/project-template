@@ -1,0 +1,141 @@
+# Promotion par tag (docs/adr/0003-promotion-by-tag.md du modèle, règle 4 de .claude/method.md).
+# recette : version suivante depuis les Conventional Commits depuis le dernier tag (git-cliff,
+#   cliff.toml), tag et préversion avec ses notes, déploiement de ce tag, puis la préversion devient
+#   la dernière release. Déploiement raté : « Re-run failed jobs » (relancer tout s'arrêterait sur
+#   « rien à promouvoir », le tag existe déjà).
+# production : déploiement de la dernière release, donc passée en recette (ou de la version demandée : retour arrière),
+#   réservé aux admins du dépôt. Pas de « required reviewers » : sur un dépôt privé, il faut
+#   GitHub Enterprise.
+# Le tag est créé par l'API avec GITHUB_TOKEN : il ne déclenche aucun workflow, d'où le
+# déploiement dans le même run. Le déploiement lui-même est dans deploy.yml (fichier du projet).
+name: Promote
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Environnement
+        required: true
+        type: choice
+        options: [recette, production]
+      version:
+        description: "production seulement : version à déployer (ex. v1.2.0) ; vide = la dernière release"
+        required: false
+        type: string
+
+permissions: {}   # aucun droit par défaut : chaque job déclare les siens
+
+concurrency:   # une seule promotion à la fois, sans annuler celle en cours
+  group: promote
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Version et release
+    if: inputs.environment == 'recette'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # tag et release, par l'API
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    env:
+      GIT_CLIFF_VERSION: "2.14.2"   # lue aussi par tools/ci/test-next-version.sh
+    steps:
+      - name: Depuis la branche par défaut seulement
+        env:
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "$DEFAULT" ]; then
+            echo "::error::Promote se lance depuis $DEFAULT (lancé depuis $GITHUB_REF_NAME)."
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0               # historique et tags, pour git-cliff
+          persist-credentials: false   # le tag passe par l'API, pas par git push
+      - id: bun   # version du dev container, seule source (docs/adr/0002-devcontainer.md)
+        run: echo "version=$(tools/ci/pinned-version.sh bun)" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - id: version
+        name: Version suivante et notes
+        # Risque accepté : git-cliff vient de npm, épinglé par version sans hash, et tourne dans ce job
+        # à droits d'écriture (jeton absent du disque, GH_TOKEN réservé à l'étape suivante).
+        run: |
+          tag="$(tools/ci/next-version.sh "$RUNNER_TEMP/notes.md")"   # code 3 : rien à promouvoir, le run s'arrête
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Tag et release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
+
+  pick:
+    name: Version pour la production
+    if: inputs.environment == 'production'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Depuis la branche par défaut seulement
+        env:
+          DEFAULT: ${{ github.event.repository.default_branch }}
+        run: |
+          if [ "$GITHUB_REF_NAME" != "$DEFAULT" ]; then
+            echo "::error::Promote se lance depuis $DEFAULT (lancé depuis $GITHUB_REF_NAME)."
+            exit 1
+          fi
+      - name: Réservé aux admins du dépôt
+        run: |
+          role="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_TRIGGERING_ACTOR/permission" --jq .permission)"
+          if [ "$role" != admin ]; then
+            echo "::error::Production réservée aux admins du dépôt ($GITHUB_TRIGGERING_ACTOR : $role)."
+            exit 1
+          fi
+      - id: tag
+        name: Dernière release ou version demandée
+        env:
+          WANTED: ${{ inputs.version }}
+        run: |
+          if [ -n "$WANTED" ] && ! [[ "$WANTED" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version : vX.Y.Z attendu (reçu « $WANTED »)."
+            exit 1
+          fi
+          # sans version : la dernière release, donc passée en recette (une préversion n'est pas « latest »)
+          tag="$(gh release view ${WANTED:+"$WANTED"} --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
+  deploy-recette:
+    needs: release
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy.yml   # zizmor: ignore[self-repository] -- la forme $/ est refusée par actionlint (version épinglée)
+    with:
+      environment: recette
+      ref: ${{ needs.release.outputs.tag }}
+
+  validate:
+    name: Version validée en recette
+    needs: [release, deploy-recette]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # la préversion devient la dernière release
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
+
+  deploy-production:
+    needs: pick
+    permissions:
+      contents: read
+    uses: ./.github/workflows/deploy.yml   # zizmor: ignore[self-repository] -- la forme $/ est refusée par actionlint (version épinglée)
+    with:
+      environment: production
+      ref: ${{ needs.pick.outputs.tag }}
