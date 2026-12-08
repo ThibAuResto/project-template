@@ -37,6 +37,7 @@ files:
   - { path: .claude/method.md, status: managed }
   - { path: .claude/settings.json, status: managed }
   - { path: .claude/agents/rules-reviewer.md, status: managed }
+  - { path: .claude/agents/decision-briefer.md, status: managed }
   - { path: .claude/rules/dockerfile.md, status: managed }
   - { path: .claude/skills/SOURCES.md, status: managed }
   - { path: .claude/web.md, status: managed, when: HAS_WEB_FRONT }
@@ -54,6 +55,7 @@ files:
   - { path: .claude/skills/idea/, status: managed }
   - { path: .claude/skills/issue/, status: managed }
   - { path: .claude/skills/sort/, status: managed }
+  - { path: .claude/skills/brief/, status: managed }
   - { path: .claude/skills/adr/, status: managed }
   - { path: .claude/skills/document/, status: managed }
   - { path: .claude/skills/presentation/, status: managed }
