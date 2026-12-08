@@ -2,11 +2,11 @@
 # Shared helpers for the PreToolUse guards. Plain bash, grep and sed only (no jq, no python):
 # the guards run in Git Bash on Windows as well as in Linux.
 
-# hook_command <hook json>: prints tool_input.command, JSON-unescaped (\n, \t, \", \\).
-# Prints nothing when the JSON has no command (Write, Edit…).
-hook_command() {
+# hook_string <hook json> <key>: prints the first JSON string value of that key (command, cwd…),
+# JSON-unescaped (\n, \t, \", \\). Prints nothing when the JSON has no such key.
+hook_string() {
   local raw
-  raw=$(printf '%s' "$1" | grep -oE '"command"[[:space:]]*:[[:space:]]*"([^"\\]|\\.)*"' | head -n 1) || return 0
+  raw=$(printf '%s' "$1" | grep -oE "\"$2\"[[:space:]]*:[[:space:]]*\"([^\"\\\\]|\\\\.)*\"" | head -n 1) || return 0
   raw=${raw#*:}
   raw=${raw#"${raw%%[![:space:]]*}"}
   raw=${raw#\"}
@@ -14,6 +14,9 @@ hook_command() {
   # \\ first through a placeholder, so that "\\n" stays a backslash followed by n.
   printf '%s' "$raw" | sed -e 's/\\\\/\x01/g' -e 's/\\n/\n/g' -e 's/\\t/ /g' -e 's/\\"/"/g' -e 's/\x01/\\/g'
 }
+
+# hook_command <hook json>: prints tool_input.command (nothing for Write, Edit…).
+hook_command() { hook_string "$1" command; }
 
 # code_only: keeps what the shell runs, drops the data. Quotes and heredocs are read in one
 # pass, so that a quote inside a heredoc body (« l'app ») or a `<<EOF` inside a message

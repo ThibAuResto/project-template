@@ -8,11 +8,11 @@ Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modif
 3. **Accessibilité et i18n** ne se retirent jamais pour faire court.
 
 ## Hook
-`allow-web-guidance.sh` autorise sans demande les seules formes exactes de `modern-web-guidance` (`search "…"`, `retrieve "…"`, `list`, `legacy-scan <chemin>`, arguments sans caractère spécial), via WSL seulement dans la distribution et le dossier du projet, et rien d'autre.
+`allow-web-guidance.sh` autorise sans demande les seules formes exactes de `modern-web-guidance` (`search "…"`, `retrieve "…"`, `list`, `legacy-scan <chemin>`, arguments sans caractère spécial), uniquement pour la version épinglée (`1.0.2`, celle du skill), et en direct seulement depuis le dossier du projet ; via WSL, seulement dans la distribution et le dossier du projet. Rien d'autre.
 
 ## Skills
 | Situation | Skill |
 |---|---|
-| HTML, CSS ou JS côté client (composant, formulaire, accessibilité, perf, dates, sécurité) | `modern-web-guidance` **en premier**, avant d'écrire le code (`bunx modern-web-guidance@latest search "<2-5 mots>"` puis `retrieve`) |
+| HTML, CSS ou JS côté client (composant, formulaire, accessibilité, perf, dates, sécurité) | `modern-web-guidance` **en premier**, avant d'écrire le code (`bunx modern-web-guidance@1.0.2 search "<2-5 mots>"` puis `retrieve`) |
 | Moderniser du code existant (audit large, sans composant précis) | `modern-web-guidance` en mode `legacy-scan` |
 | Finition UI, animations, interactions | skills d'Emil : `emil-design-eng` (point d'entrée), `animate`, `choreograph`, `gestures`, `break-ui` ; propose `/review-animations`, `/prototype` et `/learn-taste`, que seul l'utilisateur lance (liste complète dans `SOURCES.md`) |

@@ -63,7 +63,7 @@ check guard-bash.sh 0 "psql -c with npm in SQL" "$(bash_json "psql -c \\\"select
 check guard-bash.sh 0 "command -v npm" "$(bash_json 'command -v npm')"
 check guard-bash.sh 0 "npm only in a heredoc" "$(bash_json "cat > f <<'EOF'\nnpm install\nEOF\nbun install")"
 check guard-bash.sh 0 "bun install" "$(bash_json 'bun install')"
-check guard-bash.sh 0 "bunx" "$(bash_json 'bunx modern-web-guidance@latest search dialog')"
+check guard-bash.sh 0 "bunx" "$(bash_json 'bunx modern-web-guidance@1.0.2 search dialog')"
 check guard-bash.sh 0 "devcontainer exec bun" "$(bash_json 'bunx @devcontainers/cli@0.80 exec --workspace-folder . bun run check')"
 check guard-bash.sh 0 "commit message 'npm'" "$(bash_json "git commit -m 'docs: never npm, always bun'")"
 check guard-bash.sh 0 "commit message \"bun only; npm never\"" "$(bash_json 'git commit -m \"docs: bun only; npm never\"')"
@@ -137,21 +137,31 @@ wslme=$(mktemp -d)
 printf '#!/usr/bin/env bash\necho "${WSL_USER-me}"\n' >"$wslme/wsl.exe"
 chmod +x "$wslme/wsl.exe"
 approves() { # approves <yes|no> <label> <command, JSON-escaped>
-  local out got=no
-  out=$(bash_json "$3" | PATH="$wslme:$PATH" CLAUDE_PROJECT_DIR=${proj-'\\wsl.localhost\ubuntu-22.04\home\me\projects\my-app'} bash "$dir/allow-web-guidance.sh" 2>/dev/null)
+  local out got=no json
+  json=$(bash_json "$3")
+  # cwd, when set: the hook JSON's working directory (JSON-escaped)
+  [ -z "${cwd-}" ] || json='{"cwd":"'$cwd'",'${json#\{}
+  out=$(printf '%s' "$json" | PATH="$wslme:$PATH" CLAUDE_PROJECT_DIR=${proj-'\\wsl.localhost\ubuntu-22.04\home\me\projects\my-app'} bash "$dir/allow-web-guidance.sh" 2>/dev/null)
   case $out in *'"permissionDecision":"allow"'*) got=yes ;; esac
   if [ "$got" != "$1" ]; then
     echo "FAIL allow-web-guidance.sh: $2 (approved: $got, expected $1)"
     fails=$((fails + 1))
   fi
 }
-w="wsl.exe -d ubuntu-22.04 -- zsh -lic 'cd ~/projects/my-app && bunx modern-web-guidance@latest"
+w="wsl.exe -d ubuntu-22.04 -- zsh -lic 'cd ~/projects/my-app && bunx modern-web-guidance@1.0.2"
 approves yes "search via WSL" "$w search \\\"light dismiss dialog\\\"'"
 approves yes "search with --skill-version" "$w search \\\"responsive data table\\\" --skill-version 2026_11_16-268fb9ea'"
 approves yes "retrieve several ids" "$w retrieve \\\"dialog,accessibility\\\"'"
 approves yes "list" "$w list'"
 approves yes "legacy-scan --json" "$w legacy-scan apps/web/src --json'"
-approves yes "search, direct (Linux)" 'bunx modern-web-guidance@latest search \"date picker input\"'
+proj=/home/me/app cwd=/home/me/app approves yes "search, direct, from the project folder" 'bunx modern-web-guidance@1.0.2 search \"date picker input\"'
+proj=/home/me/app cwd=/home/me/other approves no "direct, from another folder" 'bunx modern-web-guidance@1.0.2 list'
+proj=/home/me/app approves no "direct, no cwd in the JSON" 'bunx modern-web-guidance@1.0.2 list'
+proj='\\wsl.localhost\Ubuntu\home\me\app' cwd='\\\\wsl.localhost\\Ubuntu\\home\\me\\app' approves yes "direct, Windows path with backslashes" 'bunx modern-web-guidance@1.0.2 list'
+approves no "@latest, WSL" "${w/@1.0.2/@latest} list'"
+proj=/home/me/app cwd=/home/me/app approves no "@latest, direct" 'bunx modern-web-guidance@latest list'
+approves no "other version" "${w/@1.0.2/@1.0.3} list'"
+approves no "regex dot is literal in the version" "${w/@1.0.2/@1x0x2} list'"
 approves no "chained command" "$w search \\\"x\\\" && rm -rf ~'"
 approves no "command substitution in the query" "$w search \\\"\$(rm -rf ~)\\\"'"
 approves no "semicolon in the query" "$w search \\\"x; rm -rf ~\\\"'"
@@ -163,23 +173,36 @@ approves no "legacy-scan /" "$w legacy-scan / --json'"
 approves no "legacy-scan with .." "$w legacy-scan apps/../../.. --json'"
 approves no "legacy-scan outside apps/ and packages/" "$w legacy-scan docs'"
 approves no "other package" "wsl.exe -d ubuntu-22.04 -- zsh -lic 'cd ~/projects/my-app && bunx evil@latest list'"
-approves yes "full folder path" "wsl.exe -d ubuntu-22.04 -- zsh -lic 'cd /home/me/projects/my-app && bunx modern-web-guidance@latest list'"
-approves no "other folder" "wsl.exe -d ubuntu-22.04 -- zsh -lic 'cd ~/evil && bunx modern-web-guidance@latest list'"
-approves no "other distribution" "wsl.exe -d Debian -- zsh -lic 'cd ~/projects/my-app && bunx modern-web-guidance@latest list'"
-approves no "regex dot is literal" "wsl.exe -d ubuntu-22x04 -- zsh -lic 'cd ~/projects/my-app && bunx modern-web-guidance@latest list'"
+approves yes "full folder path" "wsl.exe -d ubuntu-22.04 -- zsh -lic 'cd /home/me/projects/my-app && bunx modern-web-guidance@1.0.2 list'"
+approves no "other folder" "wsl.exe -d ubuntu-22.04 -- zsh -lic 'cd ~/evil && bunx modern-web-guidance@1.0.2 list'"
+approves no "other distribution" "wsl.exe -d Debian -- zsh -lic 'cd ~/projects/my-app && bunx modern-web-guidance@1.0.2 list'"
+approves no "regex dot is literal" "wsl.exe -d ubuntu-22x04 -- zsh -lic 'cd ~/projects/my-app && bunx modern-web-guidance@1.0.2 list'"
 proj='//wsl$/Debian/home/ana/code/cc'
-WSL_USER=ana approves yes "other machine: its own distribution and folder" "wsl.exe -d Debian -- zsh -lic 'cd ~/code/cc && bunx modern-web-guidance@latest list'"
+WSL_USER=ana approves yes "other machine: its own distribution and folder" "wsl.exe -d Debian -- zsh -lic 'cd ~/code/cc && bunx modern-web-guidance@1.0.2 list'"
 approves no "other machine: a teammate's folder" "$w list'"
 proj=''
 approves no "no project path: no WSL form" "$w list'"
-approves yes "no project path: direct form" 'bunx modern-web-guidance@latest list'
+approves no "no project path: no direct form either" 'bunx modern-web-guidance@1.0.2 list'
 proj='\\wsl.localhost\Ubuntu-22.04\home\me\projects\my-app'
 approves yes "distribution in another case" "$w list'"
 proj='\\wsl.localhost\Debian\home\ana\cc'
-approves no "~ of another login user" "wsl.exe -d Debian -- zsh -lic 'cd ~/cc && bunx modern-web-guidance@latest list'"
-WSL_USER=ana approves yes "~ of the login user" "wsl.exe -d Debian -- zsh -lic 'cd ~/cc && bunx modern-web-guidance@latest list'"
+approves no "~ of another login user" "wsl.exe -d Debian -- zsh -lic 'cd ~/cc && bunx modern-web-guidance@1.0.2 list'"
+WSL_USER=ana approves yes "~ of the login user" "wsl.exe -d Debian -- zsh -lic 'cd ~/cc && bunx modern-web-guidance@1.0.2 list'"
 unset proj
 rm -rf "$wslme"
+# The pinned version agrees with the vendored skill, which holds no @latest.
+skill="$dir/../../../.claude/skills/modern-web-guidance"
+if [ -f "$skill/SKILL.md" ]; then
+  pinned=$(sed -n 's/^version=//p' "$dir/allow-web-guidance.sh" | head -n 1)
+  if [ -z "$pinned" ] || ! grep -qF "modern-web-guidance@$pinned " "$skill/SKILL.md"; then
+    echo "FAIL allow-web-guidance.sh: version $pinned is not the one in the modern-web-guidance skill"
+    fails=$((fails + 1))
+  fi
+  if grep -rq "modern-web-guidance@latest" "$skill"; then
+    echo "FAIL modern-web-guidance skill: @latest remains (pin it, see SOURCES.md)"
+    fails=$((fails + 1))
+  fi
+fi
 
 fi
 
