@@ -26,3 +26,6 @@ __pycache__/
 
 # Claude Code, personal settings (CLAUDE.md, « Permissions »)
 .claude/settings.local.json
+
+# playwright-cli output (snapshots, console logs, screenshots)
+.playwright-cli/
