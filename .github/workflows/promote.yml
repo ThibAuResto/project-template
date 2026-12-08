@@ -1,7 +1,9 @@
 # Promotion par tag (docs/adr/0003-promotion-by-tag.md du modèle, règle 4 de .claude/method.md).
 # recette : version suivante depuis les Conventional Commits depuis le dernier tag (git-cliff,
-#   cliff.toml), tag et release avec ses notes, puis déploiement de ce tag.
-# production : déploiement de la dernière release (ou de la version demandée : retour arrière),
+#   cliff.toml), tag et préversion avec ses notes, déploiement de ce tag, puis la préversion devient
+#   la dernière release. Déploiement raté : « Re-run failed jobs » (relancer tout s'arrêterait sur
+#   « rien à promouvoir », le tag existe déjà).
+# production : déploiement de la dernière release, donc passée en recette (ou de la version demandée : retour arrière),
 #   réservé aux admins du dépôt. Pas de « required reviewers » : sur un dépôt privé, il faut
 #   GitHub Enterprise.
 # Le tag est créé par l'API avec GITHUB_TOKEN : il ne déclenche aucun workflow, d'où le
@@ -58,6 +60,8 @@ jobs:
           bun-version: ${{ steps.bun.outputs.version }}
       - id: version
         name: Version suivante et notes
+        # Risque accepté : git-cliff vient de npm, épinglé par version sans hash, et tourne dans ce job
+        # à droits d'écriture (jeton absent du disque, GH_TOKEN réservé à l'étape suivante).
         run: |
           tag="$(tools/ci/next-version.sh "$RUNNER_TEMP/notes.md")"   # code 3 : rien à promouvoir, le run s'arrête
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
@@ -65,7 +69,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
-        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+        run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
 
   pick:
     name: Version pour la production
@@ -98,7 +102,11 @@ jobs:
         env:
           WANTED: ${{ inputs.version }}
         run: |
-          # seule une version passée en recette (une release) peut aller en production
+          if [ -n "$WANTED" ] && ! [[ "$WANTED" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::version : vX.Y.Z attendu (reçu « $WANTED »)."
+            exit 1
+          fi
+          # sans version : la dernière release, donc passée en recette (une préversion n'est pas « latest »)
           tag="$(gh release view ${WANTED:+"$WANTED"} --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
@@ -110,6 +118,18 @@ jobs:
     with:
       environment: recette
       ref: ${{ needs.release.outputs.tag }}
+
+  validate:
+    name: Version validée en recette
+    needs: [release, deploy-recette]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write   # la préversion devient la dernière release
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
 
   deploy-production:
     needs: pick

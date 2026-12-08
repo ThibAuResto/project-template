@@ -3,6 +3,7 @@
 # version de git-cliff de promote.yml. Il faut bun (et le registre npm la première fois).
 set -euo pipefail
 root="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
+if [ ! -f "$root/.github/workflows/promote.yml" ]; then echo "promote.yml absent : test sauté."; exit 0; fi
 GIT_CLIFF_VERSION="$(sed -nE 's/^ +GIT_CLIFF_VERSION: *"?([0-9.]+).*/\1/p' "$root/.github/workflows/promote.yml")"
 export GIT_CLIFF_VERSION
 tmp="$(mktemp -d)"; trap 'rm -rf "$tmp"' EXIT
