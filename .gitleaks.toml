@@ -5,7 +5,7 @@
 useDefault = true
 
 [[allowlists]]
-description = "Guides tiers (modern-web-guidance), retirés mais encore dans l'historique (scanné en entier) : noms d'algorithmes pris pour des clés"
+description = "Guides tiers (modern-web-guidance), retirés, encore dans l'historique (scanné en entier) des dépôts créés avant leur retrait : noms d'algorithmes pris pour des clés"
 targetRules = ["generic-api-key"]
 paths = ['''^\.claude/skills/modern-web-guidance/''']
 
