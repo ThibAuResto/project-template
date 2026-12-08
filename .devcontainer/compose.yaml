@@ -8,5 +8,8 @@ services:
     volumes:
       - ../..:/workspaces:cached
     command: sleep infinity
+    environment:
+      # no usage stats from the modern-web-guidance CLI (.claude/skills/SOURCES.md)
+      DISABLE_TELEMETRY: "1"
     # an init process reaps headless Chrome's child processes (no zombies)
     init: true

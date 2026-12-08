@@ -84,6 +84,8 @@
     ]
   },
   "env": {
-    "ENABLE_STOP_REVIEW": "0"
+    "ENABLE_STOP_REVIEW": "0",
+    "DISABLE_TELEMETRY": "1",
+    "WSLENV": "DISABLE_TELEMETRY"
   }
 }
