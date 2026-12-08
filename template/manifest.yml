@@ -27,7 +27,7 @@ params:
   - LICENSE             # none | MIT | Apache-2.0
 
 options:
-  - HAS_WEB_FRONT       # interface web : modern-web-guidance, skills d'Emil, règles navigateur
+  - HAS_WEB_FRONT       # interface web : modern-web-guidance, playwright-cli, skills d'Emil, règles navigateur
   - HAS_PERSONAL_DATA   # données personnelles : RGPD, gdpr-data-handling, docs/07-privacy.md
   - HAS_TEAM            # plusieurs personnes : 05-team en équipe, synthèse hebdo
 
@@ -36,7 +36,6 @@ files:
   - { path: CLAUDE.md, status: seed }
   - { path: .claude/method.md, status: managed }
   - { path: .claude/settings.json, status: managed }
-  - { path: .mcp.json, status: managed }
   - { path: .claude/agents/rules-reviewer.md, status: managed }
   - { path: .claude/rules/dockerfile.md, status: managed }
   - { path: .claude/skills/SOURCES.md, status: managed }
@@ -61,10 +60,12 @@ files:
   - { path: .claude/skills/da/, status: managed }
   - { path: .claude/skills/add-language/, status: managed }
   - { path: .claude/skills/bootstrap/, status: managed }
+  - { path: .claude/skills/find-docs/, status: managed }
 
   # --- Front web ---
   - { path: .claude/skills/modern-web-guidance/, status: managed, when: HAS_WEB_FRONT }
   - { path: tools/claude/hooks/allow-web-guidance.sh, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/playwright-cli/, status: managed, when: HAS_WEB_FRONT }
   - { path: .claude/skills/emil-design-eng/, status: managed, when: HAS_WEB_FRONT }
   - { path: .claude/skills/animate/, status: managed, when: HAS_WEB_FRONT }
   - { path: .claude/skills/animation-performance/, status: managed, when: HAS_WEB_FRONT }
