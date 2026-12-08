@@ -39,6 +39,7 @@ files:
   - { path: .claude/agents/rules-reviewer.md, status: managed }
   - { path: .claude/agents/decision-briefer.md, status: managed }
   - { path: .claude/rules/dockerfile.md, status: managed }
+  - { path: .claude/rules/workflows.md, status: managed }
   - { path: .claude/skills/SOURCES.md, status: managed }
   - { path: .claude/web.md, status: managed, when: HAS_WEB_FRONT }
   - { path: .claude/launch.json, status: managed, when: HAS_WEB_FRONT }

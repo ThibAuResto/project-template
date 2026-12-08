@@ -23,7 +23,7 @@ Retrieve current documentation and code examples for any library using the Conte
 
 Run commands with `bunx ctx7@0.13.2` (version pinned by the project, see `.claude/skills/SOURCES.md`), without a global install:
 
-In a cloud session, if a command fails with « fetch failed », rerun it prefixed with `NODE_USE_ENV_PROXY=1` (Node's fetch ignores the proxy otherwise).
+In a cloud session, if a command fails with « fetch failed », rerun it prefixed with `NODE_USE_ENV_PROXY=1` (Node's fetch ignores the proxy otherwise). The cloud environment must allow the host `context7.com` and hold the Context7 key as a network secret of that host (not `mcp.context7.com`). Locally, export `CONTEXT7_API_KEY` in your shell (the CLI does not read `.env`) or run `bunx ctx7@0.13.2 login`; never put the key in the repository.
 
 ```bash
 bunx ctx7@0.13.2 library <name> "<query>"
