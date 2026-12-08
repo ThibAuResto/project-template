@@ -32,7 +32,7 @@ cp -r /tmp/marketingskills/skills/<skill> .claude/skills/
 # vidéo : https://github.com/melvynx/video-agent-skills.git, commit f454292, même dossier skills/
 ```
 
-Le tableau des skills de `.claude/method.md` les cite déjà, marqués « non installé ». Les règles de divergence ci-dessous s'appliquent dès qu'ils sont installés.
+Quand en installer un : positionnement, cible et message d'abord (`product-marketing`, avant tout autre) ; landing, textes, conversion, onboarding (`copywriting`, `copy-editing`, `cro`, `signup`, `onboarding`) ; prix (`pricing`, `paywalls`) ; lancement, SEO, contenu, emails, réseaux (`launch`, `seo-audit`, `ai-seo`, `content-strategy`, `emails`, `social`) ; concurrence (`competitors`, `competitor-profiling`) ; vidéos du produit (`/editing` en point d'entrée, `/studio-setup` une fois, puis `studio-script`, `short-editing`, `clips`, `publish`). Les règles de divergence ci-dessous s'appliquent dès qu'ils sont installés.
 
 Mise à jour : recloner le dépôt source et recopier ici **seulement les skills listés** dans le tableau (pas les « non repris »), puis mettre à jour la version.
 Les plugins ne sont pas copiés : `.claude/settings.json` déclare leur marketplace et les active, Claude Code les installe à l'ouverture du projet (mise à jour : `/plugin`). `impeccable` et `ponytail` sont épinglés (`ref` = SHA du tag) ; `/plugin` ne met à jour que les autres.
