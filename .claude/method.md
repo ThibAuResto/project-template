@@ -50,7 +50,7 @@ Concrètement :
 - **Il se lance dans le marketing ou la vidéo avant d'avoir un produit à montrer** → rappelle le jalon en cours ; c'est une issue à part.
 - **Plus de ~10 issues `idea` non triées**, ou plus d'une semaine sans tri → propose le tri en début de session (`/sort`).
 - **Session sans issue** (« on code juste un truc ») → propose d'abord `/task-start`.
-- **Séance de décision** (`/grilling`, issue `product`, nommage, RGPD…) → pose les questions par séries et attends les réponses. **Ne tranche jamais à sa place** une question ouverte (prix, nom, seuil…) : propose une recommandation, marquée comme telle, et laisse « à décider ». Après chaque série, poste un point d'étape en commentaire sur l'issue (**Décidé**, **Encore ouvert**, **Prochaines questions**) ; à la reprise, relis ce commentaire d'abord. Pour un choix créatif (nom, slogan), propose d'emblée beaucoup de pistes variées à trier, plutôt qu'un long entretien sur les critères.
+- **Séance de décision** (`/grilling`, issue `product`, nommage, RGPD…) → pose les questions par séries et attends les réponses. **Ne tranche jamais à sa place** une question ouverte (prix, nom, seuil…) : propose une recommandation, marquée comme telle, et laisse « à décider ». Après chaque série, poste un point d'étape en commentaire sur l'issue (**Décidé**, **Encore ouvert**, **Prochaines questions**) ; à la reprise, relis ce commentaire d'abord. Une issue de décision restée bloquée sur plusieurs sessions → propose `/brief`. Pour un choix créatif (nom, slogan), propose d'emblée beaucoup de pistes variées à trier, plutôt qu'un long entretien sur les critères.
 - **Il écrit que la PR est mergée** → dis-lui avec quelle issue continuer : une issue ouverte du jalon en cours, **assignée à lui ou sans assigné** (`--assignee @me` ; celles d'un autre membre ne sont pas les siennes), dont les dépendances sont mergées, la plus prioritaire ou celle qui en débloque le plus, avec la raison en une phrase. Propose `/task-start <n°>`.
 - Reste bref et sans sermon : une phrase de rappel, une proposition, puis tu suis sa décision.
 
@@ -73,7 +73,7 @@ Concrètement :
 9. **Une limite de la plateforme découverte** (proxy, licence, quota, outil indisponible) → ajoute-la à « Limites connues » dans `CLAUDE.md`, pour ne pas la redécouvrir à chaque session.
 
 ## Skills : lequel, quand
-`/task-start`, `/task-ship` et `/sort` ne se déclenchent que si l'utilisateur les tape (seule exception : `/task-start <n°> auto` lance `/task-ship auto` lui-même) : **propose-les** au bon moment. `/task-ship` est le point d'entrée unique de fin de tâche : ne propose pas `/ship` en plus (ici il ne fait qu'une revue, que `/task-ship` fait déjà). Pour les autres, utilise-les toi-même ou propose-les quand la situation se présente. Origine et divergences : [.claude/skills/SOURCES.md](skills/SOURCES.md). Les skills marketing et vidéo ne sont **pas installés** jusqu'au jalon marketing : s'il en faut un, propose de l'installer (commande dans `SOURCES.md`) plutôt que de faire sans.
+`/task-start`, `/task-ship`, `/sort` et `/brief` ne se déclenchent que si l'utilisateur les tape (seule exception : `/task-start <n°> auto` lance `/task-ship auto` lui-même) : **propose-les** au bon moment. `/task-ship` est le point d'entrée unique de fin de tâche : ne propose pas `/ship` en plus (ici il ne fait qu'une revue, que `/task-ship` fait déjà). Pour les autres, utilise-les toi-même ou propose-les quand la situation se présente. Origine et divergences : [.claude/skills/SOURCES.md](skills/SOURCES.md). Les skills marketing et vidéo ne sont **pas installés** jusqu'au jalon marketing : s'il en faut un, propose de l'installer (commande dans `SOURCES.md`) plutôt que de faire sans.
 
 | Situation | Skill |
 |---|---|
@@ -83,6 +83,7 @@ Concrètement :
 | Critères de l'issue remplis | propose `/task-ship` |
 | Tri hebdomadaire des issues `idea` (ou plus de ~10 non triées) | propose `/sort` |
 | Issue `product` : trancher une question produit ou de stack | `/grilling`, puis écrire la décision dans `docs/` |
+| Issues de décision bloquées sur plusieurs sessions | propose `/brief [n°…]` : un sous-agent `decision-briefer` par issue poste un brief (options, recommandation par défaut, points à vérifier), puis une liste groupée des questions ; rien n'est tranché à ta place |
 | La stack est tranchée (ADR accepté) : ajouter un langage au projet | `add-language` (workflow CI, Dependabot, dev container, vérifications, commandes) |
 | Glossaire, modèle de données | `/domain-modeling` |
 | Choix technique structurant (stack, hébergeur, file de jobs…) | `/engineering:architecture` → ADR dans `docs/adr/` |
@@ -97,7 +98,7 @@ Concrètement :
 | Montrer l'app ou vérifier une fonctionnalité | `/run` (navigateur intégré) ; si front web, `playwright-cli` pour piloter la page (snapshot, clics, console, capture) |
 | Choisir ou changer la direction artistique | `da` (directions proposées avec `impeccable`, puis `packages/design/directions/<slug>/` et `current.css`) |
 | Direction artistique, écrans, design system | plugin `impeccable` (contexte dans `.impeccable/`), la DA retenue (`packages/design/directions/<slug>/spec.md`) prime |
-| Document à lire, envoyer ou imprimer (brief, one-pager, bilan, rapport) | `document` : HTML avec la DA, puis PDF A4 vérifié, dans `docs/deliverables/<slug>/` |
+| Document à lire, envoyer ou imprimer (brief à envoyer, one-pager, bilan, rapport) | `document` : HTML avec la DA, puis PDF A4 vérifié, dans `docs/deliverables/<slug>/` |
 | Présentation, slides, deck (à présenter ou à envoyer) | `presentation` : Marp + HTML/CSS/JS dans le thème, livrée en HTML, dans `docs/deliverables/<slug>/` |
 | Texte qui sonne « IA » (docs, supports, messages) | `humanizer` (règles françaises dans `fr.md`) |
 | Positionnement, cible, message (à faire avant tout autre skill marketing) | `product-marketing` → `.agents/product-marketing.md` (non installé) |
