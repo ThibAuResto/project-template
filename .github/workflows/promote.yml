@@ -58,7 +58,9 @@ jobs:
           bun-version: ${{ steps.bun.outputs.version }}
       - id: version
         name: Version suivante et notes
-        run: echo "tag=$(tools/ci/next-version.sh "$RUNNER_TEMP/notes.md")" >> "$GITHUB_OUTPUT"
+        run: |
+          tag="$(tools/ci/next-version.sh "$RUNNER_TEMP/notes.md")"   # code 3 : rien à promouvoir, le run s'arrête
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Tag et release
         env:
           GH_TOKEN: ${{ github.token }}

@@ -118,7 +118,7 @@ files:
   - { path: tools/template/protect-main.json, status: managed }
   - { path: tools/secrets/patterns.txt, status: seed }
   - { path: .gitleaks.toml, status: seed }
-  - { path: cliff.toml, status: seed }
+  - { path: cliff.toml, status: managed }   # règles de version : tools/ci/test-next-version.sh les vérifie
   - { path: .env.example, status: seed }
   - { path: package.json, status: seed }
 
