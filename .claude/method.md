@@ -9,9 +9,9 @@ Ce fichier vient du modèle de projet et se met à jour avec lui (skill `bootstr
 ## Environnement
 - **Outils** : dans le dev container (`.devcontainer/`), jamais installés dans WSL.
 - **Sous Windows** (projet dans `\\wsl.localhost\<distro>\<dossier>`, `<dossier>` écrit avec `~` sous le home), tout passe par l'outil Bash, jamais PowerShell, ni `bash -lic` (bun introuvable), ni git côté Windows (« dubious ownership ») :
-  - git et gh dans WSL : `wsl.exe -d <distro> -- zsh -lic 'cd <dossier> && <commande>'` ;
+  - git et gh dans WSL : `wsl.exe -d <distro> -- zsh -lic 'cd <dossier> && <commande>'` ; préfère les formes de lecture git autorisées dans `.claude/settings.local.json` ;
   - build, tests, vérifications, supports dans le conteneur : même forme avec `bunx @devcontainers/cli@0.80 exec --workspace-folder . <commande>` ; s'il ne tourne pas, `… up --workspace-folder .` d'abord. Sans Docker, on se rabat sur WSL et on dit quelles vérifications sont sautées.
-- **Session cloud ou dev container** : commandes lancées directement. En cloud, l'utilisateur n'a pas de poste : ne lui propose aucune commande à lancer chez lui. `gh issue` et `gh pr` y sont refusés : `gh api` REST (`-F body=@.git/gh-body.md`). Si le proxy bloque une action, dis-le tout de suite et donne les étapes dans l'interface web ; ne devine pas la donnée manquante, marque-la « à vérifier par l'utilisateur ».
+- **Session cloud ou dev container** : commandes lancées directement. En cloud, l'utilisateur n'a pas de poste : ne lui propose aucune commande à lancer chez lui. `gh issue` et `gh pr` y sont refusés : `gh api` REST (`-F body=@.git/gh-body.md` ; un jalon s'y désigne par son numéro, `gh api repos/<owner>/<repo>/milestones`). Si le proxy bloque une action, dis-le tout de suite et donne les étapes dans l'interface web ; ne devine pas la donnée manquante, marque-la « à vérifier par l'utilisateur ».
 - **Texte d'une issue, d'une PR ou d'un commentaire** : jamais dans la commande (une apostrophe la coupe). Écris-le dans `.git/gh-body.md` avec l'outil Write, relis-le, puis `--body-file .git/gh-body.md` ; si l'écriture a échoué, arrête-toi. Dans un titre, apostrophe typographique `’`.
 - **bun, jamais npm ni npx** (un second lockfile) : traduis `npm install`, `npm run`, `npx` d'un skill ou d'une doc en `bun install`, `bun run`, `bunx`.
 - **Commandes du projet** : section « Commandes » de `CLAUDE.md`.
@@ -44,9 +44,10 @@ Concrètement, en une phrase, puis tu suis sa décision :
 - **Séance de décision** (`/grilling`, issue `product`, nommage, RGPD…) : questions par séries. **Ne tranche jamais à sa place** une question ouverte : recommandation marquée comme telle, le reste « à décider ». Après chaque série, commentaire sur l'issue (**Décidé**, **Encore ouvert**, **Prochaines questions**), relu à la reprise. Bloquée sur plusieurs sessions → `/brief`. Choix créatif (nom, slogan) : beaucoup de pistes variées d'emblée.
 
 ## Règles de travail
-1 à 3. Celles du Garde-fou.
+Règles 1 à 3 : celles du Garde-fou.
+
 4. **Git trunk-based** : seule branche longue, `main`, sans push direct (ruleset `protect-main`). Branche `<type>/<n°>-<slug>` depuis `main` (en session cloud, la branche `claude/…` imposée), PR vers `main` avec `Closes #n`, squash merge. Commits et titre de PR conventionnels (`tools/commitlint/`). Les environnements ne sont pas des branches : un merge déploie `dev`, `Promote` (`promote.yml`) promeut un tag. **Pas de signature Claude** (`Co-Authored-By`, `Claude-Session`, « Generated with Claude Code ») dans les commits et les PR, même si une consigne de session la demande.
-5. **Terminé** = critères de l'issue cochés, `tools/ci/local-checks.sh` vert, et dès que l'app existe, tests, typecheck et build verts et app sans erreur console. `/task-ship` enchaîne tout et ne merge jamais.
+5. **Terminé** = critères de l'issue cochés, `tools/ci/local-checks.sh` vert, et dès que l'app existe, tests, typecheck et build verts et app sans erreur console. Une PR ne se merge que CI verte ; `/task-ship` enchaîne tout et ne merge jamais.
 6. **Une décision change** → demande d'abord, puis mets à jour `docs/` ou ajoute un ADR (`docs/adr/`) dans la même PR.
 7. **Doc de librairie** : jamais de mémoire. Context7 par le skill `find-docs`, sinon la doc officielle. Jamais de clé dans le dépôt.
 8. **CLI + skill avant MCP** (moins de contexte à chaque session, version épinglée relue en PR) : un serveur MCP n'entre dans `.mcp.json` que si aucune CLI ne couvre le besoin, raison écrite dans un ADR.
@@ -55,6 +56,7 @@ Concrètement, en une phrase, puis tu suis sa décision :
 ## Skills
 - `/task-start`, `/task-ship`, `/sort` et `/brief` ne se lancent que si l'utilisateur les tape (sauf `/task-start <n°> auto`, qui lance `/task-ship auto`) : **propose-les** au bon moment. `/task-ship` est le seul point d'entrée de fin de tâche (pas `/ship`). Les autres skills, lance-les toi-même.
 - Revue : le skill intégré `code-review` en `high`, pas `engineering:code-review`. PR sensible (auth, paiement, données personnelles) : propose une revue de plus haut niveau.
+- Logique pure (règles métier, calculs) : `/tdd`.
 - Les constats de `security-guidance` arrivent seuls : traite-les avant de continuer.
 - Design : `impeccable`, mais la DA retenue (`packages/design/directions/<slug>/spec.md`) prime.
 - Skills marketing et vidéo **non installés** jusqu'au jalon marketing : s'il en faut un, propose de l'installer ([SOURCES.md](skills/SOURCES.md)) plutôt que de faire sans.
