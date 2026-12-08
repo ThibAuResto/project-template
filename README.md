@@ -35,7 +35,7 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 
 | Option | Si oui |
 |---|---|
-| `HAS_WEB_FRONT` | `.claude/web.md` (plateforme d'abord, support navigateur), `modern-web-guidance` et son hook, `playwright-cli`, skills d'Emil, `.claude/launch.json` |
+| `HAS_WEB_FRONT` | `.claude/web.md` (plateforme d'abord, support navigateur), `modern-web-guidance` et son hook, `playwright-cli`, `emil-design-eng` (les autres skills d'Emil s'installent au besoin), `.claude/launch.json` |
 | `HAS_PERSONAL_DATA` | `.claude/privacy.md`, `gdpr-data-handling`, `docs/07-privacy.md` |
 | `HAS_TEAM` | `docs/05-team.md` version équipe (sinon version solo), synthèse hebdo (`tools/claude/weekly-summary.md`) |
 

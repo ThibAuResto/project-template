@@ -8,7 +8,7 @@ Ce fichier ne sert qu'au dépôt du modèle : il ne figure pas dans `template/ma
 
 - **Q1 Langue** : modèle en français, code en anglais. Pas de paramètre de langue.
 - **Q2 Stack** : aucun langage livré. Quand le projet choisit sa stack (grilling puis ADR), le skill `add-language` l'ajoute (Q22).
-- **Q3 Front web** : question posée au démarrage (`HAS_WEB_FRONT`). Si oui : `modern-web-guidance` et son hook, les skills d'Emil, les règles navigateur (`.claude/web.md`) et `launch.json`.
+- **Q3 Front web** : question posée au démarrage (`HAS_WEB_FRONT`). Si oui : `modern-web-guidance` et son hook, `emil-design-eng` (les autres skills d'Emil s'installent au besoin), les règles navigateur (`.claude/web.md`) et `launch.json`.
 - **Q4 Données personnelles** : question posée au démarrage (`HAS_PERSONAL_DATA`). Si oui : `gdpr-data-handling`, `.claude/privacy.md` et le squelette `docs/07-privacy.md`. La nLPD (Suisse) n'est pas une option : elle a sa section dans `07-privacy.md`.
 - **Q6 Équipe** : question solo ou équipe (`HAS_TEAM`), avec les membres (login, rôle) en paramètre. En solo, pas de synthèse hebdomadaire et une version courte de `05-team`.
 - **Q7 Direction artistique** : la DA et les kits (document, slides) sont toujours livrés, avec une DA neutre minimale par défaut.
