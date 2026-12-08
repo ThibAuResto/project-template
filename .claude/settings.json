@@ -1,10 +1,4 @@
 {
-  "permissions": {
-    "allow": [
-      "Bash(bunx ctx7@0.13.2 library:*)",
-      "Bash(bunx ctx7@0.13.2 docs:*)"
-    ]
-  },
   "attribution": {
     "commit": "",
     "pr": "",

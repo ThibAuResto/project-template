@@ -206,7 +206,7 @@ fi
 
 fi
 
-# --- Vendored CLI skills: pinned, no @latest, and the ctx7 permissions match the skill's pin
+# --- Vendored CLI skills: pinned, no @latest
 root="$dir/../../.."
 for s in find-docs playwright-cli; do
   if [ -d "$root/.claude/skills/$s" ] && grep -rq -e "ctx7@latest" -e "@playwright/cli@latest" "$root/.claude/skills/$s"; then
@@ -214,14 +214,6 @@ for s in find-docs playwright-cli; do
     fails=$((fails + 1))
   fi
 done
-if [ -f "$root/.claude/skills/find-docs/SKILL.md" ]; then
-  ctx7=$(grep -o 'bunx ctx7@[0-9.]*' "$root/.claude/skills/find-docs/SKILL.md" | sort -u)
-  if [ "$(printf '%s\n' "$ctx7" | wc -l)" -ne 1 ] || ! grep -qF "\"Bash($ctx7 library:*)\"" "$root/.claude/settings.json" \
-    || ! grep -qF "\"Bash($ctx7 docs:*)\"" "$root/.claude/settings.json"; then
-    echo "FAIL find-docs: the ctx7 version of the skill and of .claude/settings.json differ ($ctx7)"
-    fails=$((fails + 1))
-  fi
-fi
 
 # --- session-start.sh: on Windows, reruns itself in the WSL distribution and folder of the project
 fake=$(mktemp -d)
