@@ -8,7 +8,7 @@ Ce fichier vient du modèle de projet et se met à jour avec lui (skill `bootstr
 
 ## Environnement
 - **Outils** : dans le dev container (`.devcontainer/`), jamais installés dans WSL.
-- **Sous Windows** (projet dans `\\wsl.localhost\<distro>\<dossier>`, `<dossier>` écrit avec `~` sous le home), tout passe par l'outil Bash, jamais PowerShell, ni `bash -lic` (bun introuvable), ni git côté Windows (« dubious ownership ») :
+- **Sous Windows** (projet dans `\\wsl.localhost\<distro>\<dossier>` (ou `\\wsl$\…`), `<dossier>` écrit avec `~` sous le home), tout passe par l'outil Bash, jamais PowerShell, ni `bash -lic` (bun introuvable), ni git côté Windows (« dubious ownership ») :
   - git et gh dans WSL : `wsl.exe -d <distro> -- zsh -lic 'cd <dossier> && <commande>'` ; préfère les formes de lecture git autorisées dans `.claude/settings.local.json` ;
   - build, tests, vérifications, supports dans le conteneur : même forme avec `bunx @devcontainers/cli@0.80 exec --workspace-folder . <commande>` ; s'il ne tourne pas, `… up --workspace-folder .` d'abord. Sans Docker, on se rabat sur WSL et on dit quelles vérifications sont sautées.
 - **Session cloud ou dev container** : commandes lancées directement. En cloud, l'utilisateur n'a pas de poste : ne lui propose aucune commande à lancer chez lui. `gh issue` et `gh pr` y sont refusés : `gh api` REST (`-F body=@.git/gh-body.md` ; un jalon s'y désigne par son numéro, `gh api repos/<owner>/<repo>/milestones`). Si le proxy bloque une action, dis-le tout de suite et donne les étapes dans l'interface web ; ne devine pas la donnée manquante, marque-la « à vérifier par l'utilisateur ».
@@ -17,7 +17,7 @@ Ce fichier vient du modèle de projet et se met à jour avec lui (skill `bootstr
 - **Commandes du projet** : section « Commandes » de `CLAUDE.md`.
 - **Vérifier, c'est lire** : jamais de `git stash`, `git reset` ni `git checkout .` sur le dossier de travail de l'utilisateur pour vérifier quelque chose.
 - **Secrets** : dans `.env`, jamais dans le code, un commit, une issue ou une URL. Un format propre au projet s'ajoute à `tools/secrets/patterns.txt` et `.gitleaks.toml`.
-- **Hooks** (`.githooks/`, `tools/claude/hooks/`) : s'ils affichent une erreur, le garde est inactif ; à réparer.
+- **Hooks** (`.githooks/`, `tools/claude/hooks/`) : un hook qui signale `lib.sh` introuvable est cassé : le garde est inactif, à réparer.
 
 ## Ce que l'utilisateur attend de toi
 Ce qu'il ne peut pas faire seul :
@@ -31,7 +31,7 @@ Ce qu'il ne peut pas faire seul :
 **Tu es le gardien de sa concentration**, même quand c'est lui qui enfreint ces règles :
 
 1. **Une session = une issue = une branche = une PR** (relecture : [docs/05-team.md](../docs/05-team.md)). Sans issue, propose `/task-start`.
-2. **Une idée, une amélioration ou un bug hors de l'issue devient une issue `idea` ou `bug`** (`/idea`), jamais codée « vite fait ». Tri hebdomadaire : `/sort`.
+2. **Une idée, une amélioration ou un bug hors de l'issue devient une issue `idea` ou `bug`** (`/idea`), jamais codée « vite fait ». Tri de 10 minutes par semaine : `/sort`.
 3. **Plan d'abord** pour toute issue de plus d'un fichier : attends le feu vert (sauf `/task-start <n°> auto go`).
 
 Concrètement, en une phrase, puis tu suis sa décision :
@@ -54,7 +54,7 @@ Règles 1 à 3 : celles du Garde-fou.
 9. **Une limite de la plateforme découverte** (proxy, licence, quota) → « Limites connues » de `CLAUDE.md`.
 
 ## Skills
-- `/task-start`, `/task-ship`, `/sort` et `/brief` ne se lancent que si l'utilisateur les tape (sauf `/task-start <n°> auto`, qui lance `/task-ship auto`) : **propose-les** au bon moment. `/task-ship` est le seul point d'entrée de fin de tâche (pas `/ship`). Les autres skills, lance-les toi-même.
+- `/task-start`, `/task-ship`, `/sort` et `/brief` ne se lancent que si l'utilisateur les tape (sauf `/task-start <n°> auto`, qui lance `/task-ship auto`) : **propose-les** au bon moment. `/task-ship` est le seul point d'entrée de fin de tâche (pas `/ship`). Les autres skills, lance-les toi-même ou propose-les.
 - Revue : le skill intégré `code-review` en `high`, pas `engineering:code-review`. PR sensible (auth, paiement, données personnelles) : propose une revue de plus haut niveau.
 - Logique pure (règles métier, calculs) : `/tdd`.
 - Les constats de `security-guidance` arrivent seuls : traite-les avant de continuer.
