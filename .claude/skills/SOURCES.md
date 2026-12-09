@@ -48,7 +48,7 @@ Quand en installer un : construire une animation de bout en bout (`animate`), pl
 Mise à jour : recloner le dépôt source et recopier ici **seulement les skills installés** du tableau (ni les « non installés » ni les « non repris »), puis mettre à jour la version.
 Les plugins ne sont pas copiés : `.claude/settings.json` déclare leur marketplace et les active, Claude Code les installe à l'ouverture du projet (mise à jour : `/plugin`). `impeccable` et `ponytail` sont épinglés (`ref` = SHA du tag) : `/plugin` ne change pas leur version. `claude-plugins-official` ne peut pas l'être : nom réservé, qui suit une branche ou un tag, dépôt sans tag, et Claude Code ignore en silence un SHA dans `ref` (#72) ; il suit `main`.
 
-## Mise à jour des versions épinglées
+## Mise à jour des versions
 Dependabot ne les voit pas : on les monte à la main dans le modèle, avant chaque version du modèle (README du modèle, « Faire évoluer le modèle ») ; les projets les reçoivent par la mise à jour du modèle (skill `bootstrap`).
 - **ponytail, impeccable** : prendre le SHA du nouveau tag (`git ls-remote --tags <dépôt>`), le mettre dans `ref` de `.claude/settings.json`, puis changer la version dans le tableau.
 - **security-guidance, claude-code-setup** : ils suivent `main` d'`anthropics/claude-plugins-official`, sans `ref`. Avant chaque version du modèle, mettre dans le tableau les versions de `main` (`plugins/<nom>/.claude-plugin/plugin.json`) ; si elles ont changé, relire les variables de `env` de `.claude/settings.json` (`ENABLE_STOP_REVIEW`, `ENABLE_COMMIT_REVIEW`) dans le code du plugin : leur sens peut changer d'une version à l'autre.
