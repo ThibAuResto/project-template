@@ -16,6 +16,29 @@ Le modèle se **suit** : un projet garde sa version (`.template-version`) et peu
 
 Le même skill **convertit** un projet existant (« passe ce dépôt au modèle ») et **met à jour** un projet (« mets à jour depuis le modèle ») : voir [.claude/skills/bootstrap/SKILL.md](.claude/skills/bootstrap/SKILL.md).
 
+## Démarrer un projet en session cloud
+
+Rien à installer : la session attache elle-même le modèle. Marche à suivre constatée en démarrant un vrai projet depuis `v0.3.0` (#38).
+
+1. Créer sur GitHub le dépôt du projet, privé et **vide** : sans « Start with a template », sans README, sans `.gitignore` ni licence.
+2. Donner à l'app GitHub Claude l'accès à ce dépôt.
+3. Ouvrir une session cloud sur ce dépôt, avec l'environnement `project-template`.
+4. Premier message : « Nouveau projet depuis le modèle ThibAuResto/project-template ». La session pose les questions en un tableau, puis rend le modèle et le vérifie.
+5. Donner son accord explicite au push de `main` : en cloud, la session ne pousse d'elle-même que sur sa branche `claude/…`, et `bootstrap` ne le demande pas encore (#50).
+6. Elle lance `tools/template/setup-repo.sh`, qui crée les labels et le jalon. Le proxy refuse les réglages du dépôt et le ruleset : le script affiche les étapes manuelles et sort en erreur (#46). La session s'arrête là.
+
+**À la main dans GitHub** (Settings du dépôt) :
+
+1. General > Pull Requests : ne cocher que « Allow squash merging », avec comme message par défaut « Pull request title and description ». Cocher « Automatically delete head branches ».
+2. Vérifier les labels (`idea`, `product`, `bug`, `enhancement`, `documentation`) et le premier jalon.
+3. Attendre que la CI de `main` ait tourné une fois : GitHub ne propose une vérification obligatoire qu'après avoir vu son job.
+4. Télécharger le `tools/template/protect-main.json` **du projet** depuis GitHub (bouton « Raw »), puis Rules > Rulesets > New branch ruleset > Import, sans rien ajouter. « Modèle (rendu et vérifications) » n'existe que dans le dépôt du modèle et bloquerait toutes les PR. Plus tard, quand `add-language` ajoute un langage, ajouter sa vérification au ruleset (#53).
+
+**Ensuite** :
+
+- Ouvrir une **nouvelle session** sur le projet : celle du bootstrap n'a chargé ni le `CLAUDE.md`, ni la méthode, ni les skills et les hooks du projet. Le produit passe avant la stack. Premier message : `/task-start Définir le produit : cible, problème, MVP et hors MVP dans docs/01-product.md`. Dans #38, c'est une issue `product` de ce type, menée avec `/grilling`, qui a marché ; cette commande précise n'y a pas été tapée telle quelle.
+- Le script d'installation de l'environnement `project-template` ne traite que le dossier `project-template` : dans une session du projet, ni les hooks git ni commitlint ne sont installés. En attendant un script pour les projets (#44), demander à Claude en début de session de lancer `git config core.hooksPath .githooks` et `(cd tools/commitlint && bun install --frozen-lockfile)`. Cette parade n'a pas encore été vérifiée en cloud.
+
 ## Paramètres
 
 Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplacés partout où le modèle écrit `{{NOM}}`.
