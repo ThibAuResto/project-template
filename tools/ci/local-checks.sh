@@ -20,6 +20,7 @@
 #   5. si .github/ change : validation des workflows (action-validator, actionlint, zizmor hors ligne) ;
 #   6. Trivy (dépendances, Dockerfile, secrets ; la CI laisse les secrets à gitleaks), sauté sans le dev container.
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
+#   Lockfiles : aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
 #   Les supports générés pendant la vérification sont remis dans leur état d'avant :
 #   pour livrer un support modifié, génère-le d'abord avec son script et commite-le.
 # S'arrête à la première vérification en échec, avec son nom.
@@ -210,5 +211,11 @@ if grep -qv '\.env\.example$' < <(git ls-files | grep -E '(^|/)\.env($|\.)'); th
   fail "un fichier .env est suivi par git"
 fi
 echo "aucun .env suivi (gitleaks vérifiera l'historique en CI)"
+
+step "Lockfiles"
+if git ls-files --cached --others --exclude-standard | grep -E '(^|/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml)$'; then
+  fail "lockfile npm, yarn ou pnpm dans le dépôt : ce projet utilise bun (supprime-le, puis bun install)"
+fi
+echo "aucun lockfile étranger à bun"
 
 printf '\nToutes les vérifications locales passent.\n'

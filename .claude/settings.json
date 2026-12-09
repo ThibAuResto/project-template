@@ -1,4 +1,7 @@
 {
+  "permissions": {
+    "deny": ["Bash(npm *)", "Bash(npx *)"]
+  },
   "attribution": {
     "commit": "",
     "pr": "",
@@ -46,15 +49,6 @@
       }
     ],
     "PreToolUse": [
-      {
-        "matcher": "Bash",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/claude/hooks/guard-bash.sh\""
-          }
-        ]
-      },
       {
         "matcher": "Bash|Write|Edit|MultiEdit|NotebookEdit",
         "hooks": [

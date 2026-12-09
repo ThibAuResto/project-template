@@ -106,8 +106,10 @@ jobs:
         run: bash tools/ci/check-versions.sh && bash tools/ci/test.sh
       - name: Calcul de version de Promote (git-cliff, cliff.toml)
         run: bash tools/ci/test-next-version.sh
-      - name: Hooks Claude Code (gardes npm, secrets, lockfiles)
+      - name: Hooks Claude Code (gardes secrets et lockfiles)
         run: bash tools/claude/hooks/test.sh
+      - name: Lockfiles (bun seulement, aucun lockfile npm, yarn ni pnpm suivi)
+        run: "! git ls-files | grep -E '(^|/)(package-lock\\.json|npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml)$'"
       - name: "Hooks git (.githooks/ : message de commit, secrets indexés)"
         run: bun install --cwd tools/commitlint --frozen-lockfile && bash .githooks/test.sh
 
