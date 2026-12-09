@@ -118,11 +118,6 @@ bash_writes_to() {
     printf '%s\n' "$1" | grep -Eq "${start}dd[[:space:]][^;&|]*of=${path}${end}"
 }
 
-# segments: one simple command per line (splits on newlines, && || ; | & ( ) { } ` and $( ).
-segments() {
-  sed -E 's/\$\(/\n/g; s/(&&|\|\||[;|&(){}`])/\n/g'
-}
-
 # wsl_project <project path>: on Windows the project path is \\wsl.localhost\<distro>\<dir>
 # (or \\wsl$\…, either separator). Sets wsl_distro and wsl_dir, or returns 1 when the path
 # is not in WSL or holds a quote, $ or ` (the dir is pasted into a zsh -lic '…' string).

@@ -211,4 +211,10 @@ if grep -qv '\.env\.example$' < <(git ls-files | grep -E '(^|/)\.env($|\.)'); th
 fi
 echo "aucun .env suivi (gitleaks vérifiera l'historique en CI)"
 
+step "Lockfiles"
+if git ls-files | grep -E '(^|/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$'; then
+  fail "lockfile npm, yarn ou pnpm suivi par git : ce projet utilise bun (supprime-le, puis bun install)"
+fi
+echo "aucun lockfile étranger à bun"
+
 printf '\nToutes les vérifications locales passent.\n'
