@@ -41,11 +41,11 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 
 ### Script d'installation de l'environnement cloud
 
-Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient ni version ni liste de plugins : il lit `.claude/settings.json` de chaque dépôt (marketplaces à leur `ref`, plugins activés), et les versions des outils viennent du dépôt (Dockerfile, workflows, lockfile de commitlint). La CLI refuse un SHA pour `claude-plugins-official` (nom réservé, qui suit une branche ou un tag) : ce marketplace est ajouté à sa branche.
+Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient ni version ni liste de plugins : il lit `.claude/settings.json` de chaque dépôt (marketplaces à leur `ref`, plugins activés), et les versions des outils viennent du dépôt (Dockerfile, workflows, lockfile de commitlint). Un marketplace déjà connu sous une autre source (ajouté avant son `ref`, ou à un ancien) refuse l'`add` : le script retire alors la déclaration utilisateur qu'avait écrite l'`add` précédent (`remove --scope user`, qui garde les plugins installés et les réglages du projet) et le rajoute à son `ref` (#72).
 
 ```bash
 # Every repository of the session made from the project template (the template itself included):
-# git hooks, commitlint and the plugins of its .claude/settings.json, marketplaces at their pinned ref
+# git hooks, commitlint and the plugins of its .claude/settings.json, marketplaces at their declared ref
 # (cloud sessions do not install them). A failing step is skipped: a failing script blocks the session.
 for d in */; do
   [ -d "$d.githooks" ] && [ -f "${d}tools/commitlint/bun.lock" ] || continue
@@ -55,10 +55,16 @@ for d in */; do
     (cd tools/commitlint && bun install --frozen-lockfile) || echo "$d: commitlint skipped"
     s=.claude/settings.json
     if command -v claude > /dev/null && command -v jq > /dev/null && [ -f "$s" ]; then
-      jq -r '.extraKnownMarketplaces // {} | .[].source | select(.source == "github")
-        | .repo + (if .ref then "#" + .ref else "" end)' "$s" | while read -r m; do
-        # claude-plugins-official refuses a commit ref (reserved name): added at its branch then
-        claude plugin marketplace add "$m" || claude plugin marketplace add "${m%%#*}" || echo "$d: $m skipped"
+      jq -r '.extraKnownMarketplaces // {} | to_entries[] | select(.value.source.source == "github")
+        | .key + " " + .value.source.repo + (if .value.source.ref then "#" + .value.source.ref else "" end)' "$s" |
+      while read -r n m; do
+        out=$(claude plugin marketplace add "$m" 2>&1) && continue
+        # known at another source (added before its ref, or at an older one): the user-scope entry the
+        # previous add wrote is replaced; installed plugins and the project settings are kept
+        case $out in
+          *"doesn't match"*) claude plugin marketplace remove --scope user "$n" && claude plugin marketplace add "$m" || echo "$d: $m skipped" ;;
+          *) echo "$d: $m skipped: $out" ;;
+        esac
       done
       jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$s" | while read -r p; do
         claude plugin install "$p" --scope local || echo "$d: $p skipped"
