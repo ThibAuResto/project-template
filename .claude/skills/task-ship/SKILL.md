@@ -1,11 +1,11 @@
 ---
 name: task-ship
-description: Termine l'issue en cours du projet, de bout en bout — critères, vérifications locales identiques à la CI, commit et push, PR vers main créée ou mise à jour, revue code-review en high avec correction des findings validés, Auto-fix, lien et état de la CI. Ne merge jamais. Ne le lancer que si l'utilisateur le tape ou depuis `/task-start <n°> auto` ; sinon, le proposer.
+description: Termine l'issue en cours du projet, de bout en bout — critères, vérifications locales identiques à la CI, commit et push, PR vers main créée ou mise à jour, revue code-review en high avec correction des findings validés, Auto-fix, lien et état de la CI. Ne merge jamais. Ne le lancer que si l'utilisateur le tape ou le demande dans son message, ou depuis `/task-start <n°> auto` ; sinon, le proposer.
 ---
 
 # /task-ship [auto]
 
-Le point d'entrée **unique** de fin de tâche. L'utilisateur le tape, ou `/task-start <n°> auto` le lance avec l'argument `auto` ; ne le lance jamais de toi-même en dehors de ce cas. Tu enchaînes les étapes ci-dessous dans l'ordre, sans lancer d'autre skill réservé à l'utilisateur (`/task-start`, `/ship`).
+Le point d'entrée **unique** de fin de tâche. L'utilisateur le tape ou le demande dans son message (voir « Skills » de `method.md`), ou `/task-start <n°> auto` le lance avec l'argument `auto` ; ne le lance jamais de toi-même en dehors de ce cas. Tu enchaînes les étapes ci-dessous dans l'ordre, sans lancer d'autre skill réservé à l'utilisateur (`/task-start`, `/ship`).
 
 **Mode `auto`** : seule la revue change (étape e, constats corrigés sans demander, et sa trace dans le corps de la PR, étape d). Tout le reste tient : un critère non rempli ou une vérification en échec arrête la chaîne, jamais de `--no-verify` ni de vérification contournée, jamais de merge. **Une question, et tu t'arrêtes** : une information manque ou un point est ambigu → tu la poses à l'utilisateur, avec ta recommandation, au lieu de deviner.
 
