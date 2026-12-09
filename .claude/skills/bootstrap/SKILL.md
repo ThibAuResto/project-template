@@ -45,6 +45,7 @@ Annonce le mode en une phrase avant de continuer.
 | `HAS_WEB_FRONT` | une interface web ? |
 | `HAS_PERSONAL_DATA` | des données personnelles ? |
 | `HAS_TEAM` | plusieurs personnes ? |
+| *(session cloud, nouveau projet)* | accord pour pousser le premier commit directement sur `main` ? (la plateforme ne permet sans accord que la branche `claude/…`) |
 
 Puis écris `.template-answers.yml` :
 ```yaml
@@ -63,10 +64,11 @@ exclude: []   # chemins du modèle que le projet refuse (un dossier finit par /)
 1. Questions, puis `.template-answers.yml` à la racine du projet.
 2. `bun <tmp>/next/tools/template/render.ts sync --template <tmp>/next --project .` : tout doit être `add`.
 3. `echo <tag> > .template-version`.
-4. Installation : `git init -b main` si besoin, `git config core.hooksPath .githooks`, `(cd tools/commitlint && bun install)`.
+4. Installation : `git init -b main` si besoin (en session cloud, jamais : le dépôt est déjà cloné sur une branche `claude/…` sans commit ; on y reste, `main` naîtra sur GitHub au push du point 7), `git config core.hooksPath .githooks`, `(cd tools/commitlint && bun install)`.
 5. **Sous Windows avec WSL** : écris dans `.claude/settings.local.json` (non suivi) les permissions de lecture git sous leur forme exacte, avec la distribution et le dossier de l'utilisateur (`<dossier>` écrit avec `~` sous le home) , chacune sous la même forme complète : `wsl.exe -d <distro> -- zsh -lic 'cd <dossier> && git status'`, puis `git status --short`, `git diff`, `git diff --stat`, `git branch --show-current` et `git log --oneline -10`. Jamais de joker `*` dans la chaîne passée à `zsh -lic` : il autoriserait n'importe quelle commande ajoutée après. Ailleurs, rien.
 6. Vérifie : `bash .githooks/test.sh`, `bash tools/claude/hooks/test.sh`, `bun test tools/template/`, et `grep -rnE '\{\{[A-Z][A-Z0-9_]*\}\}' --exclude-dir=node_modules --exclude-dir=.git .` ne trouve rien hors de `tools/template/`.
-7. Premier commit sur `main` : `chore: start from project template <tag>`. Puis, si le dépôt GitHub existe et qu'il est vide : **dis à l'utilisateur** que tu pousses directement sur `main` (seul push direct permis, avant la protection), pousse, puis `tools/template/setup-repo.sh <owner>/<repo> "<jalon>"`. **En session cloud, préviens avant de le lancer** : le proxy refusera les réglages du dépôt et le ruleset, qui se feront à la main dans GitHub ; seuls les labels et le jalon seront créés. Si le script s'arrête sur un refus, garde les étapes manuelles qu'il affiche : ton dernier message les reprend mot pour mot (point 9).
+7. Premier commit sur `main` (en session cloud, sur la branche `claude/…`) : `chore: start from project template <tag>`. Puis, si le dépôt GitHub existe et qu'il est vide : **dis à l'utilisateur** que tu pousses directement sur `main` (seul push direct permis, avant la protection), pousse, puis `tools/template/setup-repo.sh <owner>/<repo> "<jalon>"`. **En session cloud, préviens avant de le lancer** : le proxy refusera les réglages du dépôt et le ruleset, qui se feront à la main dans GitHub ; seuls les labels et le jalon seront créés. Si le script s'arrête sur un refus, garde les étapes manuelles qu'il affiche : ton dernier message les reprend mot pour mot (point 9).
+   **En session cloud**, le push demande l'accord explicite donné dans le tableau des questions ; sans lui, ne pousse rien et arrête-toi en le disant. Avec lui : `git push origin HEAD:main` **d'abord** (le premier push d'un dépôt vide fixe la branche par défaut : poussée en premier, la branche `claude/…` le deviendrait), puis `git push -u origin <branche claude/…>`, au même commit.
 8. Propose la suite, dans cet ordre : définir le produit (`docs/01-product.md`, issue `product`, `/grilling`), puis choisir la stack (issue `product`, ADR, `add-language`) et une DA (`da`).
 9. **En session cloud, arrête-toi après la liste « Avant de dire « terminé » »** : ne tranche ni le produit ni la stack. Cette session n'a chargé ni le `CLAUDE.md` et la méthode du projet, ni ses skills et ses hooks, ni son `.claude/settings.json` : le travail fait ici se ferait sans ses garde-fous. Ton dernier message reprend mot pour mot les étapes manuelles affichées par `setup-repo.sh` (toujours le cas en session cloud), puis dit à l'utilisateur d'ouvrir une nouvelle session sur le projet avant la première issue.
 
