@@ -18,4 +18,4 @@ description: Écrit un ADR du projet dans docs/adr/ — numéro suivant, nom de 
    - les quatre sections du modèle, en français, courtes. Valeurs techniques et statuts en anglais.
 5. **Une décision acceptée change** : on n'écrit pas par-dessus. Nouvel ADR, et l'ancien passe à `Status: Superseded by NNNN` (seule ligne modifiée dans l'ancien). Un ADR rejeté reste dans le dépôt.
 6. **Liens** : mets à jour ce qui cite la décision, dans la même PR : le doc de `docs/` concerné, la section « Statut » de `CLAUDE.md` et le `README.md` si l'ADR change la stack ou la structure, et l'issue (`Closes #n` dans la PR).
-7. **Relecture** : un ADR est relu comme le dit `docs/05-team.md` (« Cycle d’un ADR »). Rappelle-le en une ligne. La livraison passe par `/task-ship` (branche `docs/<n°>-…` pour une issue `product`).
+7. **Relecture** : un ADR est relu comme le dit `docs/05-team.md` (« Cycle d’un ADR »). Rappelle-le en une ligne, avec ce qui suit : après la relecture, l'auteur passe l'ADR en `Accepted` (ou `Rejected`) dans sa PR, avant le merge. La livraison passe par `/task-ship` (branche `docs/<n°>-…` pour une issue `product`).

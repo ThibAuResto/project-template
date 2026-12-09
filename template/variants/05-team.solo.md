@@ -19,6 +19,8 @@ Le tri des issues `idea` revient à `{{TRIAGE_OWNER}}`.
 
 `Proposed` → `Accepted` ou `Rejected`, après une relecture à froid (le lendemain, ou par `code-review`). Un ADR rejeté reste dans le dépôt. Quand une décision acceptée change, l'ancien ADR passe à `Superseded by NNNN`.
 
+Le code qui repose sur un ADR (le squelette d'une stack, par exemple) attend que l'ADR soit `Accepted` et sa PR mergée : il se fait dans une autre issue, pour qu'une contestation ne laisse pas de code à jeter. L'auteur passe l'ADR en `Accepted` (ou `Rejected`) dans sa PR, avant le merge.
+
 ## Workflow
 
 - une issue, une branche `<type>/<n°>-<slug>` depuis `main` (en session cloud Claude Code, la branche imposée par la session), une PR vers `main` (squash) ;
