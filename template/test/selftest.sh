@@ -30,10 +30,11 @@ grep -q 'Import' "$work/rc.err" || { echo "FAIL require-check: no import step wh
 if REFUSE=1 rc 2> "$work/rc.err"; then echo "FAIL require-check: a refusal must exit 1"; exit 1; fi
 grep -q 'Add checks : « Go (go) »' "$work/rc.err" || { echo "FAIL require-check: no manual step on refusal"; exit 1; }
 rc > /dev/null || { echo "FAIL require-check: first run failed"; exit 1; }
-rc | grep -q '^déjà là' || { echo "FAIL require-check: not idempotent"; exit 1; }
-[ "$(jq '[.rules[].parameters.required_status_checks[]? | select(.context == "Go (go)")] | length' "$work/ruleset.json")" = 1 ] \
-  && ! jq -e 'has("id") or has("bypass_actors")' "$work/ruleset.json" > /dev/null \
-  || { echo "FAIL require-check: wrong ruleset sent"; exit 1; }
+grep -q '^déjà là' <<< "$(rc)" || { echo "FAIL require-check: not idempotent"; exit 1; }
+if [ "$(jq '[.rules[].parameters.required_status_checks[]? | select(.context == "Go (go)")] | length' "$work/ruleset.json")" != 1 ] \
+  || jq -e 'has("id") or has("bypass_actors")' "$work/ruleset.json" > /dev/null; then
+  echo "FAIL require-check: wrong ruleset sent"; exit 1
+fi
 
 # A clean export: what a project gets, without ignored files (node_modules, previews).
 git -C "$root" ls-files -z --cached --others --exclude-standard | (cd "$root" && xargs -0 tar -cf -) | (mkdir -p "$work/tpl" && tar -xf - -C "$work/tpl")
