@@ -23,7 +23,7 @@ manual() { # the steps GitHub refused, to do in the web interface
       settings) printf '  - General > Pull Requests : seul « Allow squash merging » coché, « Default commit message » =\n    « Pull request title and description », « Automatically delete head branches » coché.%s\n' "$($is_template && echo ' En haut de General : « Template repository » coché.')" ;;
       label*) printf '  - Issues > Labels : %s.\n' "${step#label }" ;;
       milestone) printf '  - Issues > Milestones : « %s ».\n' "$milestone" ;;
-      ruleset) printf '  - Rules > Rulesets > New branch ruleset > Import : tools/template/protect-main.json.\n' ;;
+      ruleset) printf '  - Après le premier passage de la CI sur main (GitHub ne propose une vérification obligatoire\n    qu'\''après avoir vu son job) : Rules > Rulesets > New branch ruleset > Import, avec le\n    tools/template/protect-main.json de ce dépôt.%s\n' "$($is_template || printf '\n    Sans y ajouter « Modèle (rendu et vérifications) », qui n'\''existe que dans le dépôt du modèle.')" ;;
     esac
   done
 }

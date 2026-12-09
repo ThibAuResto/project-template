@@ -31,3 +31,4 @@ Démarrage. Produit à définir d'abord (`docs/01-product.md`, issue `product`, 
      pour ne pas les redécouvrir à chaque session. -->
 - CodeQL n'est pas utilisable sur un dépôt privé sans licence GitHub Advanced Security : Semgrep et Trivy le remplacent (`security.yml`).
 - Sur un dépôt privé, les *required reviewers* d'un Environment GitHub demandent GitHub Enterprise (et les Environments, Pro ou Team) : `promote.yml` réserve la production aux admins du dépôt par un contrôle dans le workflow.
+- En session cloud, le proxy refuse les réglages du dépôt et la création du ruleset `protect-main` : `tools/template/setup-repo.sh` les liste comme étapes à faire dans l'interface web de GitHub.
