@@ -37,7 +37,34 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 **Ensuite** :
 
 - Ouvrir une **nouvelle session** sur le projet : celle du bootstrap n'a chargé ni le `CLAUDE.md`, ni la méthode, ni les skills et les hooks du projet. Le produit passe avant la stack. Premier message : `/task-start Définir le produit : cible, problème, MVP et hors MVP dans docs/01-product.md`. Dans #38, c'est une issue `product` de ce type, menée avec `/grilling`, qui a marché ; cette commande précise n'y a pas été tapée telle quelle.
-- Le script d'installation de l'environnement `project-template` ne traite que le dossier `project-template` : dans une session du projet, ni les hooks git ni commitlint ne sont installés. En attendant un script pour les projets (#44), demander à Claude en début de session de lancer `git config core.hooksPath .githooks` et `(cd tools/commitlint && bun install --frozen-lockfile)`. Cette parade n'a pas encore été vérifiée en cloud.
+- Au démarrage de chaque session, le script d'installation de l'environnement `project-template` active les hooks git, installe commitlint et les plugins dans **chaque** dépôt issu du modèle (voir ci-dessous). shellcheck, actionlint et Trivy ne s'y installent pas : `tools/ci/local-checks.sh` les télécharge à la version épinglée au premier lancement.
+
+### Script d'installation de l'environnement cloud
+
+Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient aucune version d’outil : les dépôts les portent (Dockerfile, workflows, lockfile de commitlint).
+
+```bash
+# Every repository of the session made from the project template (the template itself included):
+# git hooks, commitlint and the plugins of .claude/settings.json (cloud sessions do not install them).
+# A failing step is skipped, never fatal: a failing setup script blocks the session.
+for d in */; do
+  [ -d "$d.githooks" ] && [ -f "${d}tools/commitlint/bun.lock" ] || continue
+  (
+    cd "$d" || exit 0
+    git config core.hooksPath .githooks || echo "$d: hooks skipped"
+    (cd tools/commitlint && bun install --frozen-lockfile) || echo "$d: commitlint skipped"
+    if command -v claude > /dev/null; then
+      claude plugin marketplace add DietrichGebert/ponytail || true
+      claude plugin marketplace add anthropics/claude-plugins-official || true
+      claude plugin marketplace add pbakaus/impeccable#4192acd317acc338a5e2a931eec6ba483af81698 || true
+      for p in ponytail@ponytail security-guidance@claude-plugins-official claude-code-setup@claude-plugins-official impeccable@impeccable; do
+        claude plugin install "$p" --scope local || echo "$d: $p skipped"
+      done
+    fi
+  )
+done
+true
+```
 
 ## Paramètres
 
