@@ -21,7 +21,7 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement »). Le jalon en 
    Appuie chaque proposition sur la référence produit (`README.md`, `docs/`, ADR) et sur les règles non négociables de `CLAUDE.md`. Une idée qui les remettrait en cause devient une issue `product`, pas une modification en passant.
 3. **Attendre** les choix de l'utilisateur. Il peut tout valider d'un mot ou changer ligne par ligne.
 4. **Appliquer**, seulement ce qui a été validé. Corps et commentaires passent par `.git/gh-body.md`, comme le dit `CLAUDE.md` (« Environnement », texte d'une issue) :
-   - transformer : `gh issue edit <n°> --title "…" --body-file .git/gh-body.md --remove-label idea --add-label <label>`, plus `--milestone "<jalon>"` si l'issue entre dans le jalon ;
+   - transformer : `gh api -X PATCH repos/{owner}/{repo}/issues/<n°> -f title='…' -F body=@.git/gh-body.md -f 'labels[]=<label>'` (la liste remplace les labels, `idea` part), plus `-F milestone=<n° du jalon>` si l'issue entre dans le jalon ;
    - garder : rien à faire ;
-   - fermer : `gh issue comment <n°> --body-file .git/gh-body.md` (la raison en une phrase), puis `gh issue close <n°> --reason "not planned"` (`--reason completed` si elle est déjà faite, avec le lien vers la PR).
+   - fermer : `gh api repos/{owner}/{repo}/issues/<n°>/comments -F body=@.git/gh-body.md` (la raison en une phrase), puis `gh api -X PATCH repos/{owner}/{repo}/issues/<n°> -f state=closed -f state_reason=not_planned` (`state_reason=completed` si elle est déjà faite, avec le lien vers la PR).
 5. **Bilan** en 3 lignes : combien d'issues transformées, gardées et fermées, et l'issue à prendre ensuite (celle du jalon en cours qui débloque le plus). Propose `/task-start <n°>`.

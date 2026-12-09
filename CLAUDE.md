@@ -5,7 +5,7 @@
 - **Le pourquoi technique** : [docs/adr/](docs/adr/), les ADR (modèle : [docs/adr/template.md](docs/adr/template.md)).
 - **L'équipe** : [docs/05-team.md](docs/05-team.md) (rôles, rythme, règles de décision et de relecture).
 - **La direction artistique** : [packages/design/](packages/design/). **Pour changer de DA, on ne touche que [packages/design/current.css](packages/design/current.css)** (skill `da`). Documents : kit [packages/design/kits/document/](packages/design/kits/document/) et skill `document` (HTML → PDF). Présentations : kit [packages/design/kits/slides/](packages/design/kits/slides/) et skill `presentation` (Marp → HTML, jamais de pptx ni de PDF).
-- **Le quoi faire maintenant** : les issues GitHub du milestone en cours, **{{CURRENT_MILESTONE}}** (`gh issue list --milestone "{{CURRENT_MILESTONE}}"`). C'est le seul endroit qui nomme le jalon en cours : au changement de jalon, on ne modifie que cette ligne.
+- **Le quoi faire maintenant** : les issues GitHub du milestone en cours, **{{CURRENT_MILESTONE}}** (`gh api 'repos/{owner}/{repo}/issues?milestone=<n°>&state=open&per_page=100'`, n° via `gh api repos/{owner}/{repo}/milestones`). C'est le seul endroit qui nomme le jalon en cours : au changement de jalon, on ne modifie que cette ligne.
 
 ## Méthode
 La méthode commune (langue, environnement, garde-fou, règles de travail, skills) vient du modèle de projet et se met à jour avec lui : **ne modifie pas ces fichiers**, ce qui est propre au projet va dans ce fichier-ci.
