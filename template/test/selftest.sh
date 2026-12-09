@@ -22,6 +22,14 @@ for answers in all-on all-off; do
   if grep -rnE '\{\{[A-Z][A-Z0-9_]*\}\}' --exclude-dir=node_modules "$p" | grep -v "^$p/tools/template/"; then
     echo "FAIL $answers: placeholders left"; exit 1
   fi
+  while IFS= read -r f; do
+    [ -e "$p/$f" ] || { echo "FAIL $answers: CLAUDE.md imports $f, which is missing"; exit 1; }
+  done < <(sed -n 's/^@\([^ ~][^ ]*\)$/\1/p' "$p/CLAUDE.md")  # imports: one path, no home ones
+  if [ "$answers" = all-on ]; then
+    for f in .claude/web.md .claude/privacy.md; do
+      grep -Fqx "@$f" "$p/CLAUDE.md" || { echo "FAIL all-on: CLAUDE.md lost the import of $f"; exit 1; }
+    done
+  fi
   if [ -e "$p/.claude/rules/template-repo.md" ]; then echo "FAIL $answers: template-only instructions leaked"; exit 1; fi
   (
     cd "$p"
