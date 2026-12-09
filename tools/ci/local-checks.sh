@@ -4,7 +4,7 @@
 # Usage : tools/ci/local-checks.sh [--all] ["titre de PR prévu"]
 #   1. commitlint sur les commits de la branche (origin/main..HEAD) et sur le titre prévu
 #      (même config que la CI : tools/commitlint/) ;
-#   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml ; sans dev container, binaire officiel téléchargé et vérifié, sinon sautée), la
+#   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml), la
 #      concordance des versions entre le Dockerfile et les workflows (tools/ci/check-versions.sh), puis les
 #      tests du calcul de version de Promote (tools/ci/test-next-version.sh), des hooks Claude Code
 #      (tools/claude/hooks/test.sh) et des hooks git (.githooks/test.sh) ;
@@ -18,7 +18,9 @@
 #   4. code : chaque script de tools/ci/checks.d/*.sh, dans l'ordre (un par langage, ajouté par
 #      le skill add-language ; mêmes commandes que son workflow ci-<langage>.yml) ;
 #   5. si .github/ change : validation des workflows (action-validator, actionlint, zizmor hors ligne) ;
-#   6. Trivy (dépendances, Dockerfile, secrets ; la CI laisse les secrets à gitleaks), sauté sans le dev container.
+#   6. Trivy (dépendances, Dockerfile, secrets ; la CI laisse les secrets à gitleaks).
+#   Outils shellcheck, actionlint et Trivy : en session cloud, binaire officiel de la version épinglée,
+#   téléchargé et vérifié (base de Trivy : ~2 Go au premier lancement) ; ailleurs hors dev container, étape sautée.
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
 #   Lockfiles : aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
 #   Les supports générés pendant la vérification sont remis dans leur état d'avant :
@@ -73,26 +75,45 @@ if [ -n "$title" ]; then
 fi
 
 # --- 2. shellcheck (version épinglée dans ci.yml, installée dans le dev container) ----------
-# Sans lui (session cloud), le binaire officiel de la même version, vérifié par la somme du Dockerfile, mis en cache.
-fetch_shellcheck() {
-  local v dir arch sum
-  v=$(sed -nE 's/^ +SHELLCHECK_VERSION: ([0-9.]+).*/\1/p' .github/workflows/ci.yml)
-  dir="${XDG_CACHE_HOME:-$HOME/.cache}/project-template/shellcheck-$v"
-  [ -x "$dir/shellcheck" ] && { echo "$dir/shellcheck"; return; }
-  case "$(uname -sm)" in "Linux x86_64") arch=x86_64 ;; "Linux aarch64") arch=aarch64 ;; *) return 1 ;; esac
-  sum=$(sed -nE "s/.* arch=$arch sum=([0-9a-f]{64}).*/\1/p" .devcontainer/Dockerfile)
+# En session cloud (sans dev container), shellcheck, actionlint et Trivy : binaire officiel à la version
+# épinglée dans les workflows, vérifié par la somme du Dockerfile, mis en cache par version.
+pinned() { sed -nE "s/^ +$1: ([0-9.]+).*/\1/p" .github/workflows/*.yml | head -1; }
+fetch_tool() {   # outil -> chemin du binaire
+  local t=$1 m key a v sum url dir
+  [ "${CLAUDE_CODE_REMOTE:-}" = true ] || return 1   # session cloud seulement : rien installé dans WSL (method.md)
+  m=$(uname -m)
+  [ "$(uname -s)" = Linux ] || return 1
+  case "$t-$m" in
+    shellcheck-x86_64|shellcheck-aarch64) key="arch=$m sum" ;;
+    actionlint-x86_64) key="al=amd64 alsum" ;;
+    actionlint-aarch64) key="al=arm64 alsum" ;;
+    trivy-x86_64) key="tv=64bit tvsum" ;;
+    trivy-aarch64) key="tv=ARM64 tvsum" ;;
+    *) return 1 ;;
+  esac
+  a=${key%% *}; a=${a#*=}
+  v=$(pinned "$(tr '[:lower:]' '[:upper:]' <<<"$t")_VERSION")
+  sum=$(sed -nE "s/.* $key=([0-9a-f]{64}).*/\1/p" .devcontainer/Dockerfile)
   [ -n "$v" ] && [ -n "$sum" ] || return 1
-  mkdir -p "$dir"
-  if ! { curl -fsSL -o "$dir/sc.tar.xz" "https://github.com/koalaman/shellcheck/releases/download/v$v/shellcheck-v$v.linux.$arch.tar.xz" \
-    && echo "$sum  $dir/sc.tar.xz" | sha256sum -c - >/dev/null \
-    && tar -xJf "$dir/sc.tar.xz" -C "$dir" --strip-components=1 "shellcheck-v$v/shellcheck"; }; then
+  case "$t" in
+    shellcheck) url="https://github.com/koalaman/shellcheck/releases/download/v$v/shellcheck-v$v.linux.$a.tar.xz" ;;
+    actionlint) url="https://github.com/rhysd/actionlint/releases/download/v$v/actionlint_${v}_linux_$a.tar.gz" ;;
+    trivy) url="https://github.com/aquasecurity/trivy/releases/download/v$v/trivy_${v}_Linux-$a.tar.gz" ;;
+  esac
+  dir="${XDG_CACHE_HOME:-$HOME/.cache}/project-template/$t-$v"
+  [ -x "$dir/$t" ] && { echo "$dir/$t"; return; }
+  rm -rf "$dir"; mkdir -p "$dir/x"
+  if ! { curl -fsSL -o "$dir/archive" "$url" \
+    && echo "$sum  $dir/archive" | sha256sum -c - >/dev/null \
+    && tar -xf "$dir/archive" -C "$dir/x" \
+    && mv "$(find "$dir/x" -type f -name "$t" | head -1)" "$dir/$t"; }; then
     rm -rf "$dir"; return 1
   fi
-  rm -f "$dir/sc.tar.xz"
-  echo "$dir/shellcheck"
+  rm -rf "$dir/x" "$dir/archive"
+  echo "$dir/$t"
 }
 step "shellcheck"
-if sc=$(command -v shellcheck || fetch_shellcheck 2>/dev/null); then
+if sc=$(command -v shellcheck || fetch_tool shellcheck 2>/dev/null); then
   git ls-files -z '*.sh' '.githooks/*' | xargs -0 --no-run-if-empty "$sc" || fail "shellcheck"
 else
   echo "AVERTISSEMENT : shellcheck introuvable et non téléchargeable (ouvre le dev container) ; la CI vérifiera."
@@ -166,7 +187,6 @@ done
 # Un outil qui manque hors du dev container : le script saute son étape avec un avertissement,
 # la CI la fera.
 step "Code : versions des outils (épinglées dans les workflows)"
-pinned() { sed -nE "s/^ +$1: ([0-9.]+).*/\1/p" .github/workflows/*.yml | head -1; }
 check_version() {   # nom, version épinglée, version locale
   if [ "$2" != "$3" ]; then
     echo "AVERTISSEMENT : $1 $3 ici, $2 en CI : le résultat peut différer (le dev container a les bonnes versions)."
@@ -191,10 +211,10 @@ if touches '^\.github/'; then
   for f in .github/workflows/*.yml; do
     bunx @action-validator/cli@0.6.0 "$f" || fail "Workflow invalide : $f"
   done
-  if command -v actionlint >/dev/null 2>&1; then
-    actionlint || fail "actionlint"
+  if al=$(command -v actionlint || fetch_tool actionlint 2>/dev/null); then
+    "$al" || fail "actionlint"
   else
-    echo "AVERTISSEMENT : actionlint introuvable (ouvre le dev container) ; la CI vérifiera."
+    echo "AVERTISSEMENT : actionlint introuvable et non téléchargeable (ouvre le dev container) ; la CI vérifiera."
   fi
   # hors ligne : les audits qui interrogent GitHub (tags des actions, avis connus) tournent en CI
   uvx "zizmor@$(pinned ZIZMOR_VERSION)" --offline .github/workflows || fail "zizmor"
@@ -203,7 +223,7 @@ fi
 
 # --- 6. Trivy (job « Vulnérabilités et configuration » de security.yml) ----------------
 step "Trivy"
-if command -v trivy >/dev/null 2>&1; then
+if tv=$(command -v trivy || fetch_tool trivy 2>/dev/null); then
   # Comme la CI : seulement les fichiers suivis ou à suivre (pas .env, node_modules, .venv, data…),
   # copiés à part, modifications non commitées comprises.
   scan="$(mktemp -d)"
@@ -212,7 +232,7 @@ if command -v trivy >/dev/null 2>&1; then
   done | tar --null -T - -cf - | tar -xf - -C "$scan"
   # --exit-code 2 pour un constat ; 1 = Trivy n'a pas pu tourner (base non téléchargée : réseau ?)
   rc=0
-  trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 2 --quiet "$scan" || rc=$?
+  "$tv" fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 2 --quiet "$scan" || rc=$?
   rm -rf "$scan"
   case "$rc" in
     0) ;;
@@ -220,7 +240,7 @@ if command -v trivy >/dev/null 2>&1; then
     *) echo "AVERTISSEMENT : Trivy n'a pas pu tourner (réseau ?) ; la CI vérifiera." ;;
   esac
 else
-  echo "AVERTISSEMENT : trivy introuvable (ouvre le dev container) ; la CI vérifiera."
+  echo "AVERTISSEMENT : trivy introuvable et non téléchargeable (ouvre le dev container) ; la CI vérifiera."
 fi
 
 # --- Secrets (gitleaks tourne en CI) --------------------------------------------------
