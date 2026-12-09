@@ -115,6 +115,7 @@ files:
   - { path: .github/workflows/pr-title.yml, status: managed }
   - { path: .github/workflows/security.yml, status: managed }
   - { path: .github/workflows/promote.yml, status: managed }
+  - { path: .github/workflows/devcontainer.yml, status: managed }
   - { path: .github/workflows/deploy.yml, status: seed }   # le déploiement de l'hébergeur
   - { path: .github/dependabot.yml, status: managed }
   - { path: .github/pull_request_template.md, status: managed }
