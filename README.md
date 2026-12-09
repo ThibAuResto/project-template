@@ -102,6 +102,8 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 
 Même méthode que dans les projets : issue, branche, PR vers `main`, squash. Avant la PR : `tools/ci/local-checks.sh "<titre>"` et `template/test/selftest.sh` (rendu toutes options puis aucune, hooks, commitlint ; lancé aussi par la CI, workflow `Modèle`). Une fois mergé, un tag publie la version.
 
+Avant de taguer une version, monter ce que Dependabot ne suit pas, en ne prenant qu'une version publiée depuis au moins 7 jours (comme son `cooldown`) : shellcheck, actionlint et Trivy (version et sommes SHA-256 du `Dockerfile`, de `ci.yml` et de `security.yml`), zizmor, semgrep, gitleaks, git-cliff, les CLI lancées par `bunx <paquet>@<version>` (`grep -rn "bunx [^ ]*@[0-9]"`), et les skills et plugins de `.claude/skills/SOURCES.md` (« Mise à jour des versions épinglées »). Merger aussi les PR Dependabot ouvertes. `tools/ci/check-versions.sh` et `tools/claude/hooks/test.sh` vérifient la concordance.
+
 Le `CLAUDE.md` de ce dépôt est le seed des projets : ses `{{…}}` y restent. Les instructions propres au modèle (jalon en cours, commandes, limites connues) sont dans [.claude/rules/template-repo.md](.claude/rules/template-repo.md), que Claude Code charge au démarrage et que le manifeste ne liste pas : elles ne partent dans aucun projet.
 
 Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`, `.claude/rules/template-repo.md`, `docs/adr/0003-promotion-by-tag.md`.
