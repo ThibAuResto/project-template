@@ -39,8 +39,8 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le post
 
 ## d. PR vers `main`
 
-- **Pas de PR ouverte** pour la branche (`gh api 'repos/{owner}/{repo}/pulls?head={owner}:<branche>&state=open' --jq '.[].number'` vide) : `gh api repos/{owner}/{repo}/pulls -f base=main -f head=<branche> -f title='<titre prévu>' -F body=@.git/gh-body.md`.
-- **PR déjà ouverte** : mets-la à jour avec `gh api -X PATCH repos/{owner}/{repo}/pulls/<n°> -f title='…' -F body=@.git/gh-body.md`.
+- **Pas de PR ouverte** pour la branche (`gh api "repos/{owner}/{repo}/pulls?head={owner}:<branche>&state=open" --jq ".[].number"` vide) : `gh api repos/{owner}/{repo}/pulls -f base=main -f head=<branche> -f title="<titre prévu>" -F body=@.git/gh-body.md`.
+- **PR déjà ouverte** : mets-la à jour avec `gh api -X PATCH repos/{owner}/{repo}/pulls/<n°> -f title="…" -F body=@.git/gh-body.md`.
 - Corps en français : résumé, critères de l'issue cochés (avec comment chacun a été vérifié), comment tester, `Closes #<n°>`, sans signature Claude. En mode `auto`, ajoute une section **Constats écartés** (étape e) : un par ligne, avec la raison. Écris-le dans `.git/gh-body.md` (voir `CLAUDE.md`), **relis le fichier** avant de créer ou de mettre à jour la PR, et si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
 
 ## e. Revue
