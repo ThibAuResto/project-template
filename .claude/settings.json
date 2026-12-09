@@ -21,7 +21,8 @@
     "claude-plugins-official": {
       "source": {
         "source": "github",
-        "repo": "anthropics/claude-plugins-official"
+        "repo": "anthropics/claude-plugins-official",
+        "ref": "669039194fe272fe458c3c112cb6441b6dcc25a2"
       }
     },
     "impeccable": {
@@ -85,6 +86,8 @@
   },
   "env": {
     "ENABLE_STOP_REVIEW": "0",
+    "ENABLE_COMMIT_REVIEW": "0",
+    "PONYTAIL_DEFAULT_MODE": "full",
     "DISABLE_TELEMETRY": "1",
     "WSLENV": "DISABLE_TELEMETRY"
   }

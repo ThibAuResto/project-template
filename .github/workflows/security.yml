@@ -3,7 +3,7 @@
 # son workflow ci-<langage>.yml (skill add-language).
 # SAST : Semgrep CE (règles du registre semgrep.dev) sur notre code et nos workflows. Pas CodeQL :
 # ses conditions interdisent un dépôt privé sans licence GitHub Advanced Security.
-# Trivy : dépendances vulnérables, mauvaises configurations (Dockerfile…) et secrets du dépôt,
+# Trivy : dépendances vulnérables et mauvaises configurations (Dockerfile…), sans les secrets (gitleaks),
 # en sortie texte (pas de SARIF : code scanning demande la même licence).
 name: Sécurité
 
@@ -97,4 +97,4 @@ jobs:
           sudo tar -xzf /tmp/tv.tar.gz -C /usr/local/bin trivy
           trivy --version
       # Rouge dès un constat HIGH ou CRITICAL ; une exception se justifie dans .trivyignore.
-      - run: trivy fs --scanners vuln,misconfig,secret --severity HIGH,CRITICAL --exit-code 1 .
+      - run: trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .

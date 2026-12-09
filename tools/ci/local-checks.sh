@@ -18,7 +18,7 @@
 #   4. code : chaque script de tools/ci/checks.d/*.sh, dans l'ordre (un par langage, ajouté par
 #      le skill add-language ; mêmes commandes que son workflow ci-<langage>.yml) ;
 #   5. si .github/ change : validation des workflows (action-validator, actionlint, zizmor hors ligne) ;
-#   6. Trivy (dépendances, Dockerfile, secrets), sauté sans le dev container.
+#   6. Trivy (dépendances, Dockerfile, secrets ; la CI laisse les secrets à gitleaks), sauté sans le dev container.
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
 #   Les supports générés pendant la vérification sont remis dans leur état d'avant :
 #   pour livrer un support modifié, génère-le d'abord avec son script et commite-le.
