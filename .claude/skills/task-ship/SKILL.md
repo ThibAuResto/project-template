@@ -28,7 +28,8 @@ Lance les commandes comme le dit `CLAUDE.md` (« Environnement ») : sur le post
    - shellcheck sur tous les scripts suivis, dans la version épinglée en CI ;
    - régénération des supports dont le dossier change sur la branche (tous si le kit, la DA ou le script change, ou avec `--all` ; la CI, elle, régénère toujours tout), et `da.css` à jour (il remet ensuite les sorties dans leur état d'avant, sauf un `da.css` qui n'était pas à jour : celui-là est à commiter) ;
    - si `.github/` change : validation des workflows ;
-   - aucun `.env` suivi (gitleaks, lui, ne tourne qu'en CI).
+   - aucun `.env` suivi (gitleaks, lui, ne tourne qu'en CI) ;
+   - aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
 4. **Un échec arrête la chaîne** : corrige, puis relance le script. Un commit déjà poussé et hors format se corrige par un nouveau commit, pas en réécrivant l'historique poussé.
 
 ## c. Commit et push
