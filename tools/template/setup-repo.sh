@@ -6,7 +6,8 @@
 # Squash merge only (PR title as the commit), branches deleted on merge, labels, first milestone,
 # ruleset protect-main (tools/template/protect-main.json). --template also ticks "Template repository"
 # and requires the template's own check, « Modèle (rendu et vérifications) ».
-# Idempotent: what already exists is left as is. What GitHub refuses is listed at the end, as steps
+# Idempotent: what already exists is left as is, except the template's labels, reset to its color and
+# description. GitHub's other default labels (duplicate, wontfix…) are kept. What GitHub refuses is listed at the end, as steps
 # to do by hand in the GitHub web interface (exit code 1).
 set -euo pipefail
 
@@ -43,7 +44,11 @@ call "réglages de fusion" settings -X PATCH "repos/$repo" \
   -F delete_branch_on_merge=true -F is_template=$is_template
 
 while IFS='|' read -r name color desc; do
-  call "label $name" "label $name" -X POST "repos/$repo/labels" -f name="$name" -f color="$color" -f description="$desc"
+  if gh api "repos/$repo/labels/$name" >/dev/null 2>&1; then # GitHub's defaults (bug…) already exist
+    call "label $name (mis à jour)" "label $name" -X PATCH "repos/$repo/labels/$name" -f color="$color" -f description="$desc"
+  else
+    call "label $name" "label $name" -X POST "repos/$repo/labels" -f name="$name" -f color="$color" -f description="$desc"
+  fi
 done <<'LABELS'
 idea|c5def5|Idée parquée, à trier (/sort)
 product|5319e7|Décision produit ou de stack (/grilling)
