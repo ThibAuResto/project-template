@@ -38,7 +38,7 @@ Ce fichier ne sert qu'au dépôt du modèle : il ne figure pas dans `template/ma
 
 - **Q20 Paramètres** : en anglais, sous la forme `{{UPPER_SNAKE}}`. C'est `bootstrap` qui les remplit (questions et valeurs devinées), jamais la main.
 - **Q21 Liste** : paramètres `PROJECT_SLUG`, `PROJECT_TITLE`, `PROJECT_PITCH`, `GITHUB_OWNER`, `GITHUB_REPO`, `CURRENT_MILESTONE`, `TEAM_MEMBERS`, `TRIAGE_OWNER`, `LEGAL_NOTICE`, `LICENSE` ; options `HAS_WEB_FRONT`, `HAS_PERSONAL_DATA`, `HAS_TEAM`. Le garde-fou « hors MVP » renvoie à `docs/01-product.md`.
-- **Q22** : skill `add-language`, lancé quand l'ADR de la stack est accepté (en solo : dans la même PR, voir « Cycle d'un ADR » de `05-team`).
+- **Q22** : skill `add-language`, lancé quand l'ADR de la stack est accepté.
 - **Q26 Script** : `tools/template/render.ts` (bun, testé) fait le travail mécanique ; le skill pose les questions, lance le script et montre les diffs.
 - **Q27 Extensions** : un projet ne modifie jamais un fichier suivi. Il ajoute ses propres fichiers (`ci-<langage>.yml`, `tools/ci/checks.d/*.sh`).
 - **Q28 Manifeste** : `template/manifest.yml`. `managed` : comparaison à trois (identique à l'ancienne version rendue → remplacé ; sinon diff et choix). `seed` : créé au démarrage, jamais retouché. Absent : jamais lu ni écrit. `when: <OPTION>` pour les fichiers conditionnels.

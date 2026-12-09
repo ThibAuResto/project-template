@@ -19,7 +19,7 @@ Le tri des issues `idea` revient à `{{TRIAGE_OWNER}}`.
 
 `Proposed` → `Accepted` ou `Rejected`, après une relecture à froid (le lendemain, ou par `code-review`). Un ADR rejeté reste dans le dépôt. Quand une décision acceptée change, l'ancien ADR passe à `Superseded by NNNN`.
 
-L'ADR et le code qui en découle (le squelette d'une stack, par exemple) peuvent aller dans la même PR : l'ADR y est écrit `Proposed` et passe `Accepted` après la revue `code-review` de `/task-ship`, avant le merge. Si la revue le conteste, on tranche avant de poursuivre le code.
+Le code qui repose sur un ADR (le squelette d'une stack, par exemple) attend que l'ADR soit `Accepted` et sa PR mergée : il se fait dans une autre issue, pour qu'une contestation ne laisse pas de code à jeter. L'auteur passe l'ADR en `Accepted` dans sa PR, avant le merge.
 
 ## Workflow
 

@@ -1,6 +1,6 @@
 ---
 name: add-language
-description: Ajoute un langage ou une app au projet (TypeScript, Go, Python… dans apps/ ou packages/) avec tout ce que le modèle attend autour — job de CI, vérification locale, Dependabot, dev container, commandes de CLAUDE.md, vérification obligatoire. À utiliser quand l'ADR de la stack est accepté (en solo, il peut l'être dans la même PR) et qu'on crée le squelette d'une app, ou qu'un nouveau langage arrive.
+description: Ajoute un langage ou une app au projet (TypeScript, Go, Python… dans apps/ ou packages/) avec tout ce que le modèle attend autour — job de CI, vérification locale, Dependabot, dev container, commandes de CLAUDE.md, vérification obligatoire. À utiliser quand l'ADR de la stack est accepté et qu'on crée le squelette d'une app, ou qu'un nouveau langage arrive.
 ---
 
 # add-language
@@ -8,7 +8,7 @@ description: Ajoute un langage ou une app au projet (TypeScript, Go, Python… d
 Le modèle de projet ne livre aucun langage : chacun arrive avec ce skill, une fois la stack décidée (issue `product` puis ADR). Il suit la règle « un squelette par langage, pas encore de fonctionnalité » : une app qui démarre, un test qui passe, et l'outillage autour.
 
 ## Avant de commencer
-- La décision est écrite dans un ADR qui nomme le langage, l'outil de build, le linter et le gestionnaire de paquets, et cet ADR est accepté ; en solo, il peut l'être dans la même PR que le squelette, comme le dit `docs/05-team.md` (« Cycle d'un ADR »). Sinon, propose `/grilling` puis `/adr` d'abord.
+- La décision est écrite (ADR accepté qui nomme le langage, l'outil de build, le linter et le gestionnaire de paquets), et sa PR est mergée sur `main` : le squelette vient dans une autre issue. ADR encore `Proposed` : finis d'abord sa PR (`/task-ship`). Pas d'ADR : propose `/grilling` puis `/adr` d'abord.
 - Plan d'abord : liste les fichiers ci-dessous avec ce que tu y mets, et attends le feu vert.
 - La doc des outils (versions, options) vient de Context7 (skill `find-docs`) ou de la doc officielle, jamais de mémoire.
 

@@ -28,7 +28,7 @@ Le tri des issues `idea` revient à `{{TRIAGE_OWNER}}`.
 
 `Proposed` (en relecture) → `Accepted` ou `Rejected`. C'est l'auteur qui change le statut après relecture. Si un relecteur conteste, l'ADR reste `Proposed` et la question passe au groupe. Un ADR rejeté reste dans le dépôt : on en écrit un nouveau (nouveau numéro) plutôt que de réécrire l'ancien. Quand une décision acceptée change, l'ancien ADR passe à `Superseded by NNNN`.
 
-Le code qui repose sur un ADR (le squelette d'une stack, par exemple) attend que l'ADR soit `Accepted` et sa PR mergée : il se fait dans une autre issue, pour qu'une contestation ne laisse pas de code à jeter.
+Le code qui repose sur un ADR (le squelette d'une stack, par exemple) attend que l'ADR soit `Accepted` et sa PR mergée : il se fait dans une autre issue, pour qu'une contestation ne laisse pas de code à jeter. L'auteur passe l'ADR en `Accepted` dans sa PR, avant le merge.
 
 ## Workflow
 
