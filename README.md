@@ -41,11 +41,11 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 
 ### Script d'installation de l'environnement cloud
 
-Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient ni version ni liste de plugins : il lit `.claude/settings.json` de chaque dépôt (marketplaces à leur `ref`, plugins activés), et les versions des outils viennent du dépôt (Dockerfile, workflows, lockfile de commitlint). La CLI refuse un SHA pour `claude-plugins-official` (nom réservé, qui suit une branche ou un tag) : ce marketplace est ajouté à sa branche.
+Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient ni version ni liste de plugins : il lit `.claude/settings.json` de chaque dépôt (marketplaces à leur `ref`, plugins activés), et les versions des outils viennent du dépôt (Dockerfile, workflows, lockfile de commitlint). Un marketplace déjà connu sous une autre source (ajouté avant son `ref`, ou à un ancien) refuse l'`add` : le script retire alors la déclaration utilisateur qu'avait écrite l'`add` précédent (`remove --scope user`, qui garde les plugins installés et les réglages du projet) et le rajoute à son `ref` (#72) ; une source choisie exprès dans les réglages utilisateur (un fork, par exemple) est remplacée de même, et si le rajout échoue, le journal le dit : ses plugins ne se chargent pas dans la session. Un projet rendu avant #72 épingle encore `claude-plugins-official` (nom réservé, qui refuse un SHA) : ce marketplace est ajouté à sa branche.
 
 ```bash
 # Every repository of the session made from the project template (the template itself included):
-# git hooks, commitlint and the plugins of its .claude/settings.json, marketplaces at their pinned ref
+# git hooks, commitlint and the plugins of its .claude/settings.json, marketplaces at their declared ref
 # (cloud sessions do not install them). A failing step is skipped: a failing script blocks the session.
 for d in */; do
   [ -d "$d.githooks" ] && [ -f "${d}tools/commitlint/bun.lock" ] || continue
@@ -55,10 +55,19 @@ for d in */; do
     (cd tools/commitlint && bun install --frozen-lockfile) || echo "$d: commitlint skipped"
     s=.claude/settings.json
     if command -v claude > /dev/null && command -v jq > /dev/null && [ -f "$s" ]; then
-      jq -r '.extraKnownMarketplaces // {} | .[].source | select(.source == "github")
-        | .repo + (if .ref then "#" + .ref else "" end)' "$s" | while read -r m; do
-        # claude-plugins-official refuses a commit ref (reserved name): added at its branch then
-        claude plugin marketplace add "$m" || claude plugin marketplace add "${m%%#*}" || echo "$d: $m skipped"
+      jq -r '.extraKnownMarketplaces // {} | to_entries[] | select(.value.source.source == "github")
+        | .key + " " + .value.source.repo + (if .value.source.ref then "#" + .value.source.ref else "" end)' "$s" |
+      while read -r n m; do
+        out=$(claude plugin marketplace add "$m" 2>&1) && continue
+        # known at another source (added before its ref, at an older one, or by the user): the user-scope
+        # entry is replaced; installed plugins and the project settings are kept
+        case $out in
+          *"doesn't match"*) claude plugin marketplace remove --scope user "$n" || { echo "$d: $m skipped"; continue; }
+            claude plugin marketplace add "$m" || echo "$d: $m removed and not added back: its plugins do not load" ;;
+          # a project rendered before #72 still pins claude-plugins-official, a reserved name: added at its branch
+          *reserved*) claude plugin marketplace add "${m%%#*}" || echo "$d: $m skipped" ;;
+          *) echo "$d: $m skipped: $out" ;;
+        esac
       done
       jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$s" | while read -r p; do
         claude plugin install "$p" --scope local || echo "$d: $p skipped"
@@ -102,7 +111,7 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 
 Même méthode que dans les projets : issue, branche, PR vers `main`, squash. Avant la PR : `tools/ci/local-checks.sh "<titre>"` et `template/test/selftest.sh` (rendu toutes options puis aucune, hooks, commitlint ; lancé aussi par la CI, workflow `Modèle`). Une fois mergé, un tag publie la version.
 
-Avant de taguer une version, monter ce que Dependabot ne suit pas, en ne prenant qu'une version publiée depuis au moins 7 jours (comme son `cooldown`) : shellcheck, actionlint et Trivy (version et sommes SHA-256 du `Dockerfile`, de `ci.yml` et de `security.yml`), la version majeure de node (ligne LTS : Dependabot ne monte que les mineures), zizmor, semgrep, gitleaks, git-cliff, les CLI lancées par `bunx <paquet>@<version>` (`grep -rn "bunx [^ ]*@[0-9]"`), et les skills et plugins de `.claude/skills/SOURCES.md` (« Mise à jour des versions épinglées »). Merger aussi les PR Dependabot ouvertes. `tools/ci/check-versions.sh` vérifie seulement qu'une version écrite à la fois dans le `Dockerfile` et dans un workflow est la même des deux côtés, et `tools/claude/hooks/test.sh` que les skills recopiés suivent leur CLI : rien ne vérifie les sommes SHA-256 ni les versions écrites à un seul endroit (zizmor, semgrep, gitleaks, git-cliff).
+Avant de taguer une version, monter ce que Dependabot ne suit pas, en ne prenant qu'une version publiée depuis au moins 7 jours (comme son `cooldown`) : shellcheck, actionlint et Trivy (version et sommes SHA-256 du `Dockerfile`, de `ci.yml` et de `security.yml`), la version majeure de node (ligne LTS : Dependabot ne monte que les mineures), zizmor, semgrep, gitleaks, git-cliff, les CLI lancées par `bunx <paquet>@<version>` (`grep -rn "bunx [^ ]*@[0-9]"`), et les skills et plugins de `.claude/skills/SOURCES.md` (« Mise à jour des versions »). Merger aussi les PR Dependabot ouvertes. `tools/ci/check-versions.sh` vérifie seulement qu'une version écrite à la fois dans le `Dockerfile` et dans un workflow est la même des deux côtés, et `tools/claude/hooks/test.sh` que les skills recopiés suivent leur CLI : rien ne vérifie les sommes SHA-256 ni les versions écrites à un seul endroit (zizmor, semgrep, gitleaks, git-cliff).
 
 Le `CLAUDE.md` de ce dépôt est le seed des projets : ses `{{…}}` y restent. Les instructions propres au modèle (jalon en cours, commandes, limites connues) sont dans [.claude/rules/template-repo.md](.claude/rules/template-repo.md), que Claude Code charge au démarrage et que le manifeste ne liste pas : elles ne partent dans aucun projet.
 

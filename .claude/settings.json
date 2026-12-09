@@ -24,8 +24,7 @@
     "claude-plugins-official": {
       "source": {
         "source": "github",
-        "repo": "anthropics/claude-plugins-official",
-        "ref": "669039194fe272fe458c3c112cb6441b6dcc25a2"
+        "repo": "anthropics/claude-plugins-official"
       }
     },
     "impeccable": {
