@@ -37,27 +37,30 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 **Ensuite** :
 
 - Ouvrir une **nouvelle session** sur le projet : celle du bootstrap n'a chargé ni le `CLAUDE.md`, ni la méthode, ni les skills et les hooks du projet. Le produit passe avant la stack. Premier message : `/task-start Définir le produit : cible, problème, MVP et hors MVP dans docs/01-product.md`. Dans #38, c'est une issue `product` de ce type, menée avec `/grilling`, qui a marché ; cette commande précise n'y a pas été tapée telle quelle.
-- Au démarrage de chaque session, le script d'installation de l'environnement `project-template` active les hooks git, installe commitlint et les plugins dans **chaque** dépôt issu du modèle (voir ci-dessous). shellcheck, actionlint et Trivy ne s'y installent pas : `tools/ci/local-checks.sh` les télécharge à la version épinglée au premier lancement.
+- À la création de chaque conteneur de session (pas à la reprise d'une session), le script d'installation de l'environnement `project-template` active les hooks git, installe commitlint et les plugins dans **chaque** dépôt issu du modèle (voir ci-dessous). shellcheck, actionlint et Trivy ne s'y installent pas : en session cloud, `tools/ci/local-checks.sh` les télécharge à la version épinglée au premier lancement. Vérifié en lançant le script dans une session déjà ouverte, sur le modèle et sur un projet rendu ; **à vérifier dans une nouvelle session** sur un projet.
 
 ### Script d'installation de l'environnement cloud
 
-Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient aucune version d’outil : les dépôts les portent (Dockerfile, workflows, lockfile de commitlint).
+Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient ni version ni liste de plugins : il lit `.claude/settings.json` de chaque dépôt (marketplaces à leur `ref`, plugins activés), et les versions des outils viennent du dépôt (Dockerfile, workflows, lockfile de commitlint). La CLI refuse un SHA pour `claude-plugins-official` (nom réservé, qui suit une branche ou un tag) : ce marketplace est ajouté à sa branche.
 
 ```bash
 # Every repository of the session made from the project template (the template itself included):
-# git hooks, commitlint and the plugins of .claude/settings.json (cloud sessions do not install them).
-# A failing step is skipped, never fatal: a failing setup script blocks the session.
+# git hooks, commitlint and the plugins of its .claude/settings.json, marketplaces at their pinned ref
+# (cloud sessions do not install them). A failing step is skipped: a failing script blocks the session.
 for d in */; do
   [ -d "$d.githooks" ] && [ -f "${d}tools/commitlint/bun.lock" ] || continue
   (
     cd "$d" || exit 0
     git config core.hooksPath .githooks || echo "$d: hooks skipped"
     (cd tools/commitlint && bun install --frozen-lockfile) || echo "$d: commitlint skipped"
-    if command -v claude > /dev/null; then
-      claude plugin marketplace add DietrichGebert/ponytail || true
-      claude plugin marketplace add anthropics/claude-plugins-official || true
-      claude plugin marketplace add pbakaus/impeccable#4192acd317acc338a5e2a931eec6ba483af81698 || true
-      for p in ponytail@ponytail security-guidance@claude-plugins-official claude-code-setup@claude-plugins-official impeccable@impeccable; do
+    s=.claude/settings.json
+    if command -v claude > /dev/null && command -v jq > /dev/null && [ -f "$s" ]; then
+      jq -r '.extraKnownMarketplaces // {} | .[].source | select(.source == "github")
+        | .repo + (if .ref then "#" + .ref else "" end)' "$s" | while read -r m; do
+        # claude-plugins-official refuses a commit ref (reserved name): added at its branch then
+        claude plugin marketplace add "$m" || claude plugin marketplace add "${m%%#*}" || echo "$d: $m skipped"
+      done
+      jq -r '.enabledPlugins // {} | to_entries[] | select(.value == true) | .key' "$s" | while read -r p; do
         claude plugin install "$p" --scope local || echo "$d: $p skipped"
       done
     fi

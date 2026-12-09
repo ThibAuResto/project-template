@@ -19,8 +19,8 @@
 #      le skill add-language ; mêmes commandes que son workflow ci-<langage>.yml) ;
 #   5. si .github/ change : validation des workflows (action-validator, actionlint, zizmor hors ligne) ;
 #   6. Trivy (dépendances, Dockerfile, secrets ; la CI laisse les secrets à gitleaks).
-#   Outils shellcheck, actionlint et Trivy : sans le dev container, binaire officiel de la version épinglée,
-#   téléchargé et vérifié (base de Trivy : ~2 Go au premier lancement), sinon étape sautée.
+#   Outils shellcheck, actionlint et Trivy : en session cloud, binaire officiel de la version épinglée,
+#   téléchargé et vérifié (base de Trivy : ~2 Go au premier lancement) ; ailleurs hors dev container, étape sautée.
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
 #   Lockfiles : aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
 #   Les supports générés pendant la vérification sont remis dans leur état d'avant :
@@ -75,11 +75,12 @@ if [ -n "$title" ]; then
 fi
 
 # --- 2. shellcheck (version épinglée dans ci.yml, installée dans le dev container) ----------
-# Sans le dev container (session cloud), shellcheck, actionlint et Trivy : binaire officiel à la version
+# En session cloud (sans dev container), shellcheck, actionlint et Trivy : binaire officiel à la version
 # épinglée dans les workflows, vérifié par la somme du Dockerfile, mis en cache par version.
 pinned() { sed -nE "s/^ +$1: ([0-9.]+).*/\1/p" .github/workflows/*.yml | head -1; }
 fetch_tool() {   # outil -> chemin du binaire
   local t=$1 m key a v sum url dir
+  [ "${CLAUDE_CODE_REMOTE:-}" = true ] || return 1   # session cloud seulement : rien installé dans WSL (method.md)
   m=$(uname -m)
   [ "$(uname -s)" = Linux ] || return 1
   case "$t-$m" in
