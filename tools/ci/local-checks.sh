@@ -4,7 +4,7 @@
 # Usage : tools/ci/local-checks.sh [--all] ["titre de PR prévu"]
 #   1. commitlint sur les commits de la branche (origin/main..HEAD) et sur le titre prévu
 #      (même config que la CI : tools/commitlint/) ;
-#   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml, sautée sans le dev container), la
+#   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml ; sans dev container, binaire officiel téléchargé et vérifié, sinon sautée), la
 #      concordance des versions entre le Dockerfile et les workflows (tools/ci/check-versions.sh), puis les
 #      tests du calcul de version de Promote (tools/ci/test-next-version.sh), des hooks Claude Code
 #      (tools/claude/hooks/test.sh) et des hooks git (.githooks/test.sh) ;
@@ -73,11 +73,29 @@ if [ -n "$title" ]; then
 fi
 
 # --- 2. shellcheck (version épinglée dans ci.yml, installée dans le dev container) ----------
+# Sans lui (session cloud), le binaire officiel de la même version, vérifié par la somme du Dockerfile, mis en cache.
+fetch_shellcheck() {
+  local v dir arch sum
+  v=$(sed -nE 's/^ +SHELLCHECK_VERSION: ([0-9.]+).*/\1/p' .github/workflows/ci.yml)
+  dir="${XDG_CACHE_HOME:-$HOME/.cache}/project-template/shellcheck-$v"
+  [ -x "$dir/shellcheck" ] && { echo "$dir/shellcheck"; return; }
+  case "$(uname -sm)" in "Linux x86_64") arch=x86_64 ;; "Linux aarch64") arch=aarch64 ;; *) return 1 ;; esac
+  sum=$(sed -nE "s/.* arch=$arch sum=([0-9a-f]{64}).*/\1/p" .devcontainer/Dockerfile)
+  [ -n "$v" ] && [ -n "$sum" ] || return 1
+  mkdir -p "$dir"
+  if ! { curl -fsSL -o "$dir/sc.tar.xz" "https://github.com/koalaman/shellcheck/releases/download/v$v/shellcheck-v$v.linux.$arch.tar.xz" \
+    && echo "$sum  $dir/sc.tar.xz" | sha256sum -c - >/dev/null \
+    && tar -xJf "$dir/sc.tar.xz" -C "$dir" --strip-components=1 "shellcheck-v$v/shellcheck"; }; then
+    rm -rf "$dir"; return 1
+  fi
+  rm -f "$dir/sc.tar.xz"
+  echo "$dir/shellcheck"
+}
 step "shellcheck"
-if command -v shellcheck >/dev/null 2>&1; then
-  git ls-files -z '*.sh' '.githooks/*' | xargs -0 --no-run-if-empty shellcheck || fail "shellcheck"
+if sc=$(command -v shellcheck || fetch_shellcheck 2>/dev/null); then
+  git ls-files -z '*.sh' '.githooks/*' | xargs -0 --no-run-if-empty "$sc" || fail "shellcheck"
 else
-  echo "AVERTISSEMENT : shellcheck introuvable (ouvre le dev container) ; la CI vérifiera."
+  echo "AVERTISSEMENT : shellcheck introuvable et non téléchargeable (ouvre le dev container) ; la CI vérifiera."
 fi
 echo "ok"
 

@@ -103,6 +103,7 @@ files:
   - { path: tools/template/render.test.ts, status: managed, raw: true }
   - { path: tools/template/setup-repo.sh, status: managed }
   - { path: tools/template/protect-main.json, status: managed }
+  - { path: tools/template/require-check.sh, status: managed }
   - { path: tools/secrets/patterns.txt, status: seed }
   - { path: .gitleaks.toml, status: seed }
   - { path: cliff.toml, status: managed }   # règles de version : tools/ci/test-next-version.sh les vérifie
