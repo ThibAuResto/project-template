@@ -22,9 +22,9 @@ for answers in all-on all-off; do
   if grep -rnE '\{\{[A-Z][A-Z0-9_]*\}\}' --exclude-dir=node_modules "$p" | grep -v "^$p/tools/template/"; then
     echo "FAIL $answers: placeholders left"; exit 1
   fi
-  for f in $(sed -n 's/^@//p' "$p/CLAUDE.md"); do
+  while IFS= read -r f; do
     [ -e "$p/$f" ] || { echo "FAIL $answers: CLAUDE.md imports $f, which is missing"; exit 1; }
-  done
+  done < <(sed -n 's/^@//p' "$p/CLAUDE.md")
   if [ "$answers" = all-on ]; then
     for f in .claude/web.md .claude/privacy.md; do
       grep -qx "@$f" "$p/CLAUDE.md" || { echo "FAIL all-on: CLAUDE.md lost the import of $f"; exit 1; }
