@@ -4,7 +4,8 @@
 #   tools/template/setup-repo.sh <owner>/<repo> "<first milestone>" [--template]
 #
 # Squash merge only (PR title as the commit), branches deleted on merge, labels, first milestone,
-# ruleset protect-main (tools/template/protect-main.json). --template also ticks "Template repository".
+# ruleset protect-main (tools/template/protect-main.json). --template also ticks "Template repository"
+# and requires the template's own check, « Modèle (rendu et vérifications) ».
 # Idempotent: what already exists is left as is. What GitHub refuses is listed at the end, as steps
 # to do by hand in the GitHub web interface (exit code 1).
 set -euo pipefail
@@ -23,7 +24,7 @@ manual() { # the steps GitHub refused, to do in the web interface
       settings) printf '  - General > Pull Requests : seul « Allow squash merging » coché, « Default commit message » =\n    « Pull request title and description », « Automatically delete head branches » coché.%s\n' "$($is_template && echo ' En haut de General : « Template repository » coché.')" ;;
       label*) printf '  - Issues > Labels : %s.\n' "${step#label }" ;;
       milestone) printf '  - Issues > Milestones : « %s ».\n' "$milestone" ;;
-      ruleset) printf '  - Après le premier passage de la CI sur main (GitHub ne propose une vérification obligatoire\n    qu'\''après avoir vu son job) : Rules > Rulesets > New branch ruleset > Import, avec le\n    tools/template/protect-main.json de ce dépôt.%s\n' "$($is_template || printf '\n    Sans y ajouter « Modèle (rendu et vérifications) », qui n'\''existe que dans le dépôt du modèle.')" ;;
+      ruleset) printf '  - Après le premier passage de la CI sur main (GitHub ne propose une vérification obligatoire\n    qu'\''après avoir vu son job) : Rules > Rulesets > New branch ruleset > Import, avec le\n    tools/template/protect-main.json de ce dépôt.\n    %s\n' "$($is_template && echo 'Puis y ajouter la vérification « Modèle (rendu et vérifications) ».' || echo 'Sans y ajouter « Modèle (rendu et vérifications) », qui n'\''existe que dans le dépôt du modèle.')" ;;
     esac
   done
 }
@@ -56,7 +57,10 @@ call "jalon $milestone" milestone -X POST "repos/$repo/milestones" -f title="$mi
 if grep -qx protect-main <<< "$(gh api "repos/$repo/rulesets" --jq '.[].name' 2>/dev/null)"; then
   echo "déjà là : ruleset protect-main"
 else
-  call "ruleset protect-main" ruleset -X POST "repos/$repo/rulesets" --input "$here/protect-main.json"
+  ruleset=$(cat "$here/protect-main.json")
+  $is_template && ruleset=${ruleset/'{ "context": "Secrets (gitleaks)" }'/'{ "context": "Secrets (gitleaks)" }, { "context": "Modèle (rendu et vérifications)" }'}
+  if $is_template && [[ $ruleset != *Modèle* ]]; then echo "protect-main.json a changé : « Modèle » non ajouté" >&2; exit 1; fi
+  call "ruleset protect-main" ruleset -X POST "repos/$repo/rulesets" --input <(printf '%s\n' "$ruleset")
 fi
 
 if [ ${#failed[@]} -gt 0 ]; then

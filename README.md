@@ -25,7 +25,7 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 3. Ouvrir une session cloud sur ce dépôt, avec l'environnement `project-template`.
 4. Premier message : « Nouveau projet depuis le modèle ThibAuResto/project-template ». La session pose les questions en un tableau, puis rend le modèle et le vérifie.
 5. Donner son accord explicite au push de `main` : en cloud, la session ne pousse d'elle-même que sur sa branche `claude/…`, et `bootstrap` ne le demande pas encore (#50).
-6. Elle lance `tools/template/setup-repo.sh`, qui crée les labels et le jalon. Le proxy refuse les réglages du dépôt et le ruleset : le script affiche les étapes manuelles et sort en erreur. La session s'arrête là.
+6. Elle lance `tools/template/setup-repo.sh`, qui crée les labels et le jalon. Le proxy refuse les réglages du dépôt et le ruleset : le script affiche les étapes manuelles et sort en erreur. La session reprend ces étapes dans son dernier message, puis s'arrête.
 
 **À la main dans GitHub** (Settings du dépôt) :
 
