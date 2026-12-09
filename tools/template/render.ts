@@ -10,8 +10,8 @@
 // a file it changed is a conflict, left alone and reported. With no --base (new project,
 // conversion), any existing file that differs is a conflict. A `seed` file is only written
 // when it is missing. Files outside template/manifest.yml, and those listed under `exclude:` in
-// the answers, are never read nor written. A line that is exactly `@<path>` (an import in CLAUDE.md)
-// is dropped when <path> is a manifest path this render leaves out (its option is off).
+// the answers, are never read nor written. In CLAUDE.md, a line that is exactly `@<path>` (an import)
+// is dropped when <path> is a manifest path the project does not get (option off, or excluded).
 // Prints one line per file (`add`, `update`, `delete`, `conflict`, `keep`) and the folder
 // holding the rendered template, to diff the conflicts against.
 //
@@ -61,6 +61,9 @@ function inside(root: string, rel: string) {
   if (isAbsolute(rel) || r.startsWith("..") || isAbsolute(r)) throw new Error(`path outside the template: ${rel}`);
 }
 
+// Paths the project opted out of (`exclude:` in its answers; a trailing / covers a folder).
+const excluded = (a: Answers, rel: string) => a.exclude.some((x) => (x.endsWith("/") ? rel.startsWith(x) : rel === x));
+
 const isBinary = (buf: Buffer) => buf.subarray(0, 8000).includes(0);
 
 // Every file (or symlink) under a manifest path, relative to root; symlinks are not followed.
@@ -100,7 +103,7 @@ export function render(templateDir: string, a: Answers): { dir: string; status: 
   const out = mkdtempSync(join(tmpdir(), "template-render-"));
   const status = new Map<string, Status>();
   const rendered = new Set(m.files.filter((e) => enabled(e.when, a)).map((e) => e.path));
-  const left = new Set(m.files.map((e) => e.path).filter((p) => !rendered.has(p)));
+  const left = new Set(m.files.map((e) => e.path).filter((p) => !rendered.has(p) || excluded(a, p)));
   for (const e of m.files) {
     if (!enabled(e.when, a)) continue;
     const src = e.from ? substitute(e.from, a.params, known) : e.path;
@@ -109,8 +112,9 @@ export function render(templateDir: string, a: Answers): { dir: string; status: 
       const dest = e.from ? e.path : rel;
       const node = readNode(join(templateDir, rel))!;
       if (node.kind === "file" && !e.raw && !isBinary(node.data)) {
-        const text = substitute(node.data.toString("utf8"), a.params, known);
-        node.data = Buffer.from(text.split("\n").filter((l) => !(l.startsWith("@") && left.has(l.slice(1)))).join("\n"));
+        let text = substitute(node.data.toString("utf8"), a.params, known);
+        if (dest === "CLAUDE.md") text = text.split("\n").filter((l) => !(l.startsWith("@") && left.has(l.slice(1)))).join("\n");
+        node.data = Buffer.from(text);
       }
       writeNode(join(out, dest), node);
       status.set(dest, e.status);
@@ -127,10 +131,8 @@ export function sync(opts: { template: string; project: string; base?: string; d
   const base = opts.base ? render(opts.base, a) : undefined;
   const report: [Action, string][] = [];
   const paths = new Set([...next.status.keys(), ...(base?.status.keys() ?? [])]);
-  // Paths the project opted out of (`exclude:` in its answers; a trailing / covers a folder).
-  const excluded = (rel: string) => a.exclude.some((x) => (x.endsWith("/") ? rel.startsWith(x) : rel === x));
   for (const rel of [...paths].sort()) {
-    if (excluded(rel)) continue;
+    if (excluded(a, rel)) continue;
     const mine = readNode(join(opts.project, rel));
     const theirs = readNode(join(next.dir, rel));
     const old = base ? readNode(join(base.dir, rel)) : undefined;

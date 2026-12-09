@@ -88,13 +88,13 @@ Principe : **ne rien débrancher**. Le projet garde ses fichiers, sa CI, ses rè
 
 ## 4. Mise à jour
 1. Une issue et une branche (`/task-start`), titre « Mettre à jour le modèle de projet vers <tag> ».
-2. Version actuelle : `.template-version` (`A`). Cible : `B`. Si `A` = `B`, dis-le et arrête-toi.
+2. Version actuelle : `.template-version` (`A`). Cible : `B`. Si `A` = `B`, dis-le et arrête-toi, sauf si l'utilisateur vient de changer une option : alors saute le point 3, et `A` sert aussi de base au point 4.
 3. **Ce qui change** : `git -C <tmp>/template log --format='- %h %s%n%b' A..B`. Résume-le, et **annonce en premier les changements cassants** (`!` après le type, ou `BREAKING CHANGE:` dans le corps) avec ce qu'ils demandent au projet.
 4. Exporte aussi l'ancienne version : `mkdir <tmp>/base && git -C <tmp>/template archive A | tar -x -C <tmp>/base`.
 5. Nouveaux paramètres ou options dans le manifeste de `B` absents de `.template-answers.yml` : pose-les (même tableau), ajoute-les.
 6. À blanc : `render.ts sync --template <tmp>/next --project . --base <tmp>/base --dry-run`, montre le rapport (`update`, `add`, `delete`, `conflict`), puis lance pour de vrai.
 7. Conflits : comme au §3 point 6. Un conflit sur un fichier que le projet adapte souvent (`.claude/settings.json`, `.github/dependabot.yml`, `.devcontainer/`) est attendu : on fusionne.
-   Puis les imports de `CLAUDE.md` (seed, que le script ne touche pas) : retire une ligne `@<chemin>` dont le fichier n'existe pas, et ajoute sous `@.claude/method.md` celle d'une option activée qui manque (`@.claude/web.md`, `@.claude/privacy.md`).
+   Puis les imports du modèle dans `CLAUDE.md` (seed, que le script ne touche pas) : `@.claude/web.md` et `@.claude/privacy.md` sont présents, sous `@.claude/method.md`, si et seulement si le fichier existe. Ne touche à aucun autre import.
 8. `echo B > .template-version`, vérifications du §2 point 6, `tools/ci/local-checks.sh`, puis `/task-ship`.
 
 ## Avant de dire « terminé »

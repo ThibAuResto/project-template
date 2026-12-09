@@ -24,10 +24,10 @@ for answers in all-on all-off; do
   fi
   while IFS= read -r f; do
     [ -e "$p/$f" ] || { echo "FAIL $answers: CLAUDE.md imports $f, which is missing"; exit 1; }
-  done < <(sed -n 's/^@//p' "$p/CLAUDE.md")
+  done < <(sed -n 's/^@\([^ ~][^ ]*\)$/\1/p' "$p/CLAUDE.md")  # imports: one path, no home ones
   if [ "$answers" = all-on ]; then
     for f in .claude/web.md .claude/privacy.md; do
-      grep -qx "@$f" "$p/CLAUDE.md" || { echo "FAIL all-on: CLAUDE.md lost the import of $f"; exit 1; }
+      grep -Fqx "@$f" "$p/CLAUDE.md" || { echo "FAIL all-on: CLAUDE.md lost the import of $f"; exit 1; }
     done
   fi
   if [ -e "$p/.claude/rules/template-repo.md" ]; then echo "FAIL $answers: template-only instructions leaked"; exit 1; fi

@@ -17,6 +17,7 @@ files:
   - { path: managed.md, status: managed }
   - { path: raw.md, status: managed, raw: true }
   - { path: seed.md, status: seed }
+  - { path: CLAUDE.md, status: seed }
   - { path: imports.md, status: seed }
   - { path: dir/, status: managed }
   - { path: web.md, status: managed, when: WEB }
@@ -30,7 +31,8 @@ function template(version = "v1") {
   put(t, "template/manifest.yml", MANIFEST);
   put(t, "managed.md", `# {{NAME}} ${version}\n`);
   put(t, "seed.md", "seed {{NAME}}\n");
-  put(t, "imports.md", "@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
+  put(t, "CLAUDE.md", "@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
+  put(t, "imports.md", "@web.md\n");
   put(t, "raw.md", "{{NAME}}\n");
   put(t, "dir/ci.yml", "run: echo ${{ github.sha }} {{NAME}} {{NOT_A_PARAM_HERE}}\n");
   put(t, "dir/blob.bin", Buffer.from([0, 1, 2, 123, 123, 78, 65, 77, 69, 125, 125]));
@@ -70,13 +72,17 @@ test("new project: renders parameters, keeps ${{ }}, binaries, exec bits and sym
   expect(read(p, "team.md")).toBe("solo\n");
 });
 
-test("an import line of a file the render leaves out is dropped, the others are kept", () => {
+test("CLAUDE.md: the import of a file the project does not get is dropped, the others are kept", () => {
   const off = project();
   sync({ template: template(), project: off });
-  expect(read(off, "imports.md")).toBe("@managed.md\n@team.md\n@other.md\nsee @web.md\n");
+  expect(read(off, "CLAUDE.md")).toBe("@managed.md\n@team.md\n@other.md\nsee @web.md\n");
+  expect(read(off, "imports.md")).toBe("@web.md\n"); // only CLAUDE.md is filtered
   const on = project({ web: true });
   sync({ template: template(), project: on });
-  expect(read(on, "imports.md")).toBe("@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
+  expect(read(on, "CLAUDE.md")).toBe("@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
+  const excl = project({ web: true, exclude: "[web.md]" });
+  sync({ template: template(), project: excl });
+  expect(read(excl, "CLAUDE.md")).toBe("@managed.md\n@team.md\n@other.md\nsee @web.md\n");
 });
 
 test("update: untouched managed files follow the template, edited ones are conflicts, seeds never move", () => {
