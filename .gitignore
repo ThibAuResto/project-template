@@ -1,3 +1,8 @@
+# Règles communes à tous les projets du modèle. Ajoute ce qui est propre au projet
+# (sorties de build, caches d'un outil…) de préférence dans un .gitignore local (ex. apps/<nom>/.gitignore),
+# ou ici. Ce fichier est suivi par les mises à jour du modèle : une modification y est gardée ;
+# si le modèle le change aussi, c'est un conflit à fusionner (vos lignes et les siennes), jamais écrasé.
+
 # Secrets
 .env
 .env.*
