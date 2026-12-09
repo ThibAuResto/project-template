@@ -1,0 +1,37 @@
+# Construit l'image du Dockerfile du dev container quand il change (PR Dependabot comprises), et
+# chaque semaine (Chrome et paquets apt non épinglés), pour ne pas découvrir un build cassé sur un
+# poste (docs/adr/0002-devcontainer.md). Ni la feature ni le postCreateCommand de devcontainer.json.
+# Pas une vérification obligatoire de protect-main : filtré par chemins, il ne tourne pas sur
+# les autres PR, qui resteraient en attente.
+name: Dev container
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths: ['.devcontainer/Dockerfile', '.github/workflows/devcontainer.yml']
+  push:
+    branches: [main]
+    paths: ['.devcontainer/Dockerfile', '.github/workflows/devcontainer.yml']
+  schedule:
+    - cron: "41 5 * * 1"      # lundi 05:41 UTC : un échec planifié est signalé par e-mail
+  workflow_dispatch:
+
+permissions: {}   # aucun droit par défaut : chaque job déclare les siens
+
+concurrency:
+  group: devcontainer-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    name: Image du dev container
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # même contexte que compose.yaml ; amd64 seulement (la branche arm64 du Dockerfile n'est pas construite)
+      - run: docker build .devcontainer
