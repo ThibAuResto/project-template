@@ -77,8 +77,13 @@ fi
 # --- 2. shellcheck (version épinglée dans ci.yml, installée dans le dev container) ----------
 # En session cloud (sans dev container), shellcheck, actionlint et Trivy : binaire officiel à la version
 # épinglée dans les workflows, vérifié par la somme du Dockerfile, mis en cache par version.
-# Conseil quand un outil manque : en session cloud, pas de dev container (le proxy en bloque le build).
-if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then devc="pas de dev container en session cloud"; else devc="ouvre le dev container"; fi
+# Conseil quand un outil manque ou diffère : en session cloud, pas de dev container (le proxy en bloque
+# le build, docs/adr/0002-devcontainer.md) ; l'outil y est téléchargé, c'est donc ce téléchargement qui a échoué.
+if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
+  devc="session cloud, sans dev container"; nodl="téléchargement impossible : réseau ou proxy ?"
+else
+  devc="ouvre ou reconstruis le dev container"; nodl="$devc"
+fi
 pinned() { sed -nE "s/^ +$1: ([0-9.]+).*/\1/p" .github/workflows/*.yml | head -1; }
 fetch_tool() {   # outil -> chemin du binaire
   local t=$1 m key a v sum url dir
@@ -118,7 +123,7 @@ step "shellcheck"
 if sc=$(command -v shellcheck || fetch_tool shellcheck 2>/dev/null); then
   git ls-files -z '*.sh' '.githooks/*' | xargs -0 --no-run-if-empty "$sc" || fail "shellcheck"
 else
-  echo "AVERTISSEMENT : shellcheck introuvable et non téléchargeable ($devc) ; la CI vérifiera."
+  echo "AVERTISSEMENT : shellcheck introuvable ($nodl) ; la CI vérifiera."
 fi
 echo "ok"
 
@@ -216,7 +221,7 @@ if touches '^\.github/'; then
   if al=$(command -v actionlint || fetch_tool actionlint 2>/dev/null); then
     "$al" || fail "actionlint"
   else
-    echo "AVERTISSEMENT : actionlint introuvable et non téléchargeable ($devc) ; la CI vérifiera."
+    echo "AVERTISSEMENT : actionlint introuvable ($nodl) ; la CI vérifiera."
   fi
   # hors ligne : les audits qui interrogent GitHub (tags des actions, avis connus) tournent en CI
   uvx "zizmor@$(pinned ZIZMOR_VERSION)" --offline .github/workflows || fail "zizmor"
@@ -242,7 +247,7 @@ if tv=$(command -v trivy || fetch_tool trivy 2>/dev/null); then
     *) echo "AVERTISSEMENT : Trivy n'a pas pu tourner (réseau ?) ; la CI vérifiera." ;;
   esac
 else
-  echo "AVERTISSEMENT : trivy introuvable et non téléchargeable ($devc) ; la CI vérifiera."
+  echo "AVERTISSEMENT : trivy introuvable ($nodl) ; la CI vérifiera."
 fi
 
 # --- Secrets (gitleaks tourne en CI) --------------------------------------------------

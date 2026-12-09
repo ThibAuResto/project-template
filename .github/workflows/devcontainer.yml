@@ -1,16 +1,21 @@
-# Construit l'image du dev container quand elle change (PR Dependabot comprises), pour ne pas
-# découvrir un build cassé à l'ouverture sur un poste (docs/adr/0002-devcontainer.md).
+# Construit l'image du Dockerfile du dev container quand il change (PR Dependabot comprises), et
+# chaque semaine (Chrome et paquets apt non épinglés), pour ne pas découvrir un build cassé sur un
+# poste (docs/adr/0002-devcontainer.md). Ni la feature ni le postCreateCommand de devcontainer.json.
 # Pas une vérification obligatoire de protect-main : filtré par chemins, il ne tourne pas sur
 # les autres PR, qui resteraient en attente.
 name: Dev container
 
 on:
   pull_request:
+    branches: [main]
     types: [opened, synchronize, reopened]
-    paths: ['.devcontainer/**', '.github/workflows/devcontainer.yml']
+    paths: ['.devcontainer/Dockerfile', '.github/workflows/devcontainer.yml']
   push:
     branches: [main]
-    paths: ['.devcontainer/**', '.github/workflows/devcontainer.yml']
+    paths: ['.devcontainer/Dockerfile', '.github/workflows/devcontainer.yml']
+  schedule:
+    - cron: "41 5 * * 1"      # lundi 05:41 UTC : un échec planifié est signalé par e-mail
+  workflow_dispatch:
 
 permissions: {}   # aucun droit par défaut : chaque job déclare les siens
 
