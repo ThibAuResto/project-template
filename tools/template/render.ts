@@ -10,7 +10,8 @@
 // a file it changed is a conflict, left alone and reported. With no --base (new project,
 // conversion), any existing file that differs is a conflict. A `seed` file is only written
 // when it is missing. Files outside template/manifest.yml, and those listed under `exclude:` in
-// the answers, are never read nor written.
+// the answers, are never read nor written. A line that is exactly `@<path>` (an import in CLAUDE.md)
+// is dropped when <path> is a manifest path this render leaves out (its option is off).
 // Prints one line per file (`add`, `update`, `delete`, `conflict`, `keep`) and the folder
 // holding the rendered template, to diff the conflicts against.
 //
@@ -98,6 +99,8 @@ export function render(templateDir: string, a: Answers): { dir: string; status: 
   const known = new Set(m.params);
   const out = mkdtempSync(join(tmpdir(), "template-render-"));
   const status = new Map<string, Status>();
+  const rendered = new Set(m.files.filter((e) => enabled(e.when, a)).map((e) => e.path));
+  const left = new Set(m.files.map((e) => e.path).filter((p) => !rendered.has(p)));
   for (const e of m.files) {
     if (!enabled(e.when, a)) continue;
     const src = e.from ? substitute(e.from, a.params, known) : e.path;
@@ -106,7 +109,8 @@ export function render(templateDir: string, a: Answers): { dir: string; status: 
       const dest = e.from ? e.path : rel;
       const node = readNode(join(templateDir, rel))!;
       if (node.kind === "file" && !e.raw && !isBinary(node.data)) {
-        node.data = Buffer.from(substitute(node.data.toString("utf8"), a.params, known));
+        const text = substitute(node.data.toString("utf8"), a.params, known);
+        node.data = Buffer.from(text.split("\n").filter((l) => !(l.startsWith("@") && left.has(l.slice(1)))).join("\n"));
       }
       writeNode(join(out, dest), node);
       status.set(dest, e.status);

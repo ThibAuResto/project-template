@@ -94,6 +94,7 @@ Principe : **ne rien débrancher**. Le projet garde ses fichiers, sa CI, ses rè
 5. Nouveaux paramètres ou options dans le manifeste de `B` absents de `.template-answers.yml` : pose-les (même tableau), ajoute-les.
 6. À blanc : `render.ts sync --template <tmp>/next --project . --base <tmp>/base --dry-run`, montre le rapport (`update`, `add`, `delete`, `conflict`), puis lance pour de vrai.
 7. Conflits : comme au §3 point 6. Un conflit sur un fichier que le projet adapte souvent (`.claude/settings.json`, `.github/dependabot.yml`, `.devcontainer/`) est attendu : on fusionne.
+   Puis les imports de `CLAUDE.md` (seed, que le script ne touche pas) : retire une ligne `@<chemin>` dont le fichier n'existe pas, et ajoute sous `@.claude/method.md` celle d'une option activée qui manque (`@.claude/web.md`, `@.claude/privacy.md`).
 8. `echo B > .template-version`, vérifications du §2 point 6, `tools/ci/local-checks.sh`, puis `/task-ship`.
 
 ## Avant de dire « terminé »

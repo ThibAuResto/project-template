@@ -49,7 +49,7 @@ Ce fichier ne sert qu'au dépôt du modèle : il ne figure pas dans `template/ma
 - **Q33** : le skill `bootstrap` est `managed` et présent dans chaque projet.
 - **Q34 Conversion** : c'est une mise à jour sans ancienne version ; les `seed` existants ne sont jamais remplacés.
 - **Q35 CI du modèle** : rendu dans un dossier temporaire, puis tests des hooks, commitlint, actionlint et recherche des termes interdits.
-- **Q36 `CLAUDE.md`** (seed) importe `@.claude/method.md` (managed), `@.claude/web.md` (si front web) et `@.claude/privacy.md` (si données personnelles) : ni marqueurs ni conditions dans un fichier.
+- **Q36 `CLAUDE.md`** (seed) importe `@.claude/method.md` (managed), `@.claude/web.md` (si front web) et `@.claude/privacy.md` (si données personnelles) : ni marqueurs ni conditions dans un fichier. Le rendu retire l'import d'un fichier qu'il ne rend pas, et la mise à jour (`bootstrap`) aligne ces imports sur les options.
 - **Q38 Variantes testées** : décidé « une seule variante, toutes options à oui ». En pratique, `template/test/selftest.sh` rend aussi la variante sans aucune option (`all-off.yml`).
 - **Q39 Statuts** : la répartition `managed` / `seed` / jamais touché est celle de `template/manifest.yml`.
 - **Q43 Premier projet** : le README explique comment installer `bootstrap` dans `~/.claude/skills/`.
