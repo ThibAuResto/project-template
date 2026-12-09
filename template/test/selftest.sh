@@ -10,6 +10,25 @@ trap 'rm -rf "$work"' EXIT
 bun test "$root/tools/template/"
 bun "$root/tools/template/render.ts" check --template "$root"
 
+# require-check.sh against a fake gh serving protect-main.json as the live ruleset.
+mkdir -p "$work/bin" && jq '. + {id: 7, source: "o/r"}' "$root/tools/template/protect-main.json" > "$work/ruleset.json"
+cat > "$work/bin/gh" <<'GH'
+#!/usr/bin/env bash
+case "$*" in
+  "api repos/o/r/rulesets --jq "*) echo 7 ;;
+  "api repos/o/r/rulesets/7") cat "$RULESET" ;;
+  "api -X PUT repos/o/r/rulesets/7 --input -") [ -z "${REFUSE:-}" ] || { echo "HTTP 403" >&2; exit 1; }; cat > "$RULESET" ;;
+  *) echo "fake gh: unexpected $*" >&2; exit 2 ;;
+esac
+GH
+chmod +x "$work/bin/gh"
+rc() { PATH="$work/bin:$PATH" RULESET="$work/ruleset.json" "$root/tools/template/require-check.sh" o/r "Go (go)"; }
+if REFUSE=1 rc 2> "$work/rc.err"; then echo "FAIL require-check: a refusal must exit 1"; exit 1; fi
+grep -q 'Add checks : « Go (go) »' "$work/rc.err" || { echo "FAIL require-check: no manual step on refusal"; exit 1; }
+rc > /dev/null && rc | grep -q '^déjà là' || { echo "FAIL require-check: not idempotent"; exit 1; }
+[ "$(jq '[.rules[].parameters.required_status_checks[]? | select(.context == "Go (go)")] | length' "$work/ruleset.json")" = 1 ] && ! jq -e 'has("id")' "$work/ruleset.json" > /dev/null \
+  || { echo "FAIL require-check: wrong ruleset sent"; exit 1; }
+
 # A clean export: what a project gets, without ignored files (node_modules, previews).
 git -C "$root" ls-files -z --cached --others --exclude-standard | (cd "$root" && xargs -0 tar -cf -) | (mkdir -p "$work/tpl" && tar -xf - -C "$work/tpl")
 
