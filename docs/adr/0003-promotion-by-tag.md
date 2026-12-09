@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-08
+- Amended: 2026-12-09 (#70 : git-cliff monté avec les autres versions épinglées avant chaque version du modèle)
 - Author: `modèle de projet`
 - Domain: `group`
 

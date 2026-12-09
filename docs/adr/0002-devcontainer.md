@@ -2,9 +2,9 @@
 
 - Status: Accepted
 - Date: 2026-12-07
-- Amended: 2026-12-07 (#3 : images épinglées et Dependabot, règles Dockerfile, images préconstruites écartées)
-- Amended: 2026-12-07 (#20 : bun et uv lus dans le `Dockerfile` par les workflows)
-- Amended: 2026-12-09 (#70 : pas d'outil de montée automatique, montée à la main avant chaque version du modèle)
+- Amended: 2026-12-07 (ThibAuResto/project-template#3 : images épinglées et Dependabot, règles Dockerfile, images préconstruites écartées)
+- Amended: 2026-12-07 (ThibAuResto/project-template#20 : bun et uv lus dans le `Dockerfile` par les workflows)
+- Amended: 2026-12-09 (ThibAuResto/project-template#70 : pas d'outil de montée automatique, montée à la main avant chaque version du modèle)
 - Author: `modèle de projet`
 - Domain: `group`
 
@@ -26,7 +26,7 @@ Chaque projet du modèle doit avoir le même environnement de travail sur tous l
 
 ## Conséquences
 - Docker devient nécessaire pour l'environnement recommandé (Docker Desktop avec l'intégration WSL sous Windows).
-- Une PR Dependabot qui monte bun ou uv dans le `Dockerfile` passe la CI telle quelle : la CI prend la nouvelle version. shellcheck, actionlint et Trivy (téléchargés par `ARG`) vivent à deux endroits (`Dockerfile`, `env` des workflows) et ne sont pas suivis par Dependabot : on les monte ensemble avant chaque version du modèle de projet (README du modèle, « Faire évoluer le modèle » ; un projet les reçoit par la mise à jour du modèle), et `check-versions.sh` fait échouer la CI si elles divergent. Un outil de montée automatique (Renovate, workflow maison) a été écarté (#70) : ces outils ne servent qu'au développement, l'image et les actions restent suivies par Dependabot, et un bot devrait recalculer les sommes SHA-256 à chaque version.
+- Une PR Dependabot qui monte bun ou uv dans le `Dockerfile` passe la CI telle quelle : la CI prend la nouvelle version. shellcheck, actionlint et Trivy (téléchargés par `ARG`) vivent à deux endroits (`Dockerfile`, `env` des workflows) et ne sont pas suivis par Dependabot : on les monte ensemble avant chaque version du modèle de projet (README du modèle, « Faire évoluer le modèle » ; un projet les reçoit par la mise à jour du modèle, `bootstrap`, et monte lui-même les outils qu'il épingle de son côté, `add-language`), et `check-versions.sh` fait échouer la CI si elles divergent. Un outil de montée automatique (Renovate, workflow maison) a été écarté (ThibAuResto/project-template#70) : ces outils ne servent qu'au développement, l'image et les actions restent suivies par Dependabot, et un bot devrait recalculer les sommes SHA-256 à chaque version.
 - Un job qui installe bun ou uv commence par une étape qui lit la version dans le `Dockerfile` (il lui faut donc le `checkout`).
 - Le premier démarrage du dev container construit l'image sur le poste (plusieurs minutes, Chrome compris).
 - **À réexaminer** (images préconstruites) si plusieurs projets actifs reconstruisent la même base, si le premier démarrage devient un vrai frein, ou si la CI doit tourner dans le conteneur.
