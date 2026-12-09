@@ -54,7 +54,7 @@ Règles 1 à 3 : celles du Garde-fou.
 9. **Une limite de la plateforme découverte** (proxy, licence, quota) → « Limites connues » de `CLAUDE.md`.
 
 ## Skills
-- `/task-start`, `/task-ship`, `/sort` et `/brief` ne se lancent que si l'utilisateur les tape (sauf `/task-start <n°> auto`, qui lance `/task-ship auto`) : **propose-les** au bon moment. `/task-ship` est le seul point d'entrée de fin de tâche (pas `/ship`). Les autres skills, lance-les toi-même ou propose-les.
+- `/task-start`, `/task-ship`, `/sort` et `/brief` ne se lancent que si l'utilisateur les tape (sauf `/task-start <n°> auto`, qui lance `/task-ship auto`) : **propose-les** au bon moment. Si l'utilisateur te demande par écrit d'en suivre un (« mène l'issue avec /task-start puis /task-ship »), sa demande vaut la commande tapée : lis son `SKILL.md` et suis toutes ses étapes dans l'ordre, sans en sauter ni les résumer. `/task-ship` est le seul point d'entrée de fin de tâche (pas `/ship`). Les autres skills, lance-les toi-même ou propose-les.
 - Revue : le skill intégré `code-review` en `high`, pas `engineering:code-review`. PR sensible (auth, paiement, données personnelles) : propose une revue de plus haut niveau.
 - Logique pure (règles métier, calculs) : `/tdd`.
 - Les constats de `security-guidance` arrivent seuls : traite-les avant de continuer.

@@ -15,7 +15,7 @@ La méthode commune (langue, environnement, garde-fou, règles de travail, skill
 @.claude/privacy.md
 
 ## Statut
-Démarrage. Stack à choisir (issue `product`, `/grilling`, puis un ADR et `add-language`).
+Démarrage. Produit à définir d'abord (`docs/01-product.md`, issue `product`, `/grilling`), puis la stack (ADR et `add-language`).
 
 ## Commandes
 <!-- Ajoutées par add-language quand un langage arrive : install, tout vérifier, par morceau, dev. -->
