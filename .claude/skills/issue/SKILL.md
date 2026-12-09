@@ -33,6 +33,6 @@ Les étapes 1 à 3 sont la rédaction ; `/task-start` les reprend, puis montre l
    - jalon en cours si la tâche le sert ou en débloque une issue, sinon aucun ;
    - assigné seulement si la description nomme un membre : son identifiant GitHub est dans [docs/05-team.md](../../../docs/05-team.md) (« Rôles »).
 4. **Créer**, en passant le corps par un fichier comme le dit `CLAUDE.md` (« Environnement », texte d'une issue) :
-   `gh issue create --title "<titre>" --label <label> --body-file .git/gh-body.md`, plus `--milestone "<jalon>"` et `--assignee <login>` si besoin.
-   Si gh refuse l'assigné (personne qui n'est pas collaborateur du dépôt), relance sans `--assignee` et dis-le.
+   `gh api repos/{owner}/{repo}/issues -f title="<titre>" -f "labels[]=<label>" -F body=@.git/gh-body.md`, plus `-F milestone=<n° du jalon>` et `-f 'assignees[]=<login>'` si besoin.
+   Si GitHub refuse la création à cause de l'assigné (erreur 422 : personne qui n'est pas collaborateur du dépôt, rien n'est créé), relance sans `assignees` et dis-le. S'il crée l'issue mais renvoie `assignees` vide, ne relance pas (ce serait un doublon) : dis-le.
 5. Donne le lien, le label, le jalon et l'assigné en une ligne, puis reprends ce que tu faisais. Pour la commencer : `/task-start <n°>`.

@@ -5,7 +5,7 @@ Ces instructions ne valent que pour le dépôt du modèle. Ce fichier ne figure 
 - **Projet** : le modèle de projet. C'est le point de départ des projets de l'équipe : méthode Claude Code, skills, hooks, CI, dev container, direction artistique et kits. Le skill `bootstrap` le rend dans chaque projet.
 - **`CLAUDE.md` est un seed** : ses `{{…}}` restent tels quels ici, car le rendu les remplace dans chaque projet. Ne les remplis pas et n'y ajoute rien de propre au modèle : ça va dans ce fichier.
 - **Décisions de création du modèle** : [template/DECISIONS.md](../../template/DECISIONS.md). Ne rediscute pas une décision qui y est prise : un changement passe par une issue `product`.
-- **Jalon en cours** : **v2 — modèle allégé**. Il remplace `{{CURRENT_MILESTONE}}` de `CLAUDE.md` : au changement de jalon, on modifie cette ligne-ci, jamais `CLAUDE.md`. Issues du jalon : `gh issue list --milestone "v2 — modèle allégé"` en local ; en session cloud, `gh api 'repos/ThibAuResto/project-template/issues?milestone=<n°>&state=open'` (n° via `gh api repos/ThibAuResto/project-template/milestones`).
+- **Jalon en cours** : **v2 — modèle allégé**. Il remplace `{{CURRENT_MILESTONE}}` de `CLAUDE.md` : au changement de jalon, on modifie cette ligne-ci, jamais `CLAUDE.md`. Issues du jalon : `gh api "repos/ThibAuResto/project-template/issues?milestone=<n°>&state=open&per_page=100" --paginate`, sans les PR (n° via `gh api repos/ThibAuResto/project-template/milestones`).
 
 ## Commandes
 - Avant une PR : `tools/ci/local-checks.sh "<titre>"` après un `git fetch origin main`, puis `template/test/selftest.sh` (rendu toutes options puis aucune, hooks, commitlint ; workflow `Modèle` en CI).

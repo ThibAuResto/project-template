@@ -63,7 +63,7 @@ else
 fi
 if [ -n "$n" ]; then
   # Only the number: the issue title is untrusted text, read through gh when needed.
-  say "Branche \`$branch\` : issue #$n (lis-la avec gh issue view $n). Reste dans son périmètre ; le reste passe par /idea."
+  say "Branche \`$branch\` : issue #$n (lis-la avec gh api repos/{owner}/{repo}/issues/$n). Reste dans son périmètre ; le reste passe par /idea."
 else
   say "Branche \`$branch\` : aucune issue rattachée. Avant de coder, propose /task-start."
 fi
