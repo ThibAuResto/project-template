@@ -1,6 +1,7 @@
 ---
 name: task-start
 description: Démarre une issue du projet et la mène jusqu'à la PR prête — issue choisie et lue, branche à jour, plan et toutes les questions sur le « quoi » en un seul échange, puis, après le feu vert, travail autonome enchaîné sur `/task-ship`. Ne le lancer que si l'utilisateur le tape ou le demande.
+disable-model-invocation: true
 ---
 
 # /task-start [n° | description]
@@ -21,7 +22,7 @@ Dossier de travail propre (sinon, dis ce qui traîne et arrête-toi), branche à
 - si le reset est refusé, demande l'accord de l'utilisateur ; si la branche distante garde les anciens commits, le premier push se fait avec `--force-with-lease`.
 
 ## Issue `product`
-Question produit ou de stack à trancher : pas de plan de code. `/grilling` sur la question de l'issue ; rien n'est tranché à la place de l'utilisateur (recommandation marquée comme telle) et un point d'étape est commenté sur l'issue après chaque série. Une fois tranché, propose le texte du doc de `docs/` ou de l'ADR et attends le feu vert ; l'utilisateur lance ensuite `/task-ship`.
+Question produit ou de stack à trancher : pas de plan de code. `/grilling` sur la question de l'issue, avec les règles « Issue `product` » de `method.md`. Une fois tranché, propose le texte du doc de `docs/` ou de l'ADR et attends le feu vert ; l'utilisateur lance ensuite `/task-ship`.
 
 ## Plan et questions
 Montre en un seul message :
@@ -32,4 +33,4 @@ Montre en un seul message :
 Puis attends le feu vert.
 
 ## Après le feu vert
-Travaille seul : code, tests, docs et preuves, avec les modèles et les outils que tu juges utiles. Enchaîne sur `/task-ship`, sans repasser par l'utilisateur. Tu t'arrêtes seulement sur un fait nouveau qui touche au « quoi », ou après 3 échecs de suite sur la même vérification : tu dis alors ce que tu as essayé et ce que tu proposes.
+Sauf pour une issue `product` (section ci-dessus), travaille seul : code, tests, docs et preuves, avec les modèles et les outils que tu juges utiles. Enchaîne sur `/task-ship`, sans repasser par l'utilisateur. Tu t'arrêtes seulement dans les cas que dit `method.md` (« Buts ») : tu dis alors ce que tu as essayé et ce que tu proposes.
