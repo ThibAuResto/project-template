@@ -8,9 +8,7 @@ patches="$root/tools/claude/skill-patches"
 [ -d "$skills" ] || exit 0
 
 # `agents/` is OpenAI-specific: no skill keeps it.
-for d in "$skills"/*/agents; do
-  [ -d "$d" ] && rm -rf "$d"
-done
+rm -rf "$skills"/*/agents
 
 # humanizer: the CLI copies the whole repository; keep the skill, its licence and the French addition.
 h="$skills/humanizer"
