@@ -1,32 +1,35 @@
 ---
 name: task-start
-description: Démarre le travail sur une issue GitHub du projet — choisit ou crée l'issue, la rattache au jalon en cours, crée la branche depuis main à jour, propose un plan. Utiliser au début de chaque session de code, avec un numéro d'issue, ou sans pour choisir la prochaine. Avec `auto`, enchaîne jusqu'à la PR verte.
-disable-model-invocation: true
+description: Démarre une issue du projet et la mène jusqu'à la PR prête — issue choisie et lue, branche à jour, plan et toutes les questions sur le « quoi » en un seul échange, puis, après le feu vert, travail autonome enchaîné sur `/task-ship`. Ne le lancer que si l'utilisateur le tape ou le demande.
 ---
 
-# /task-start [n° | description] [auto [go]]
+# /task-start [n° | description]
 
-Lance les commandes comme le dit `CLAUDE.md` (« Environnement »). Le jalon en cours est nommé dans `CLAUDE.md` (« Le quoi faire maintenant »).
+**But** : partir d'une issue claire et d'une branche à jour, poser au départ toutes les questions sur le « quoi », puis travailler seul jusqu'à la PR prête (`/task-ship`). Le jalon en cours est nommé dans `CLAUDE.md`.
 
-1. **Choisir l'issue**
-   - **Avec un numéro** : c'est elle.
-   - **Sans rien** : liste les issues ouvertes du jalon en cours (`gh api "repos/{owner}/{repo}/issues?milestone=<n° du jalon>&state=open&per_page=100" --paginate`), sans les PR ni les `idea`, et garde celles assignées à l'utilisateur (`gh api user --jq .login`) ou sans assigné : celles d'un autre membre ne sont pas les siennes. Propose **la** suivante (dépendances mergées, ordre des numéros, celle qui en débloque le plus) et attends la confirmation.
-   - **Avec une description mais sans issue** : rédige l'issue selon les seules étapes de rédaction de `/issue` (1 à 3 de `.claude/skills/issue/SKILL.md`), montre-la, et crée-la après accord, comme à son étape 4. L'étape 2 ci-dessous la rattache au jalon en cours.
-2. **Rattacher au jalon** : si l'issue n'est pas dans le jalon en cours, `gh api -X PATCH repos/{owner}/{repo}/issues/<n°> -F milestone=<n° du jalon>`. Une issue `idea` ne se traite pas telle quelle : propose d'abord de la transformer (nouveau titre, critères, label).
-3. **Partir de `main` à jour** : `git status` propre (sinon arrête-toi et dis ce qui traîne), puis `git switch main && git pull --prune`. En session cloud, reste sur la branche imposée (`claude/…`) : `git fetch origin main && git merge --ff-only origin/main` (si elle a déjà des commits, arrête-toi et dis-le ; seule exception, quand la branche n'a aucune PR ouverte, que sa dernière PR est mergée (`merged_at` non nul : GitHub remplit aussi `merge_commit_sha` pour une PR fermée sans merge) et que `git diff HEAD <sha>` est vide, `<sha>` étant le commit de squash de cette PR (`gh api "repos/<owner>/<repo>/pulls?head=<owner>:<branche>&state=closed" --jq ".[0] | select(.merged_at) | .merge_commit_sha"`, vide si elle n'est pas mergée : alors arrête-toi) : ces conditions garantissent que rien n'est perdu, recale-la sans demander, en le disant : `git branch -f backup/<branche>` (une seule sauvegarde locale par branche, écrasée à chaque fois ; elle disparaît avec le conteneur, ce n'est qu'un filet pour la session), puis `git reset --hard origin/main`, jamais par un merge, dont les anciens `Closes #n` tromperaient le hook et `/task-ship` ; si le reset est refusé (mode automatique), arrête-toi et demande l'accord de l'utilisateur ; si la branche distante garde ces anciens commits, le premier push se fait avec `--force-with-lease`). Supprime les branches locales dont la PR est mergée (`git branch -vv` les marque `[gone]`).
-4. **Lire l'issue** (`gh api repos/{owner}/{repo}/issues/<n°>` et `gh api "…/comments?per_page=100" --paginate`) et les docs qu'elle cite (`docs/`, `docs/adr/`). Si elle dépend d'une issue encore ouverte (« Dépend de #n »), dis-le et arrête-toi.
-5. **Branche** : en session cloud, garde la branche imposée par la session (`claude/…`), mise à jour à l'étape 3, et note que le premier commit devra porter `Closes #<n°>` (c'est là que le hook et `/task-ship` lisent l'issue) ; passe à l'étape 6. Sinon, `git switch -c <type>/<n°>-<slug>`, avec un type de commitlint (`tools/commitlint/`) : `feat`, `fix`, `chore`, `docs`, `ci`, `test`, `refactor`. Une issue `product` prend `docs`. Si l'issue a une ligne **Type** (issues créées par `/issue`), c'est elle. Le slug est en anglais et en kebab-case.
-6. **Issue `product`** (question produit ou de stack à trancher) : pas de plan de code. Lance `/grilling` sur la question de l'issue, avec les règles « Séance de décision » de `CLAUDE.md` (rien de tranché à la place de l'utilisateur, point d'étape sur l'issue après chaque série). Une fois la réponse tranchée, propose le texte à écrire dans le doc concerné de `docs/` (ou un ADR) et attends le feu vert. Une fois le doc écrit, l'utilisateur tape `/task-ship` pour livrer : n'ouvre pas la PR toi-même.
-7. **Plan** : fichiers touchés, étapes, tests prévus, comment on vérifiera (navigateur, supports régénérés, CI). Rappelle le périmètre : ce qui est **hors** de l'issue sera parqué avec `/idea`.
-8. Attends le feu vert avant de coder. À la fin du travail, c'est `/task-ship` qui vérifie, livre et ouvre ou met à jour la PR.
+## Choisir l'issue
+- **Un numéro** : c'est elle. **Rien** : propose **la** suivante du jalon en cours (ni PR, ni `idea`), parmi celles assignées à l'utilisateur ou sans assigné (celles d'un autre membre ne sont pas les siennes), et attends sa confirmation. **Une description** : rédige l'issue comme `/issue` (étapes 1 à 3), montre-la, crée-la après accord.
+- Rattache-la au jalon en cours si elle n'y est pas. Une issue `idea` se transforme d'abord (titre, critères, label), avec l'accord de l'utilisateur.
+- Lis-la, ses commentaires et les docs qu'elle cite. Si elle dépend d'une issue encore ouverte (« Dépend de #n »), dis-le et arrête-toi.
 
-## Mode autonome : `/task-start <n°> auto`
+## Partir de `main` à jour
+Dossier de travail propre (sinon, dis ce qui traîne et arrête-toi), branche à jour de `origin/main`. Branche `<type>/<n°>-<slug>` : type de commitlint (`tools/commitlint/`), ligne **Type** de l'issue s'il y en a une, `docs` pour une issue `product` ; slug en anglais. Supprime les branches locales dont la PR est mergée.
 
-`auto` et `go` ne sont reconnus qu'après un numéro d'issue ; en cas de doute (description libre qui finit par ces mots), demande. Le même chemin, sans repasser par l'utilisateur entre les étapes. Il n'intervient que pour répondre aux questions, pour le feu vert du plan et pour le merge.
+**Session cloud** : la branche imposée (`claude/…`) reste. Le premier commit porte `Closes #<n°>` : c'est là que le hook de session et `/task-ship` lisent l'issue. Si elle a déjà des commits, rien ne doit se perdre :
+- recale-la sans demander seulement si sa dernière PR est mergée (`merged_at` non nul), qu'aucune n'est ouverte et que `git diff HEAD <commit de squash>` est vide ; sinon, arrête-toi et dis-le ;
+- d'abord une sauvegarde (`git branch -f backup/<branche>`), puis `git reset --hard origin/main`, **jamais un merge** : ses anciens `Closes #n` tromperaient le hook et `/task-ship` ;
+- si le reset est refusé, demande l'accord de l'utilisateur ; si la branche distante garde les anciens commits, le premier push se fait avec `--force-with-lease`.
 
-- **Une question, et tu t'arrêtes.** Dès qu'une information manque ou qu'un point est ambigu (comportement attendu, nom, texte, seuil, choix entre deux options, décision produit), arrête-toi et pose la question, avec ta recommandation marquée comme telle. **Ne devine pas et ne déduis pas** pour avancer. Après la réponse, reprends là où tu t'étais arrêté. Une issue `product` suit l'étape 6 telle quelle : rien n'y est autonome.
-- **Plan** (étape 7) : c'est le modèle de la session qui l'écrit, pas un sous-agent. Fais-le relire par l'outil `advisor` s'il est disponible ; sinon, relis-le toi-même contre les critères de l'issue et dis que l'advisor manquait. Tiens compte de la relecture, puis montre le plan.
-- **Feu vert** (étape 8) : on l'attend toujours, sauf si l'utilisateur l'a levé pour cette issue en tapant `/task-start <n°> auto go` ou en le demandant ainsi dans son message (voir « Skills » de `method.md`). Le plan est alors montré, puis exécuté sans attendre. Rien n'est enregistré : la levée ne vaut que pour cette commande.
-- **Implémentation** : confie-la à un sous-agent plus léger, avec l'outil Agent et `model: "sonnet"`. Il démarre sans contexte : son prompt contient le plan validé en entier, les fichiers à toucher, les règles de `CLAUDE.md` qui s'y appliquent, et ses limites (pas de commit, pas de push, pas de PR, rien hors du plan). **Il ne devine rien** : à la première question ou ambiguïté, il s'arrête et la renvoie ; un changement hors du plan, même petit et même justifié, est une question ; tu la poses à l'utilisateur, puis tu relances le sous-agent avec la réponse. Relis ensuite son travail (diff, tests) avant de livrer.
-- **Design** (écran, composant, DA, animation) : pas de sous-agent générique. Passe par le skill `impeccable`, qui lance lui-même ses sous-agents, et par `da` pour la direction artistique. **Tout choix visuel est posé à l'utilisateur** (piste, palette, typographie, variante) : comme à l'étape 2 de `da`, tu proposes, il choisit.
-- **Livraison** : lance `/task-ship auto` (skill `task-ship`, argument `auto`). Il vérifie, livre, corrige les constats de la revue sans demander, et surveille la CI. Il ne merge jamais.
+## Issue `product`
+Question produit ou de stack à trancher : pas de plan de code. `/grilling` sur la question de l'issue ; rien n'est tranché à la place de l'utilisateur (recommandation marquée comme telle) et un point d'étape est commenté sur l'issue après chaque série. Une fois tranché, propose le texte du doc de `docs/` ou de l'ADR et attends le feu vert ; l'utilisateur lance ensuite `/task-ship`.
+
+## Plan et questions
+Montre en un seul message :
+- **le plan** : fichiers touchés, étapes, preuves prévues pour chaque critère (tests, sortie de commande, capture, support régénéré) ;
+- **toutes les questions sur le « quoi »** : intention, produit, texte, choix visuel (piste, palette, typographie : tu proposes, l'utilisateur choisit, voir `da` et `impeccable`), action irréversible ou visible par d'autres. Chacune avec ta recommandation, marquée comme telle. Le « comment » ne se demande pas : tu le décides et tu le justifies dans la PR ;
+- **le périmètre** : ce qui en sort sera parqué avec `/idea`.
+
+Puis attends le feu vert.
+
+## Après le feu vert
+Travaille seul : code, tests, docs et preuves, avec les modèles et les outils que tu juges utiles. Enchaîne sur `/task-ship`, sans repasser par l'utilisateur. Tu t'arrêtes seulement sur un fait nouveau qui touche au « quoi », ou après 3 échecs de suite sur la même vérification : tu dis alors ce que tu as essayé et ce que tu proposes.
