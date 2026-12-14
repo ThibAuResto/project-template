@@ -85,3 +85,12 @@ Le modèle est né d'un projet existant. Ces décisions ne concernent que ce pro
 - **Q23** : une partie de ses issues a été déplacée dans le modèle, les autres y sont restées.
 - **Q24** : son issue trunk-based a été réécrite en conséquence.
 - **Q44** : un commentaire sur le flux de promotion y a été posté (anonymisé).
+
+## Mémoire d'une session et préférences (#98, jalon v4)
+
+Idée reprise du skill `/done` de Melvynx/kit-cerveau-ia (commit `a12e0e5`) : un conteneur cloud disparaît avec le plan et les décisions de la session.
+
+- **Plan sur l'issue** : au feu vert, `/task-start` commente le plan validé sur l'issue.
+- **Point d'étape avant la PR** : une ligne de `method.md` (« Mémoire »), sans nouveau skill, car chaque description est chargée à chaque session. Un skill seulement si la ligne n'est pas suivie.
+- **Préférences** : la même ligne dit où les écrire (`CLAUDE.md`, après accord, dans la PR en cours, hors de « Règles du projet » que `rules-reviewer` relit sur le code de l'app). Le plugin `task-observer` n'est pas ajouté.
+- **Écarté** : un fichier de mémoire dans le dépôt (diff dans chaque branche, contraire à « une issue, une branche, une PR »). La mémoire reste dans GitHub, `CLAUDE.md`, `docs/` et les ADR.
