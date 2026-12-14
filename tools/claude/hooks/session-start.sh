@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SessionStart hook: tells Claude the current branch, its issue and the size of the `idea`
-# backlog, so it can propose /task-start or the weekly /sort (CLAUDE.md, « Garde-fou »).
+# backlog, so it can propose /task-start or the weekly /sort (.claude/method.md, « Buts »).
 # Prints nothing when git or gh is unavailable: it must never get in the way of a session.
 set -u
 

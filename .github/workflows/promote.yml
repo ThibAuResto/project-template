@@ -1,4 +1,4 @@
-# Promotion par tag (docs/adr/0003-promotion-by-tag.md du modèle, règle 4 de .claude/method.md).
+# Promotion par tag (docs/adr/0003-promotion-by-tag.md du modèle).
 # recette : version suivante depuis les Conventional Commits depuis le dernier tag (git-cliff,
 #   cliff.toml), tag et préversion avec ses notes, déploiement de ce tag, puis la préversion devient
 #   la dernière release. Déploiement raté : « Re-run failed jobs » (relancer tout s'arrêterait sur

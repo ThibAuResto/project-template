@@ -14,6 +14,6 @@ Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modif
 | Situation | Skill |
 |---|---|
 | HTML, CSS ou JS côté client (composant, formulaire, accessibilité, perf, dates, sécurité) | `modern-web-guidance` **en premier**, avant d'écrire le code (`bunx modern-web-guidance@1.0.2 search "<2-5 mots>"` puis `retrieve`) |
-| Ouvrir l'app dans un navigateur, cliquer, lire la console, capturer une page | `playwright-cli`, lancé avec `bunx @playwright/cli@0.1.25 <commande>` (le skill écrit `playwright-cli <commande>`), jamais d'installation globale ; pas de serveur MCP navigateur (règle 8 de `method.md`) |
+| Ouvrir l'app dans un navigateur, cliquer, lire la console, capturer une page | `playwright-cli`, lancé avec `bunx @playwright/cli@0.1.25 <commande>` (le skill écrit `playwright-cli <commande>`), jamais d'installation globale ; pas de serveur MCP navigateur (« Buts » de `method.md`) |
 | Moderniser du code existant (audit large, sans composant précis) | `modern-web-guidance` en mode `legacy-scan` |
 | Finition UI, animations, interactions | `emil-design-eng` ; les autres skills d'Emil (`animate`, `choreograph`, `gestures`, `review-animations`…) ne sont pas installés par défaut : s'il en faut un et qu'il manque, propose de l'installer (`SOURCES.md`) plutôt que de faire sans |
