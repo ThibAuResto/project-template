@@ -41,7 +41,7 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 
 ### Script d'installation de l'environnement cloud
 
-Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient ni version ni liste de plugins : il lit `.claude/settings.json` de chaque dépôt (marketplaces à leur `ref`, plugins activés), et les versions des outils viennent du dépôt (Dockerfile, workflows, lockfile de commitlint). Un marketplace déjà connu sous une autre source (ajouté avant son `ref`, ou à un ancien) refuse l'`add` : le script retire alors la déclaration utilisateur qu'avait écrite l'`add` précédent (`remove --scope user`, qui garde les plugins installés et les réglages du projet) et le rajoute à son `ref` (#72) ; une source choisie exprès dans les réglages utilisateur (un fork, par exemple) est remplacée de même, et si le rajout échoue, le journal le dit : ses plugins ne se chargent pas dans la session. Un projet rendu avant #72 épingle encore `claude-plugins-official` (nom réservé, qui refuse un SHA) : ce marketplace est ajouté à sa branche.
+Il vit dans les réglages de l'environnement (claude.ai, environnement `project-template`, « Setup script »), pas dans le dépôt : le recopier ici quand on le change. Il traite chaque dossier qui a `.githooks/` et `tools/commitlint/bun.lock`, le modèle compris, et ne fait jamais échouer le démarrage de la session. Il ne contient ni version ni liste de plugins : il lit `.claude/settings.json` de chaque dépôt (marketplaces à leur `ref`, plugins activés), et les versions des outils viennent du dépôt (Dockerfile, workflows, lockfile de commitlint). Un marketplace déjà connu sous une autre source (ajouté avant son `ref`, ou à un ancien) refuse l'`add` : le script retire alors la déclaration utilisateur qu'avait écrite l'`add` précédent (`remove --scope user`, qui garde les plugins installés et les réglages du projet) et le rajoute à son `ref` (#72) ; une source choisie exprès dans les réglages utilisateur (un fork, par exemple) est remplacée de même, et si le rajout échoue, le journal le dit : ses plugins ne se chargent pas dans la session.
 
 ```bash
 # Every repository of the session made from the project template (the template itself included):
@@ -64,8 +64,6 @@ for d in */; do
         case $out in
           *"doesn't match"*) claude plugin marketplace remove --scope user "$n" || { echo "$d: $m skipped"; continue; }
             claude plugin marketplace add "$m" || echo "$d: $m removed and not added back: its plugins do not load" ;;
-          # a project rendered before #72 still pins claude-plugins-official, a reserved name: added at its branch
-          *reserved*) claude plugin marketplace add "${m%%#*}" || echo "$d: $m skipped" ;;
           *) echo "$d: $m skipped: $out" ;;
         esac
       done
