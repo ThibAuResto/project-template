@@ -56,7 +56,7 @@ Comparaison avec le kit Melvynx/kit-cerveau-ia (commit `a12e0e5`) : sur le fond,
 - **Corps** : **But** et **Preuve** (principe de v3), puis de la prose à l'impératif ; le détail rare va dans `references/`, les commandes fixes dans `scripts/`.
 - **Test de chaque ligne** : on la retire ; si le comportement ne change pas, on la supprime. Ce critère applique celui de #82 ligne par ligne.
 - **En-tête** : `argument-hint` si le skill prend un argument ; `disable-model-invocation` s'il envoie, publie ou paie quelque chose.
-- **Appliquée dans la même PR** : les 10 descriptions de plus de 300 caractères sont réécrites, `bootstrap` (1 500 mots) et `document` passent leur détail rare dans `references/`.
+- **Appliquée dans la même PR** : les 10 descriptions de plus de 300 caractères sont réécrites, `bootstrap` (1 500 mots), `document`, `presentation` et `task-start` passent leur détail rare dans `references/`, et `add-language` et `task-ship` perdent ce que `method.md` ou une machine disent déjà.
 
 ## Rendu et mise à jour (phase 3, consigne : rester simple)
 
