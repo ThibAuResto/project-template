@@ -173,3 +173,35 @@ test("a parameter cannot point a source outside the template", () => {
   const p = project({ license: "../../etc/passwd" });
   expect(() => sync({ template: template(), project: p })).toThrow("outside the template");
 });
+
+test("update: a folder that becomes a link is replaced when the sync deletes all its files, else it is a conflict", () => {
+  const MANIFEST_V1 = "params: []\noptions: []\nfiles:\n  - { path: skill/, status: managed }\n";
+  const MANIFEST_V2 = "params: []\noptions: []\nfiles:\n  - { path: real/, status: managed }\n  - { path: skill, status: managed }\n";
+  const v1 = tmp();
+  put(v1, "template/manifest.yml", MANIFEST_V1);
+  put(v1, "skill/SKILL.md", "x\n");
+  put(v1, "skill/sub/a.md", "a\n");
+  const v2 = tmp();
+  put(v2, "template/manifest.yml", MANIFEST_V2);
+  put(v2, "real/SKILL.md", "x\n");
+  symlinkSync("real", join(v2, "skill"));
+  const answers = "template: me/tpl\nparams: {}\noptions: {}\n";
+  const clean = tmp();
+  put(clean, ".template-answers.yml", answers);
+  sync({ template: v1, project: clean });
+  const dry = sync({ template: v2, project: clean, base: v1, dryRun: true });
+  expect(dry.report).toContainEqual(["add", "skill"]);
+  expect(lstatSync(join(clean, "skill")).isDirectory()).toBe(true);
+  sync({ template: v2, project: clean, base: v1 });
+  expect(lstatSync(join(clean, "skill")).isSymbolicLink()).toBe(true);
+  expect(read(clean, "real/SKILL.md")).toBe("x\n");
+  sync({ template: v2, project: clean, base: v1 }); // again: nothing is removed through the link
+  expect(read(clean, "real/SKILL.md")).toBe("x\n");
+  const edited = tmp();
+  put(edited, ".template-answers.yml", answers);
+  sync({ template: v1, project: edited });
+  put(edited, "skill/SKILL.md", "mine\n");
+  const { report } = sync({ template: v2, project: edited, base: v1 });
+  expect(report).toContainEqual(["conflict", "skill"]);
+  expect(read(edited, "skill/SKILL.md")).toBe("mine\n");
+});
