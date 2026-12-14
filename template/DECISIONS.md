@@ -103,6 +103,6 @@ Idée reprise du skill `skill-manager` de Melvynx/kit-cerveau-ia (commit `a12e0e
 - **Retouches locales** (`@latest` → version épinglée, `fr.md` de `humanizer`, retrait de `agents/`) : un seul script, lancé après chaque installation ou mise à jour, testé par `tools/claude/hooks/test.sh`.
 - **`SOURCES.md`** : le tableau des sources et les règles « Quand un skill diverge » ; plus de procédure `git clone`, `cp`, `sed`.
 - **Skills « non installés »** (marketing, vidéo, Emil) : une commande `skills add` par groupe dans `SOURCES.md`, SHA complet épinglé.
-- **Hors périmètre** : les plugins (`settings.json`). Les skills tirés d’un paquet npm (`find-docs`, `playwright-cli`, `modern-web-guidance`) gardent leur procédure : leur source est le registre, pas un dépôt Git.
+- **Hors périmètre** : les plugins (`settings.json`). Les skills tirés d’un paquet npm (`find-docs`, `playwright-cli`, `modern-web-guidance`) gardent leur procédure : leur version est celle d’un paquet npm (la CLI et le skill avancent ensemble), pas un SHA de dépôt.
 - **Écarté** : un script maison d’installation (code à maintenir alors que la CLI passe l’essai) ; les procédures à la main (suivi des versions oublié, c’est le constat de départ).
 
