@@ -115,6 +115,9 @@ if touches '^(docs/deliverables|packages/design)/|^tools/ci/local-checks\.sh$'; 
     case "$d" in docs/deliverables/weekly-*) touches "^$d/" || continue ;; esac
     packages/design/kits/slides/build-slides.sh "$f" --png --pdf || fail "Supports : $f"
   done
+else
+  step "Supports"
+  echo "docs/deliverables/ et packages/design/ inchangés : sautés (la CI les régénère)"
 fi
 
 # --- 4. Code (un script par langage dans tools/ci/checks.d/, comme ci-<langage>.yml) ---
