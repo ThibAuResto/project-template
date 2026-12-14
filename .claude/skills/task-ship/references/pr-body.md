@@ -7,4 +7,4 @@ En français, écrit par fichier (`method.md`, « GitHub »), puis relu avant l'
 - `## Comment tester` ;
 - `Closes #<n°>`.
 
-Le titre de la PR a le type en anglais et le sujet en français (`fix: …`) : il devient le commit de squash.
+Le sujet du titre de la PR est en français (`fix: …`) : il devient le commit de squash.
