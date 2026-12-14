@@ -13,6 +13,6 @@ Tiré de la conversation, de l'issue ou des docs, **jamais inventé** : le conte
 ## Conventions
 [docs/adr/template.md](../../../docs/adr/template.md) et « Cycle d'un ADR » de [docs/05-team.md](../../../docs/05-team.md) priment sur tout autre format (celui de `domain-modeling` compris).
 - Fichier `docs/adr/NNNN-<english-slug>.md` : numéro suivant sur 4 chiffres, slug court en kebab-case.
-- `Status: Proposed` à la création : après relecture, l'auteur le passe en `Accepted` (ou `Rejected`) dans sa PR, avant le merge. `Date` au format `YYYY-MM-DD`, `Author` : le login GitHub de l'utilisateur, `Domain` : d'après les rôles de `docs/05-team.md`. Sections en français et courtes ; valeurs techniques et statuts en anglais.
-- Une décision acceptée qui change : un nouvel ADR ; l'ancien ne change que d'une ligne, `Status: Superseded by NNNN`. Un ADR rejeté reste dans le dépôt.
+- Statuts et relecture : « Cycle d'un ADR ». `Author` : le login GitHub de l'utilisateur ; `Domain` : d'après les rôles de `docs/05-team.md`. Sections en français et courtes ; valeurs techniques et statuts en anglais.
+- Une décision acceptée qui change : un nouvel ADR, et l'ancien ne change que de sa ligne `Status`.
 - Liens dans la même PR : le doc de `docs/` concerné, et la section « Statut » de `CLAUDE.md` et le `README.md` si la stack ou la structure change.

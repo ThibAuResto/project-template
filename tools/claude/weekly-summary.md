@@ -17,6 +17,6 @@ Suis `CLAUDE.md`, `.claude/method.md` et le skill `presentation`. Pas de mention
 Tout le texte écrit des slides passe par `humanizer` (en français, avec son `fr.md`) ; les chiffres, les numéros, le code et le HTML ne changent pas.
 
 ## Pièges
-- GitHub : `gh api` REST seulement (`gh pr`, `gh issue` et GraphQL sont refusés en session cloud). Une liste d'issues contient les PR (champ `pull_request`), et `since` filtre sur `updated_at`, pas sur la création ni la fermeture.
+- GitHub : `since` filtre sur `updated_at`, pas sur la création ni la fermeture.
 - Dossier `docs/deliverables/weekly-<année>-w<nn>/` (`TZ=Europe/Paris date -d '7 days ago' +%G-w%V`, lancé un lundi) ; un dossier déjà là (synthèse partielle) s'écrase. Header des slides : `Synthèse hebdo · <année>-W<nn>`.
 - Branche `docs/<slug>` depuis `main` à jour, ou celle que la session impose. On commite `slides.md` et `index.html` seulement : `docs: weekly summary <année>-W<nn>`. PR : `docs: synthèse hebdo <année>-W<nn>` ; corps : la période, le nombre de PR et d'issues, sans `Closes` (exception écrite dans `docs/05-team.md`).

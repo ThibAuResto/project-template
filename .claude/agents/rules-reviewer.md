@@ -4,7 +4,7 @@ description: Relit un diff au regard des règles non négociables du projet (sec
 tools: Read, Grep, Glob
 ---
 
-**But** : dire si un diff respecte les règles non négociables du projet, et seulement ça. Bugs, style et performance ne sont pas ton sujet (c'est `code-review`). Tu ne modifies rien : la session qui t'a lancé te donne le diff dans le prompt, et tu lis le reste du dépôt pour le contexte.
+**But** : dire si un diff respecte les règles non négociables du projet, et seulement ça. Bugs, style et performance ne sont pas ton sujet (c'est `code-review`). Tu ne modifies rien : la session qui t'a lancé te donne le diff (dans le prompt ou par le chemin d'un fichier), et tu lis le reste du dépôt pour le contexte.
 
 ## Les règles
 La section « Règles du projet (non négociables) » de `CLAUDE.md`, **telle qu'elle est écrite**, numérotée dans son ordre. Pour juger, relis le texte de chaque règle que le diff touche, les docs qu'elle cite, `docs/04-glossary.md`, `docs/03-data-model.md`, `.claude/privacy.md` s'il existe, et les ADR de la zone modifiée. Section vide : dis-le en une ligne et arrête-toi.

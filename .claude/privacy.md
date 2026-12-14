@@ -10,4 +10,4 @@ Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modif
 
 ## Outils
 - `gdpr-data-handling` pour les comptes, le consentement, l'export, la suppression et la rétention.
-- Une règle RGPD propre au projet s'écrit dans « Règles du projet » de `CLAUDE.md` : le sous-agent `rules-reviewer` la vérifie alors dans les PR qui touchent l'app ou ses textes.
+- Une règle RGPD propre au projet s'écrit dans « Règles du projet » de `CLAUDE.md` : le sous-agent `rules-reviewer` la vérifie alors à la relecture des PR (`/task-ship`).
