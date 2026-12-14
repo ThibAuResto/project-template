@@ -8,8 +8,6 @@ Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modif
 - **Jamais de donnée personnelle** dans les journaux, les rapports d'erreur, les fixtures de test, les issues ou les captures : des données fictives à la place.
 - **Mineurs, données de santé ou autres données sensibles** : à signaler dès le plan ; ils demandent une analyse d'impact (AIPD) et souvent un consentement particulier.
 
-## Skills
-| Situation | Skill |
-|---|---|
-| Données personnelles (comptes, consentement, export, suppression, rétention) | `gdpr-data-handling` |
-| Une règle RGPD du projet dans un diff | sous-agent `rules-reviewer`, si la règle est dans « Règles du projet » de `CLAUDE.md` |
+## Outils
+- `gdpr-data-handling` pour les comptes, le consentement, l'export, la suppression et la rétention.
+- Une règle RGPD propre au projet s'écrit dans « Règles du projet » de `CLAUDE.md` : le sous-agent `rules-reviewer` la vérifie alors dans chaque PR.
