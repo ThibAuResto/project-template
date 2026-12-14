@@ -2,20 +2,20 @@
 
 | Skills | Source | Version |
 |---|---|---|
-| Marketing (`product-marketing`, `copywriting`, `cro`, `seo-audit`, `pricing`, `launch`, `onboarding`… 53 skills), **non installés** (voir plus bas) | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT) | `2bf95ed` |
-| Vidéo (`editing`, `studio-setup`, `studio-script`, `short-editing`, `clips`, `broll`, `steal`, `vox`, `publish`… 13 skills), **non installés** (voir plus bas) | [melvynx/video-agent-skills](https://github.com/melvynx/video-agent-skills) | `f454292` |
+| Marketing (`product-marketing`, `copywriting`, `cro`, `seo-audit`, `pricing`, `launch`, `onboarding`… 53 skills), **non installés** (voir plus bas) | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT) | `2bf95edb4ebd37198ab7fd18b99ba95c2145ec64` |
+| Vidéo (`editing`, `studio-setup`, `studio-script`, `short-editing`, `clips`, `broll`, `steal`, `vox`, `publish`… 13 skills), **non installés** (voir plus bas) | [melvynx/video-agent-skills](https://github.com/melvynx/video-agent-skills) | `f4542923f7f796a1fa0e544cbfc1109d5eec87d8` |
 | `modern-web-guidance` (**si front web** ; guides web modernes de Chrome, Edge, Firefox et MDN ; la CLI vient du registre npm, lancée avec `bunx`) | [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) (Apache-2.0) | npm `1.0.2` (CLI et skill, épinglé ; à l'origine `2b4aa13`) |
 | `find-docs` (doc à jour des libs par la CLI de Context7 `ctx7`, lancée avec `bunx` ; remplace le serveur MCP Context7 : « Buts » de `.claude/method.md`) | [upstash/context7](https://github.com/upstash/context7) (MIT), dossier `skills/find-docs/` | npm `ctx7` `0.13.2` (CLI épinglée ; skill copié le 2026-12-08) |
 | `playwright-cli` (**si front web** ; piloter un navigateur : page, snapshot, clics, console, capture ; la CLI vient du registre npm, lancée avec `bunx`) | [microsoft/playwright-cli](https://github.com/microsoft/playwright-cli) (Apache-2.0) | npm `@playwright/cli` `0.1.25` (CLI et skill, épinglé) |
-| `gdpr-data-handling` (**si données personnelles** ; RGPD : consentement, minimisation, effacement, conservation ; installé par `skills add` : vrai dossier dans `.agents/skills/`, lien symbolique ici, version suivie dans `skills-lock.json`) | [wshobson/agents](https://github.com/wshobson/agents) | `c96b5f6` |
-| `grilling`, `tdd`, `domain-modeling`, `diagnosing-bugs` (sans leur dossier `agents/`, propre à OpenAI) | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) | `fe3b143` |
+| `gdpr-data-handling` (**si données personnelles** ; RGPD : consentement, minimisation, effacement, conservation ; installé par la CLI, voir « Installer et restaurer ») | [wshobson/agents](https://github.com/wshobson/agents) | `c96b5f6552dba32e4492307493ee613581430715` |
+| `grilling`, `tdd`, `domain-modeling`, `diagnosing-bugs` (sans leur dossier `agents/`, propre à OpenAI : retouche locale) | [mattpocock/skills](https://github.com/mattpocock/skills) (MIT) | `fe3b143d813e0d9f0b22531e4e4c5f239745d643` |
 | `idea`, `task-start`, `task-ship` | adaptés d'onmyo | — |
 | `sort`, `brief`, `adr`, `issue`, `da`, `add-language`, `bootstrap`, et les sous-agents `rules-reviewer` et `decision-briefer` (`.claude/agents/`) | écrits pour le modèle de projet | — |
 | Plugin `security-guidance` (alertes à l'édition seulement : revues par Opus à chaque fin de tour, au `git commit` et au `git push` coupées par `ENABLE_STOP_REVIEW=0` et `ENABLE_COMMIT_REVIEW=0`, la relecture LLM étant `code-review` dans `/task-ship`) : activé pour le projet dans `.claude/settings.json`. Python requis côté Windows ; les revues par Opus étant coupées, il n'installe pas l'Agent SDK | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | 2.0.23 (marketplace non épinglable : suit `main`) |
 | Plugin `claude-code-setup` (`claude-automation-recommender`) : activé pour le projet dans `.claude/settings.json` | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | 1.0.1 (même marketplace, suit `main`) |
-| Skills d'Emil, **si front web** : `emil-design-eng` (point d'entrée) ; les autres (`animate`, `animation-performance`, `animation-vocabulary`, `apple-design`, `break-ui`, `choreograph`, `find-animation-opportunities`, `gestures`, `improve-animations`, `learn-taste`, `prototype`, `remove-animations`, `review-animations`), **non installés** (voir plus bas) | [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT) | `cdc447a` |
+| Skills d'Emil, **si front web** : `emil-design-eng` (point d'entrée) ; les autres (`animate`, `animation-performance`, `animation-vocabulary`, `apple-design`, `break-ui`, `choreograph`, `find-animation-opportunities`, `gestures`, `improve-animations`, `learn-taste`, `prototype`, `remove-animations`, `review-animations`), **non installés** (voir plus bas) | [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT) | `cdc447ac47ade70daa931b5134a56f9ba0b26e95` |
 | Plugin `impeccable` (skill `/impeccable` et ses commandes, sous-agents, hook qui scanne chaque fichier UI édité) : activé pour le projet dans `.claude/settings.json`, contexte dans `.impeccable/` | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0) | 4.12.1 (tag `skill-v4.12.1`, épinglé par SHA dans `ref`) |
-| `humanizer` (`SKILL.md` et `LICENSE` seulement : sans son plugin, ses scripts ni son dossier `agents/` ; ajout local : `fr.md` et une ligne dans `SKILL.md` qui y renvoie, à remettre à chaque mise à jour) | [blader/humanizer](https://github.com/blader/humanizer) (MIT) | 4.0.0 (`a32f244`) |
+| `humanizer` (`SKILL.md` et `LICENSE` seulement : sans son plugin, ses scripts ni son dossier `agents/` ; ajout local : `fr.md` et une ligne dans `SKILL.md` qui y renvoie ; retouches locales) | [blader/humanizer](https://github.com/blader/humanizer) (MIT) | 4.0.0 (`a32f24407364c74c812b43c15926d638bee1e072`) |
 
 Non repris de modern-web-guidance : `chrome-extensions` (hors sujet).
 
@@ -25,11 +25,12 @@ Non repris d'Emil : `mobile-native` (cible desktop, voir `.claude/web.md`), `pic
 Ils ne servent pas avant d'avoir un produit à montrer, et la description de chaque skill de `.claude/skills/` est chargée dans le contexte de toutes les sessions. Ils ne sont donc pas copiés. Les installer au jalon marketing, en tout ou en partie :
 
 ```sh
-git clone https://github.com/coreyhaines31/marketingskills.git /tmp/marketingskills
-git -C /tmp/marketingskills checkout 2bf95ed
-cp -r /tmp/marketingskills/skills/<skill> .claude/skills/
-# vidéo : https://github.com/melvynx/video-agent-skills.git, commit f454292, même dossier skills/
+bunx skills@1.10.0 add coreyhaines31/marketingskills#2bf95edb4ebd37198ab7fd18b99ba95c2145ec64 -s <skill> -a claude-code universal -y
+# vidéo : melvynx/video-agent-skills#f4542923f7f796a1fa0e544cbfc1109d5eec87d8, même commande
+tools/claude/patch-skills.sh
 ```
+
+Ajouter ensuite les dossiers `.agents/skills/<skill>/` et les liens `.claude/skills/<skill>` au projet, et la ligne du tableau.
 
 Quand en installer un : positionnement, cible et message d'abord (`product-marketing`, avant tout autre) ; landing, textes, conversion, onboarding (`copywriting`, `copy-editing`, `cro`, `signup`, `onboarding`) ; prix (`pricing`, `paywalls`) ; lancement, SEO, contenu, emails, réseaux (`launch`, `seo-audit`, `ai-seo`, `content-strategy`, `emails`, `social`) ; concurrence (`competitors`, `competitor-profiling`) ; vidéos du produit (`/editing` en point d'entrée, `/studio-setup` une fois, puis `studio-script`, `short-editing`, `clips`, `publish`). Les règles de divergence ci-dessous s'appliquent dès qu'ils sont installés.
 
@@ -37,14 +38,19 @@ Quand en installer un : positionnement, cible et message d'abord (`product-marke
 Même raison : la description de chaque skill est chargée à chaque session, et `emil-design-eng` couvre déjà les décisions de base (faut-il animer, courbe, durée, interruption). Les installer quand le besoin se présente, un par un :
 
 ```sh
-git clone https://github.com/emilkowalski/skills.git /tmp/emil-skills
-git -C /tmp/emil-skills checkout cdc447a
-cp -r /tmp/emil-skills/skills/<skill> .claude/skills/
+bunx skills@1.10.0 add emilkowalski/skills#cdc447ac47ade70daa931b5134a56f9ba0b26e95 -s <skill> -a claude-code universal -y
+tools/claude/patch-skills.sh
 ```
 
 Quand en installer un : construire une animation de bout en bout (`animate`), plusieurs éléments animés ensemble (`choreograph`), glisser, balayer, tiroir (`gestures`), animation saccadée (`animation-performance`), relire ou auditer le mouvement (`review-animations`, `improve-animations`, `find-animation-opportunities`, `remove-animations`), nommer un effet (`animation-vocabulary`), interactions façon Apple (`apple-design`), cas limites d'un écran (`break-ui`), maquette jetable (`prototype`), règles de goût (`learn-taste`). Installé dans un projet, il reste propre à ce projet ; pour le livrer à tous les projets, l'ajouter dans le dépôt du modèle et à son `template/manifest.yml`.
 
-Mise à jour : recloner le dépôt source et recopier ici **seulement les skills installés** du tableau (ni les « non installés » ni les « non repris »), puis mettre à jour la version.
+## Installer et restaurer (skills tirés d'un dépôt Git)
+La CLI `skills` (version épinglée, lancée avec `bunx`) installe les skills du tableau tirés d'un dépôt Git ; `skills-lock.json` garde leur source et leur SHA complet (un SHA court est pris pour une branche et échoue ; `git clone --no-checkout <dépôt>` puis `git rev-parse <sha>` donne le complet). Le vrai dossier est dans `.agents/skills/<skill>/`, un lien symbolique dans `.claude/skills/<skill>` : c'est le résultat de `add -a claude-code universal` comme de `install`, un seul comportement.
+- **Ajouter ou monter** : `bunx skills@1.10.0 add <propriétaire>/<dépôt>#<SHA complet> -s <skill> -a claude-code universal -y`. Un skill épinglé reste « à jour » pour `update` : pour monter, on refait `add` avec le nouveau SHA, puis on change la version du tableau.
+- **Restaurer** : `bunx skills@1.10.0 install -a claude-code -y` (`--force` pour réinstaller).
+- **Retouches locales** : toujours `tools/claude/patch-skills.sh` ensuite (idempotent) : retire `agents/` de chaque skill, réduit `humanizer` à `SKILL.md`, `LICENSE` et `fr.md` (conservé dans `tools/claude/skill-patches/`) et y remet la ligne de renvoi. `bash tools/claude/hooks/test.sh` le teste et vérifie que le lock colle aux skills installés.
+- **Modèle** : `emil-design-eng` (web) et `gdpr-data-handling` (données) dépendent d'une option ; le lock complet est à la racine du dépôt du modèle, et `template/variants/skills-lock.{web,data,base}.json` en sont déduits (`selftest.sh` le vérifie). Après un `add` ou un retrait, les régénérer avec `jq 'del(.skills["<skill>"])'`.
+
 Les plugins ne sont pas copiés : `.claude/settings.json` déclare leur marketplace et les active, Claude Code les installe à l'ouverture du projet (mise à jour : `/plugin`). `impeccable` est épinglé (`ref` = SHA du tag) : `/plugin` ne change pas sa version. `claude-plugins-official` ne peut pas l'être : nom réservé, qui suit une branche ou un tag, dépôt sans tag, et Claude Code ignore en silence un SHA dans `ref` (#72) ; il suit `main`.
 
 ## Mise à jour des versions
@@ -53,7 +59,7 @@ Dependabot ne les voit pas : on les monte à la main dans le modèle, au besoin 
 - **security-guidance, claude-code-setup** : ils suivent `main` d'`anthropics/claude-plugins-official`, sans `ref`. Ils changent sans montée de notre part. Au besoin, et quand on touche à leur `env`, mettre dans le tableau les versions de `main` (`plugins/<nom>/.claude-plugin/plugin.json`) ; si elles ont changé, relire les variables de `env` de `.claude/settings.json` (`ENABLE_STOP_REVIEW`, `ENABLE_COMMIT_REVIEW`) dans le code du plugin : leur sens peut changer d'une version à l'autre.
 - **find-docs** : prendre la version npm X de `ctx7`, recopier `skills/find-docs/SKILL.md` du dépôt source (`https://raw.githubusercontent.com/upstash/context7/master/skills/find-docs/SKILL.md`), refaire avec sed `npx ctx7@latest` → `bunx ctx7@X` et `npm install -g ctx7@latest` → `bun add -g ctx7@X`, remettre la phrase « version pinned by the project » (ligne « Run commands with… ») et la ligne « In a cloud session… » qui la suit, puis la version du tableau. `bash tools/claude/hooks/test.sh` vérifie qu'il ne reste pas de `@latest`.
 - **playwright-cli** : la CLI et le skill avancent ensemble. Prendre la version npm X, régénérer le skill avec `bunx @playwright/cli@X install --skills` dans un dossier vide et le recopier ici (avec le `LICENSE` du paquet), refaire `@playwright/cli@latest` → `@playwright/cli@X` avec sed, puis la version du tableau, celle de `.claude/web.md` et celle de la ligne `playwright-cli` de « Quand un skill diverge ». `bash tools/claude/hooks/test.sh` vérifie la concordance.
-- **modern-web-guidance** : la CLI et la copie du skill avancent ensemble, donc on ne reclone pas le dépôt Git (ligne « Mise à jour » plus haut). Prendre la version npm X, recopier seulement `SKILL.md` du skill de ce paquet (`https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-X.tgz`, dossier `skills/modern-web-guidance/` ; ni `guides/`, que la CLI porte elle-même et sert par `search` et `retrieve`, ni les fichiers de la CLI), refaire `@latest` → `@X` avec sed dans `SKILL.md`, mettre `version=` à jour dans `tools/claude/hooks/allow-web-guidance.sh`, puis la version du tableau. `bash tools/claude/hooks/test.sh` vérifie la concordance.
+- **modern-web-guidance** : la CLI et la copie du skill avancent ensemble, donc la CLI `skills` ne s'en occupe pas (« Installer et restaurer » plus haut). Prendre la version npm X, recopier seulement `SKILL.md` du skill de ce paquet (`https://registry.npmjs.org/modern-web-guidance/-/modern-web-guidance-X.tgz`, dossier `skills/modern-web-guidance/` ; ni `guides/`, que la CLI porte elle-même et sert par `search` et `retrieve`, ni les fichiers de la CLI), refaire `@latest` → `@X` avec sed dans `SKILL.md`, mettre `version=` à jour dans `tools/claude/hooks/allow-web-guidance.sh`, puis la version du tableau. `bash tools/claude/hooks/test.sh` vérifie la concordance.
 
 ## Quand un skill diverge du projet, le projet prime
 - **Skills d'Emil** : écrits pour React et Motion (`@base-ui/react`, `useMotionValue`, `useReducedMotion`…). Si l'app n'est pas en React, on garde leurs décisions (faut-il animer, courbe, durée, interruption) et on les applique avec la plateforme d'abord (CSS, View Transitions, Web Animations), selon `.claude/web.md` (plateforme, puis lib, puis code maison). Quand un skill renvoie à `pick-ui-library` (non repris), on suit cette même règle : plateforme, puis `modern-web-guidance`, puis une lib compatible avec le framework. Quand `emil-design-eng` renvoie à un skill non installé (`../choreograph/SKILL.md`…), propose de l'installer (section plus haut) plutôt que de faire sans. `learn-taste`, s'il est installé, n'écrit pas de `DESIGN.md` : une règle de goût va dans la spec de la DA (`packages/design/directions/`) ou dans `.impeccable/`.

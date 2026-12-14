@@ -21,6 +21,7 @@ files:
   - { path: imports.md, status: seed }
   - { path: dir/, status: managed }
   - { path: web.md, status: managed, when: WEB }
+  - { path: both.md, status: managed, when: "WEB, LICENSE" }
   - { path: LICENSE, status: seed, from: "licenses/{{LICENSE}}", when: LICENSE }
   - { path: team.md, status: seed, from: variants/team.md, when: WEB }
   - { path: team.md, status: seed, from: variants/solo.md, when: "!WEB" }
@@ -41,6 +42,7 @@ function template(version = "v1") {
   put(t, "real/skill.md", "x\n");
   symlinkSync("../real/skill.md", join(t, "dir/link.md"));
   put(t, "web.md", "web\n");
+  put(t, "both.md", "both\n");
   put(t, "licenses/MIT", "MIT {{NAME}}\n");
   put(t, "template-only.md", "never copied\n");
   put(t, "variants/team.md", "team\n");
@@ -70,6 +72,14 @@ test("new project: renders parameters, keeps ${{ }}, binaries, exec bits and sym
   expect(existsSync(join(p, "web.md"))).toBe(false);
   expect(existsSync(join(p, "template-only.md"))).toBe(false);
   expect(read(p, "team.md")).toBe("solo\n");
+});
+
+test("when: a list needs every item", () => {
+  for (const [web, license, expected] of [[true, "MIT", true], [true, "none", false], [false, "MIT", false]] as const) {
+    const p = project({ web, license });
+    sync({ template: template(), project: p });
+    expect(existsSync(join(p, "both.md"))).toBe(expected);
+  }
 });
 
 test("CLAUDE.md: the import of a file the project does not get is dropped, the others are kept", () => {

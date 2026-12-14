@@ -37,9 +37,10 @@ export function loadAnswers(projectDir: string): Answers {
   return { template: a.template, params: a.params ?? {}, options: a.options ?? {}, exclude: a.exclude ?? [] };
 }
 
-// An option is on when true; a parameter is on when set and not "none". "!X" negates.
+// An option is on when true; a parameter is on when set and not "none". "!X" negates; "A, B" needs both.
 function enabled(when: string | undefined, a: Answers): boolean {
   if (!when) return true;
+  if (when.includes(",")) return when.split(",").every((w) => enabled(w.trim(), a));
   if (when.startsWith("!")) return !enabled(when.slice(1), a);
   if (when in a.options) return a.options[when] === true;
   const v = a.params[when];
@@ -161,8 +162,10 @@ export function check(templateDir: string): string[] {
   const known = new Set(m.params);
   const problems: string[] = [];
   for (const e of m.files) {
-    const w = e.when?.replace(/^!/, "");
-    if (w && !m.options.includes(w) && !known.has(w)) problems.push(`${e.path}: unknown when ${e.when}`);
+    for (const item of e.when?.split(",") ?? []) {
+      const w = item.trim().replace(/^!/, "");
+      if (!m.options.includes(w) && !known.has(w)) problems.push(`${e.path}: unknown when ${e.when}`);
+    }
     if (e.from || e.raw) { if (e.raw && !readNode(join(templateDir, e.path))) problems.push(`${e.path}: missing`); continue; }
     if (!existsSync(join(templateDir, e.path)) && !readNode(join(templateDir, e.path))) { problems.push(`${e.path}: missing`); continue; }
     for (const rel of walk(templateDir, e.path)) {
