@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SessionStart hook: tells Claude the current branch, its issue and the size of the `idea`
-# backlog, so it can propose /task-start or the weekly /sort (CLAUDE.md, « Garde-fou »).
+# backlog, so it can propose /task-start or the weekly /sort (.claude/method.md).
 # Prints nothing when git or gh is unavailable: it must never get in the way of a session.
 set -u
 
@@ -54,7 +54,7 @@ gh_api() {
 exec 3< <(gh_api "repos/$repo/issues?labels=idea&state=open&per_page=100" --jq length)
 
 # The issue number is in the branch name (<type>/<n>-<slug>) or, on the branch a cloud session
-# imposes (claude/…), in a `Closes #n` (or Fixes, Resolves: GitHub's keywords) of the branch's commits (CLAUDE.md, rule 4).
+# imposes (claude/…), in a `Closes #n` (or Fixes, Resolves: GitHub's keywords) of the branch's commits.
 n=""
 if [[ $branch =~ ^[a-z]+/([0-9]+)- ]]; then
   n=${BASH_REMATCH[1]}

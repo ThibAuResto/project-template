@@ -6,7 +6,7 @@
 - Author: `modèle de projet`
 - Domain: `group`
 
-ADR du dépôt du modèle, hors manifeste : il ne part pas dans les projets (Q16 leur réserve les numéros à partir de 0003). Les projets reçoivent la règle 4 de `.claude/method.md` et les commentaires de `promote.yml`.
+ADR du dépôt du modèle, hors manifeste : il ne part pas dans les projets (Q16 leur réserve les numéros à partir de 0003). Les projets reçoivent les commentaires de `promote.yml`.
 
 ## Contexte
 Le modèle est en trunk-based (Q11) : `main` seule, les environnements sont des cibles de déploiement, pas des branches. Il n'y avait ni version, ni note de version, ni façon outillée de promouvoir vers la recette puis la production (#7). Le déploiement lui-même dépend de l'hébergeur de chaque projet : le modèle ne fournit que le squelette.
