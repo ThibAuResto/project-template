@@ -65,7 +65,7 @@ for answers in all-on all-off; do
     bash .githooks/test.sh
     bash tools/claude/hooks/test.sh
     for t in bun uv shellcheck actionlint trivy; do
-      tools/ci/pinned-version.sh "$t" | grep -qxE '[0-9]+(\.[0-9]+)+' || { echo "FAIL $answers: $t version not read from the Dockerfile"; exit 1; }
+      grep -qxE '[0-9]+(\.[0-9]+)+' <<<"$(tools/ci/pinned-version.sh "$t")" || { echo "FAIL $answers: $t version not read from the Dockerfile"; exit 1; }
     done
     [ -f .claude/rules/dockerfile.md ] || { echo "FAIL $answers: Dockerfile rules missing"; exit 1; }
     bun test tools/template/ > /dev/null 2>&1 || { echo "FAIL: render.ts tests in the rendered project"; exit 1; }
