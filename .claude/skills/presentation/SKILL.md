@@ -5,27 +5,19 @@ description: Crée une présentation du projet (deck, slides, pitch à présente
 
 # presentation
 
-Une présentation du projet s'écrit **en Markdown Marp**, avec du HTML, du CSS et du JS au besoin, dans le **thème du projet**. Elle se livre en **un seul fichier HTML autonome**, qu'on ouvre dans un navigateur et qu'on peut envoyer tel quel. **Jamais de .pptx, jamais de PDF** comme livrable. Le PDF ne sert qu'à tester l'export, et seulement si on le demande.
+**But** : une présentation en Markdown Marp (HTML, CSS et JS au besoin) dans le thème du projet, livrée en **un seul fichier HTML autonome** qu'on ouvre dans un navigateur et qu'on envoie tel quel. **Jamais de .pptx ni de PDF** comme livrable ; le PDF ne sert qu'à tester l'export, si on le demande. Un document à lire plutôt qu'à présenter, c'est `document`. **Preuve** : `build-slides.sh` passe, et l'aperçu, regardé, ne montre rien qui déborde du cadre 1280 × 720, se chevauche ou casse un accent ; le HTML est envoyé à l'utilisateur.
 
-Pour un document à lire plutôt qu'à présenter (brief, bilan, rapport), utilise le skill `document`.
+## Ce qu'on attend d'un deck
+- Présentée à l'oral ou envoyée sans présentateur : envoyée, elle se comprend seule, avec des phrases complètes sur chaque slide.
+- **8 à 10 slides** par défaut. Une idée par slide, et un titre qui dit la conclusion (« On livre en deux semaines au lieu de six », pas « Fonctionnalités »).
+- Le texte tient dans la slide sans réduire la police : sinon, coupe ou fais deux slides.
 
-Le kit vit dans [packages/design/kits/slides/](../../../packages/design/kits/slides/) :
-- `slides.css` : la mise en page des slides 16:9, sans aucune couleur ni police en dur.
-- `build-slides.sh` : assemble le thème et génère le HTML, plus l'aperçu PNG et le PDF de test.
-- `template.md` : le point de départ.
-
-Le thème est assemblé à chaque génération à partir de [packages/design/current.css](../../../packages/design/current.css), qui déclare la DA courante. C'est le même fichier que pour les documents : **changer de DA = changer `current.css`**, et les présentations suivent. La spec de la DA courante est le `spec.md` de son dossier dans `packages/design/directions/`.
-
-## Étapes
-
-Lance les commandes comme le dit `.claude/method.md` (« Environnement »). Marp est lancé par `bunx @marp-team/marp-cli@4.5.1`, rien à installer.
-
-1. **Cadrer** : présentée à l'oral ou envoyée sans présentateur ? Pour combien de temps de lecture ? Une présentation envoyée doit se comprendre seule : des phrases complètes sur chaque slide, pas de mots-clés à commenter. Vise **8 à 10 slides** par défaut.
-2. **Copier le gabarit** : `mkdir -p docs/deliverables/<slug> && cp packages/design/kits/slides/template.md docs/deliverables/<slug>/slides.md`. Le slug est en anglais et en kebab-case. Une présentation a **son propre dossier**, jamais celui d'un document : le script refuse d'écraser le `index.html` d'un document.
-3. **Écrire les slides**, séparées par `---`, avec les blocs ci-dessous. Une idée par slide, un titre qui dit la conclusion (« On livre en deux semaines au lieu de six », pas « Fonctionnalités »). Mets la référence de la présentation dans la directive `header` du front-matter, après le logotype.
-4. **Générer** : `packages/design/kits/slides/build-slides.sh docs/deliverables/<slug>/slides.md --png`. Ajoute `--pdf` seulement si on demande un test d'export : le script écrit alors `slides.pdf` (non versionné) et vérifie une page par slide.
-5. **Regarder l'aperçu** `docs/deliverables/<slug>/preview.png` (outil Read) : rien ne déborde du cadre 1280 × 720, rien ne se chevauche, les accents s'affichent. Corrige, régénère, puis regarde une dernière fois.
-6. **Livrer** `docs/deliverables/<slug>/index.html` : donne le chemin et envoie le fichier (SendUserFile, depuis une copie dans le scratchpad si le chemin est en `\\wsl.localhost`). On commite `slides.md` et `index.html` ; l'aperçu et le PDF de test ne se commitent pas.
+## Le kit
+[packages/design/kits/slides/](../../../packages/design/kits/slides/) :
+- `template.md` est le point de départ, copié en `docs/deliverables/<slug>/slides.md` (slug anglais, kebab-case). Une présentation a **son propre dossier**, jamais celui d'un document : le script refuse d'écraser le `index.html` d'un document. La référence de la présentation va dans la directive `header` du front-matter, après le logotype.
+- `build-slides.sh <slides.md> --png` assemble le thème et écrit `index.html` et `preview.png` ; `--pdf` ajoute `slides.pdf` (test d'export) et vérifie une page par slide. Marp tourne par `bunx @marp-team/marp-cli@4.5.1`, rien à installer.
+- Le thème est assemblé depuis [packages/design/current.css](../../../packages/design/current.css), comme pour les documents : changer de DA (skill `da`) suffit, les présentations suivent. `slides.css` n'a aucune couleur ni police en dur.
+- On commite `slides.md` et `index.html` ; ni l'aperçu ni le PDF. Un chemin en `\\wsl.localhost` s'envoie depuis une copie dans le scratchpad.
 
 ## Blocs disponibles
 
@@ -45,8 +37,6 @@ Lance les commandes comme le dit `.claude/method.md` (« Environnement »). Marp
 | Mention légale | `<p class="legal">` avec le texte du gabarit (poussée en bas de la slide), sur la dernière slide de toute présentation qui sort de l'équipe, s'il y en a une |
 
 ## Règles
-
-- Les règles visuelles et de ton de la DA sont les mêmes que pour les documents (voir le skill `document` et la spec de la DA) : mesuré ou estimé, l'IA se signale, un statut n'est jamais porté par la couleur seule, chiffres en mono.
-- Pas de couleur, de police ni de taille en dur dans `slides.md`. Un besoin qui reviendra s'ajoute à `packages/design/kits/slides/slides.css` (et à la table ci-dessus) dans la même PR.
+- Celles de la DA et des documents (skill `document`, spec de la DA) : mesuré ou estimé, l'IA se signale, un statut n'est jamais porté par la couleur seule, chiffres en mono.
+- Pas de couleur, de police ni de taille en dur dans `slides.md` : un besoin qui reviendra s'ajoute à `slides.css` (et à la table ci-dessus) dans la même PR.
 - Pas d'image ni de marque d'un tiers sans droit de l'utiliser.
-- Le texte tient dans la slide sans réduire la police : si ça déborde, coupe ou fais deux slides.
