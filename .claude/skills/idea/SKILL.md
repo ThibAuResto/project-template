@@ -1,6 +1,6 @@
 ---
 name: idea
-description: Parque une idée, une amélioration ou un bug hors du périmètre de l'issue en cours du projet, sous forme d'issue GitHub, sans l'implémenter. À utiliser dès qu'une idée hors périmètre surgit pendant une session.
+description: Note une idée, une amélioration ou un bug hors périmètre en issue GitHub, sans l'implémenter. À utiliser dès qu'une idée surgit en cours de route.
 argument-hint: "<description>"
 ---
 

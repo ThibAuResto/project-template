@@ -1,38 +1,20 @@
 ---
 name: task-ship
-description: Livre l'issue en cours jusqu'à la PR prête : critères prouvés, vérifications et revues passées, PR vers main avec tableau de preuves, CI surveillée ; ne merge jamais. Seulement si l'utilisateur le demande, ou enchaîné par `/task-start`.
+description: Livre l'issue en cours en PR prête, preuves à l'appui, sans merger. À lancer quand le travail est fait ; `/task-start` l'enchaîne.
 ---
 
 # /task-ship
 
-**But** : une PR prête, c'est-à-dire des preuves dans la PR. **Jamais de merge** : c'est l'auteur qui merge, en squash, après relecture selon [docs/05-team.md](../../../docs/05-team.md).
+**But** : une PR prête, c'est-à-dire des preuves dans la PR (« Buts » de `method.md`). L'auteur merge, en squash, après relecture selon [docs/05-team.md](../../../docs/05-team.md). **Preuve** : le lien de la PR et l'état de ses vérifications.
 
 Le numéro d'issue est dans le nom de la branche (`<type>/<n°>-<slug>`) ; en session cloud (branche `claude/…`), dans le `Closes #n` des commits.
 
-## Ce que la PR prouve
-Le détail de « PR prête » (`method.md`, « Buts ») :
-1. **Chaque critère d'acceptation** de l'issue est rempli, avec sa preuve (test, sortie de commande, capture, lien). Un critère qu'on ne peut pas remplir sans changer le « quoi » : arrête-toi et demande.
-2. **Relectures passées**, sur `origin/main...HEAD` plus les changements non commités. D'abord `/simplify`, qui modifie le code ; puis, en même temps : le skill intégré `code-review` (pas `engineering:code-review`) avec `high origin/main...HEAD plus uncommitted changes`, `/security-review`, et le sous-agent `rules-reviewer`, à qui tu donnes le chemin de `.git/rules-diff.patch`, que tu viens d'écrire (ou de réécrire) avec `git diff origin/main...HEAD` puis `git diff HEAD` (il n'a pas de shell), si « Règles du projet » de `CLAUDE.md` contient des règles et que la branche touche l'app, un texte vu par l'utilisateur ou le marketing. Chaque constat est **corrigé**, ou **écarté avec sa raison** (faux positif, déjà traité, hors de l'issue : celui-là, s'il est réel, est proposé dans la PR comme issue à créer avec `/idea` après accord). Un constat qui demande une décision sur le « quoi » n'est ni corrigé ni écarté : tu t'arrêtes et tu poses la question. Une seule passe : pas de nouvelle relecture après les corrections, sauf demande.
-3. **Puis `tools/ci/local-checks.sh "<titre de la PR>"` vert**, après un `git fetch origin main`, sur le code corrigé ; dès qu'il y a une app, ses tests, son typecheck, son lint et son build aussi (« Commandes » de `CLAUDE.md`), et elle s'ouvre sans erreur console (`/run`). Si la branche change un support de `docs/deliverables/`, un kit ou la DA, génère d'abord chaque support touché avec son script (`build-pdf.sh` ou `build-slides.sh` du kit, avec `--png`), regarde l'aperçu et commite la sortie (et `da.css` s'il change) : `local-checks.sh` refuse ces dossiers non commités, régénère tous les supports et remet leurs sorties comme au dernier commit.
-4. Ce que `method.md` met « dans la même PR », plus une commande changée (`CLAUDE.md`).
+Prouve chaque critère d'acceptation de l'issue (test, sortie de commande, capture, lien). Un critère qu'on ne peut pas remplir sans changer le « quoi » : arrête-toi et demande.
 
-## Pièges
-- **Titre** : type en anglais, sujet en français (`fix: …`) ; il devient le commit de squash. Un commit poussé hors format se corrige par un nouveau commit, jamais en réécrivant l'historique poussé.
-- **Commit et push** avant la PR, puis un par lot de corrections : jamais d'aperçu `*.png` ni de `slides.pdf`.
-- **Corps de la PR** : par fichier (`method.md`, « GitHub »), relu avant l'envoi. Si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
-- **Jamais** de `--no-verify` ni de vérification contournée.
+Passe ensuite les relectures, sur `origin/main...HEAD` plus les changements non commités. Lance d'abord `/simplify`, qui modifie le code ; puis, en même temps, le skill intégré `code-review` (pas `engineering:code-review`) avec `high origin/main...HEAD plus uncommitted changes`, `/security-review`, et le sous-agent `rules-reviewer`. Ce dernier n'a pas de shell : écris `.git/rules-diff.patch` (`git diff origin/main...HEAD` puis `git diff HEAD`) et donne-lui son chemin ; il ne se lance que si « Règles du projet » de `CLAUDE.md` contient des règles et que la branche touche l'app, un texte vu par l'utilisateur ou le marketing. Chaque constat est corrigé, ou écarté avec sa raison (faux positif, déjà traité, ou hors de l'issue : celui-là, s'il est réel, est proposé dans la PR comme issue à créer avec `/idea` après accord). Un constat qui demande une décision sur le « quoi » n'est ni corrigé ni écarté : arrête-toi et pose la question. Une seule passe : pas de nouvelle relecture après les corrections, sauf demande.
 
-## Corps de la PR
-En français :
-- `## Résumé` (lu par la synthèse hebdomadaire) ;
-- `## Preuves` : un tableau, une ligne par critère (critère, preuve), puis `local-checks.sh` et chaque relecture avec son résultat (constats corrigés, écartés avec leur raison, ou « aucun ») ;
-- `## Comment tester` ;
-- `Closes #<n°>`.
+Lance ensuite `tools/ci/local-checks.sh "<titre de la PR>"` après un `git fetch origin main`, sur le code corrigé ; il doit être vert. Dès qu'il y a une app, lance aussi ses tests, son typecheck, son lint et son build (« Commandes » de `CLAUDE.md`) et ouvre-la sans erreur console (`/run`). Si la branche change un support de `docs/deliverables/`, un kit ou la DA, génère d'abord chaque support touché avec son script (`build-pdf.sh` ou `build-slides.sh` du kit, avec `--png`), regarde l'aperçu et commite la sortie (et `da.css` s'il change) : `local-checks.sh` refuse ces dossiers non commités, régénère tous les supports et remet leurs sorties comme au dernier commit. Vérifie enfin ce que `method.md` met « dans la même PR », plus une commande changée (`CLAUDE.md`).
 
-Crée la PR vers `main`, ou mets à jour celle déjà ouverte pour la branche.
+Commite et pousse avant la PR, puis une fois par lot de corrections, sans aperçu `*.png` ni `slides.pdf`. Un commit poussé hors format se corrige par un nouveau commit, jamais en réécrivant l'historique poussé. Avant de créer la PR, lis `references/pr-body.md` pour son titre et son corps ; crée-la vers `main`, ou mets à jour celle déjà ouverte pour la branche.
 
-## Après la PR
-- Abonne la session à l'activité de la PR (`subscribe_pr_activity` en cloud, `set_monitor` avec `auto_fix` et `address_comments` en local). Un échec de CI ou un conflit se corrige sans redemander ; si tu t'arrêtes (`method.md`, « Buts »), fais le point : cause supposée, ce qui a été essayé.
-- Donne le lien de la PR et l'état des vérifications obligatoires (`tools/template/protect-main.json`, plus celles des langages ajoutés). Ne boucle pas sur la CI : l'activité de la PR réveillera la session.
-- **Session cloud** : rappelle qu'au « Squash and merge » on efface de la description le pied `Generated by Claude Code` et `Co-authored-by: Claude`, que la plateforme ajoute.
-- Quand l'utilisateur annonce le merge, propose l'issue suivante : `/task-start` remet la branche à jour.
+Abonne ensuite la session à l'activité de la PR (`subscribe_pr_activity` en cloud, `set_monitor` avec `auto_fix` et `address_comments` en local). Un échec de CI ou un conflit se corrige sans redemander ; si tu t'arrêtes (`method.md`, « Buts »), fais le point : cause supposée, ce qui a été essayé. Donne le lien de la PR et l'état des vérifications obligatoires (`tools/template/protect-main.json`, plus celles des langages ajoutés), sans boucler sur la CI : l'activité de la PR réveillera la session. En session cloud, rappelle qu'au « Squash and merge » on efface de la description le pied `Generated by Claude Code` et `Co-authored-by: Claude`, que la plateforme ajoute. Quand l'utilisateur annonce le merge, propose l'issue suivante : `/task-start` remet la branche à jour.
