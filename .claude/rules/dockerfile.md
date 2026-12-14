@@ -27,9 +27,8 @@ Trois buts : **aucun secret dedans**, **reconstructions rapides**, **pas de root
    (`package-ecosystem: docker` dans `.github/dependabot.yml`). Dependabot ne réécrit que les lignes `FROM` :
    un outil pris dans une autre image passe par une étape nommée (`FROM image:1.2.3@sha256:… AS outil`, puis
    `COPY --from=outil`), pas par `COPY --from=image:1.2.3`. Un workflow qui a besoin de la version la lit
-   avec `tools/ci/pinned-version.sh <outil>`, sans la réécrire (c'est le cas de bun et uv). `NOM_VERSION`
-   dans un workflow ne reste que pour un outil hors Dependabot (`ARG`) : il se monte des deux côtés, et
-   `tools/ci/check-versions.sh` le vérifie.
+   avec `tools/ci/pinned-version.sh <outil>`, sans la réécrire : une étape nommée (bun, uv) ou un
+   `ARG NOM_VERSION=` (shellcheck, actionlint, Trivy, que la CI installe avec `tools/ci/install-tool.sh`).
 
 ## Exemple : un serveur HTTP en Go
 
