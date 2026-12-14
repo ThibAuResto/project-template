@@ -1,5 +1,5 @@
 #!/bin/sh
-# Ce qui est indexé, sans secret : ni fichier .env (hors .env.example), ni secret aux formats de tools/secrets/patterns.txt. Mêmes règles que la
+# Ce qui est indexé, sans secret : ni fichier .env (hors .env.example), ni secret aux formats de tools/secrets/patterns.txt. Mêmes motifs que la
 # garde Claude Code tools/claude/hooks/guard-secrets.sh ; gitleaks (.gitleaks.toml) revérifie en CI.
 # Seulement grep et git : tourne tel quel dans WSL comme dans le dev container. Sortie brute de git
 # (sans couleur, outil de diff externe ni chemin entre guillemets) : sinon les motifs ne la reconnaissent plus.

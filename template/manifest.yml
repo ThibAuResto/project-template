@@ -88,7 +88,6 @@ files:
   - { path: tools/commitlint/bun.lock, status: managed }
   - { path: tools/commitlint/commitlint.config.mjs, status: managed }
   - { path: tools/claude/hooks/lib.sh, status: managed }
-  - { path: tools/claude/hooks/guard-lockfiles.sh, status: managed }
   - { path: tools/claude/hooks/guard-secrets.sh, status: managed }
   - { path: tools/claude/hooks/session-start.sh, status: managed }
   - { path: tools/claude/hooks/test.sh, status: managed }

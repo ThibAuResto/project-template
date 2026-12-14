@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # shellcheck disable=SC2016 # sample commands hold a literal $(…) or $VAR on purpose
-# Tests for the PreToolUse guards: feeds hook JSON to each script and checks its exit code
+# Tests for the Claude Code hooks: feeds hook JSON to each script and checks its exit code
 # (2 = blocked, 0 = allowed). Run: bash tools/claude/hooks/test.sh (local-checks.sh and the
 # « Supports » CI job run it too).
 set -u
@@ -19,61 +19,18 @@ check() { # check <script> <expected exit> <label> <json>
     fails=$((fails + 1))
   fi
 }
-# bash_json <command> [description]: both already JSON-escaped (\" for a quote, \n for a newline).
-bash_json() { printf '{"tool_name":"Bash","tool_input":{"command":"%s","description":"%s"}}' "$1" "${2:-}"; }
+# bash_json <command>: already JSON-escaped (\" for a quote, \n for a newline).
+bash_json() { printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
 
 # --- guard-secrets.sh: blocked ------------------------------------------------------
 check guard-secrets.sh 2 "key in a Write" "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/p/a.py\",\"content\":\"KEY='$key'\"}}"
 check guard-secrets.sh 2 "key in an Edit new_string" "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"/p/a.py\",\"old_string\":\"x\",\"new_string\":\"$key\"}}"
 check guard-secrets.sh 2 "private key in a Write" "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/p/id_rsa\",\"content\":\"$pem\"}}"
 check guard-secrets.sh 2 "key in a command" "$(bash_json "curl -H 'X-Api-Key: $key' https://api.example.com")"
-check guard-secrets.sh 2 "Write .env" '{"tool_name":"Write","tool_input":{"file_path":"/home/me/projects/app/.env","content":"A=1"}}'
-check guard-secrets.sh 2 "Edit .env.local" '{"tool_name":"Edit","tool_input":{"file_path":"/p/.env.local","old_string":"a","new_string":"b"}}'
-check guard-secrets.sh 2 "Write .env, Windows path" '{"tool_name":"Write","tool_input":{"file_path":"\\\\wsl.localhost\\Ubuntu\\home\\me\\projects\\app\\.env","content":"A=1"}}'
-check guard-secrets.sh 2 "echo >> .env" "$(bash_json 'echo API_KEY=x >> .env')"
-check guard-secrets.sh 2 "> path/.env" "$(bash_json 'printf x > apps/worker/.env')"
-check guard-secrets.sh 2 "sed -i on .env" "$(bash_json 'sed -i s/a/b/ .env')"
-check guard-secrets.sh 2 "tee -a .env" "$(bash_json 'echo x | tee -a .env')"
-check guard-secrets.sh 2 "cp .env.example .env" "$(bash_json 'cp .env.example .env')"
-check guard-secrets.sh 2 ".env write in zsh -lic ''" "$(bash_json "wsl.exe -d Ubuntu -- zsh -lic 'cd ~/projects/app && echo A=1 >> .env'")"
-check guard-secrets.sh 2 "ln -sf x .env" "$(bash_json 'ln -sf x .env')"
-check guard-secrets.sh 2 "dd of=.env" "$(bash_json 'dd if=x of=.env')"
-check guard-secrets.sh 2 "1>.env" "$(bash_json 'echo x 1>.env')"
-check guard-secrets.sh 2 "> \".env\" (quoted name)" "$(bash_json 'echo x > \".env\"')"
-check guard-secrets.sh 2 "mv .env away" "$(bash_json 'mv .env /tmp/x')"
-check guard-secrets.sh 2 "cp onto .env.local" "$(bash_json 'cp x apps/web/.env.local')"
 # --- guard-secrets.sh: allowed ------------------------------------------------------
-check guard-secrets.sh 0 "commit message citing cp .env.example .env" "$(bash_json 'git commit -m \"docs: run cp .env.example .env first\"')"
-check guard-secrets.sh 0 "heredoc citing cp .env.example .env" "$(bash_json "cat > README.md <<'EOF'\ncp .env.example .env\nEOF")"
-check guard-secrets.sh 2 "cp .env .env.bak (a new .env.* file is still a secret)" "$(bash_json 'cp .env .env.bak')"
-check guard-secrets.sh 0 "diff .env .env.example (read)" "$(bash_json 'diff .env .env.example')"
-check guard-secrets.sh 0 "grep in .env (read)" "$(bash_json 'grep API_KEY .env')"
 check guard-secrets.sh 0 "Edit removing a key (old_string)" "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"/p/a.py\",\"old_string\":\"KEY='$key'\",\"new_string\":\"KEY=os.environ[\\\"API_KEY\\\"]\"}}"
-check guard-secrets.sh 0 ".env.example" '{"tool_name":"Edit","tool_input":{"file_path":"/p/.env.example","old_string":"a","new_string":"b"}}'
-check guard-secrets.sh 0 "file named like .envrc" '{"tool_name":"Write","tool_input":{"file_path":"/p/.envrc","content":"x"}}'
 check guard-secrets.sh 0 "AKIA mention without a key" '{"tool_name":"Write","tool_input":{"file_path":"/p/doc.md","content":"keys start with AKIA…"}}'
 check guard-secrets.sh 0 "command reading the key from the env" "$(bash_json 'curl -H \"X-Api-Key: $API_KEY\" https://api.example.com')"
-check guard-secrets.sh 0 "cat .env.example" "$(bash_json 'cat .env.example')"
-check guard-secrets.sh 0 "echo >> .env.example" "$(bash_json 'echo API_KEY= >> .env.example')"
-check guard-secrets.sh 0 "grep in .envrc" "$(bash_json 'grep x .envrc > out.txt')"
-check guard-secrets.sh 0 "git status" "$(bash_json 'git status --short')"
-
-# --- guard-lockfiles.sh: blocked ----------------------------------------------------
-check guard-lockfiles.sh 2 "Edit bun.lock" '{"tool_name":"Edit","tool_input":{"file_path":"/p/bun.lock","old_string":"a","new_string":"b"}}'
-check guard-lockfiles.sh 2 "Write uv.lock" '{"tool_name":"Write","tool_input":{"file_path":"/p/apps/worker/uv.lock","content":"x"}}'
-check guard-lockfiles.sh 2 "Write go.sum, Windows path" '{"tool_name":"Write","tool_input":{"file_path":"\\\\wsl.localhost\\u\\apps\\api\\go.sum","content":"x"}}'
-check guard-lockfiles.sh 2 "Write package-lock.json" '{"tool_name":"Write","tool_input":{"file_path":"/p/package-lock.json","content":"{}"}}'
-check guard-lockfiles.sh 2 "sed -i on uv.lock" "$(bash_json 'sed -i s/1.0/1.1/ apps/worker/uv.lock')"
-check guard-lockfiles.sh 2 "> bun.lock" "$(bash_json 'cat x > bun.lock')"
-# --- guard-lockfiles.sh: allowed ----------------------------------------------------
-check guard-lockfiles.sh 0 "bun install" "$(bash_json 'bun install')"
-check guard-lockfiles.sh 0 "uv lock" "$(bash_json 'cd apps/worker && uv lock')"
-check guard-lockfiles.sh 0 "git add bun.lock" "$(bash_json 'git add bun.lock apps/worker/uv.lock')"
-check guard-lockfiles.sh 0 "read bun.lock" '{"tool_name":"Read","tool_input":{"file_path":"/p/bun.lock"}}'
-check guard-lockfiles.sh 0 "Edit package.json" '{"tool_name":"Edit","tool_input":{"file_path":"/p/package.json","old_string":"a","new_string":"b"}}'
-check guard-lockfiles.sh 0 "commit message citing > bun.lock" "$(bash_json 'git commit -m \"docs: never cat x > bun.lock\"')"
-check guard-lockfiles.sh 0 "cp bun.lock away (read)" "$(bash_json 'cp bun.lock /tmp/bun.lock.bak')"
-check guard-lockfiles.sh 0 "Edit uv.lock.md (not a lock)" '{"tool_name":"Edit","tool_input":{"file_path":"/p/notes/uv.lock.md","old_string":"a","new_string":"b"}}'
 
 # Only in a project with a web front (template option HAS_WEB_FRONT).
 if [ -f "$dir/allow-web-guidance.sh" ]; then
@@ -175,6 +132,13 @@ if [ -f "$root/.claude/skills/playwright-cli/SKILL.md" ]; then
   fi
 fi
 
+# --- .claude/settings.json: Claude's file tools may not write .env; the ! carve-out must come last
+rules=$(grep -oE '"Edit\(!?\.env[^"]*\)"' "$root/.claude/settings.json" | tr -d '"' | paste -sd ' ' -)
+if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example)' ]; then
+  echo "FAIL .claude/settings.json: .env deny rules missing or out of order ($rules)"
+  fails=$((fails + 1))
+fi
+
 # --- session-start.sh: on Windows, reruns itself in the WSL distribution and folder of the project
 fake=$(mktemp -d)
 printf '#!/usr/bin/env bash\necho "##session-start## $*"\n' >"$fake/wsl.exe"
@@ -200,9 +164,9 @@ g() { git -C "$repo" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$
 g init -b main && g commit --allow-empty -m "chore: base" && g update-ref refs/remotes/origin/main HEAD
 g switch -c claude/x && g commit --allow-empty -m "chore: a" -m "Closes #42"
 issue_line() { (cd "$repo" && WSL_DISTRO_NAME=test CLAUDE_PROJECT_DIR=$repo bash "$hooks/session-start.sh" | head -n 1); }
-case $(issue_line) in *"issue #42 "*) ;; *) echo "FAIL session-start.sh: Closes #n on a cloud branch ($(issue_line))"; fails=$((fails + 1)) ;; esac
+case $(issue_line) in *"issue #42."*) ;; *) echo "FAIL session-start.sh: Closes #n on a cloud branch ($(issue_line))"; fails=$((fails + 1)) ;; esac
 g switch -c claude/z main && g commit --allow-empty -m "chore: b" -m "Discloses #3, fixes #7"
-case $(issue_line) in *"issue #7 "*) ;; *) echo "FAIL session-start.sh: Fixes #n, not inside a word ($(issue_line))"; fails=$((fails + 1)) ;; esac
+case $(issue_line) in *"issue #7."*) ;; *) echo "FAIL session-start.sh: Fixes #n, not inside a word ($(issue_line))"; fails=$((fails + 1)) ;; esac
 g switch -c claude/y main
 case $(issue_line) in *"aucune issue rattachée"*) ;; *) echo "FAIL session-start.sh: cloud branch without commits ($(issue_line))"; fails=$((fails + 1)) ;; esac
 rm -rf "$repo"
