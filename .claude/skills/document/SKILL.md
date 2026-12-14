@@ -1,6 +1,6 @@
 ---
 name: document
-description: Crée un document du projet (pitch, one-pager, bilan, rapport, note, proposition) en HTML avec la direction artistique du projet, puis le convertit en PDF A4 vérifié. À utiliser dès qu'on demande un document à lire, envoyer ou imprimer, même sans dire « PDF » ni « DA ». Pas pour les docs techniques du dépôt (docs/, ADR), qui restent en Markdown.
+description: Crée un document (pitch, one-pager, bilan, rapport, note, proposition) en HTML à la DA du projet, converti en PDF A4. À utiliser dès qu'on veut un document à lire, envoyer ou imprimer, même sans dire « PDF ». Pas pour docs/ ni les ADR.
 ---
 
 # document
@@ -18,25 +18,7 @@ Dis en une phrase pour qui, pour décider ou faire quoi, et combien de pages au 
 - `doc-kit.js` ajoute l'en-tête, le pied et les numéros de page.
 - Le HTML et le PDF se commitent ensemble dans `docs/deliverables/<slug>/`, dans la PR de l'issue en cours. Un chemin en `\\wsl.localhost` s'envoie depuis une copie dans le scratchpad.
 
-## Blocs disponibles
-
-Racine : `<body class="doc" data-doc-ref="Bilan · novembre 2026">`. `data-doc-ref` remplit l'en-tête de chaque page. `data-doc-foot` remplace la légende du pied, et `data-foot` sur une section la remplace pour cette page seulement.
-
-| Besoin | Code |
-|---|---|
-| Page | `<section class="doc-page">…</section>` ; couverture : `doc-page doc-page--cover` |
-| Couverture | `.doc-cover` > `.doc-kicker`, `h1.doc-title`, `p.doc-subtitle`, `dl.doc-meta` (`dt` / `dd`) |
-| Titres et texte | `h2.doc-h1`, `h3.doc-h2`, `p.doc-lead`, `p.doc-p`, `.doc-label`, `.doc-small`, `ul.doc-list` |
-| Ligne « carnet » | `.doc-row` > `.doc-aside` (libellé, horodatage, badge) + `.doc-main` (contenu) |
-| Donnée exacte | `<span class="doc-data">08:42</span>` |
-| Donnée estimée | `<span class="doc-data doc-est">14:20</span>` (le `≈` est ajouté tout seul) |
-| Chiffres clés | `.doc-kpis` > `.doc-kpi` > `<b>7/10</b><span>libellé</span>` ; estimation : `.doc-kpi--est` |
-| Badges | `.doc-badge` + `--auto` (mesuré par l'outil), `--self` (déclaré par une personne), `--ok`, `--ko`, `--partial`, `--est`, `--ia` |
-| Tableau | `table.doc-table`, nombres alignés avec `td.doc-num` |
-| Encadré | `.doc-note` (jamais de barre colorée sur le côté) |
-| Texte rédigé par IA | `.doc-ai` > `.doc-ai-head` (badge `--ia` + titre), `p.doc-ai-text`, `.doc-ai-foot` (source des chiffres, obligatoire) |
-| Surligneur | `<span class="doc-hl">7 sur 10</span>` : un par bloc au plus |
-| Mention légale | `p.doc-legal` (texte du gabarit) : sur tout document qui sort de l'équipe, s'il y en a une |
+Les blocs (classes et code) sont dans `references/blocks.md` : ouvre-le avant d'écrire le HTML ; un besoin qui reviendra devient un bloc de `document.css` et une ligne de ce fichier, dans la même PR.
 
 ## Règles du kit
 
@@ -46,4 +28,4 @@ Racine : `<body class="doc" data-doc-ref="Bilan · novembre 2026">`. `data-doc-r
 - **Typo** : les polices et leurs rôles sont dans la spec de la DA ; tout chiffre comparable va en `doc-data`.
 - **Ton** : celui que fixe `docs/01-product.md` pour chaque public ; à défaut, vouvoiement factuel.
 - **Typo française** : espace insécable avant `: ; ! ?`, guillemets « ».
-- **Pas de couleur en dur** : les classes et variables de `document.css`. Un besoin qui reviendra devient un bloc de `document.css` (et une ligne de la table ci-dessus) dans la même PR.
+- **Pas de couleur en dur** : les classes et variables de `document.css`.

@@ -1,6 +1,6 @@
 ---
 name: da
-description: Crée ou change la direction artistique (DA) du projet — spec, tokens, polices — puis la branche sur les documents, les présentations et la maquette. À utiliser quand on choisit une première DA (le modèle livre une DA neutre), qu'on en essaie plusieurs, ou qu'on en change. Pour un écran ou un composant précis, c'est `impeccable`.
+description: Crée ou change la direction artistique du projet (spec, tokens, polices) et la branche sur documents, présentations et maquette. À utiliser pour choisir une première DA, en essayer plusieurs ou en changer ; un écran précis, c'est `impeccable`.
 ---
 
 # da

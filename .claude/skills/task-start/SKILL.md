@@ -1,6 +1,7 @@
 ---
 name: task-start
-description: Démarre une issue du projet et la mène jusqu'à la PR prête — issue choisie et lue, branche à jour, plan et toutes les questions sur le « quoi » en un seul échange, puis, après le feu vert, travail autonome enchaîné sur `/task-ship`. Ne le lancer que si l'utilisateur le tape ou le demande.
+description: Démarre une issue : lecture, branche à jour, plan et questions sur le « quoi » en un échange, puis travail autonome et `/task-ship` après le feu vert. Seulement si l'utilisateur le demande.
+argument-hint: "[n° | description]"
 disable-model-invocation: true
 ---
 
@@ -16,10 +17,7 @@ disable-model-invocation: true
 ## Partir de `main` à jour
 Dossier de travail propre (sinon, dis ce qui traîne et arrête-toi), branche à jour de `origin/main`. Branche `<type>/<n°>-<slug>` : type de commitlint (`tools/commitlint/`), ligne **Type** de l'issue s'il y en a une, `docs` pour une issue `product` ; slug en anglais. Supprime les branches locales dont la PR est mergée (après `git fetch --prune`, `git branch -vv` les marque `[gone]`).
 
-**Session cloud** : la branche imposée (`claude/…`) reste. Au moins un commit porte `Closes #<n°>` : c'est là que le hook de session et `/task-ship` lisent l'issue. Si elle a déjà des commits, rien ne doit se perdre :
-- recale-la sans demander seulement si sa dernière PR est mergée (`merged_at` non nul), qu'aucune n'est ouverte et que `git diff HEAD <commit de squash>` est vide ; sinon, arrête-toi et dis-le ;
-- d'abord une sauvegarde (`git branch -f backup/<branche>`), puis `git reset --hard origin/main`, **jamais un merge** : ses anciens `Closes #n` tromperaient le hook et `/task-ship` ;
-- si le reset est refusé, demande l'accord de l'utilisateur ; si la branche distante garde les anciens commits, le premier push se fait avec `--force-with-lease`.
+**Session cloud** : la branche imposée (`claude/…`) reste. Au moins un commit porte `Closes #<n°>` : c'est là que le hook de session et `/task-ship` lisent l'issue. Si elle a déjà des commits, lis `references/cloud-branch.md` avant de la recaler.
 
 ## Issue `product`
 Question produit ou de stack à trancher : pas de plan de code. `/grilling` sur la question de l'issue, avec les règles « Issue `product` » de `method.md`. Une fois tranché, propose le texte du doc de `docs/` ou de l'ADR et attends le feu vert ; l'utilisateur lance ensuite `/task-ship`.
@@ -33,4 +31,4 @@ Montre en un seul message :
 Puis attends le feu vert.
 
 ## Après le feu vert
-Sauf pour une issue `product` (section ci-dessus), travaille seul : code, tests, docs et preuves, avec les modèles et les outils que tu juges utiles. Enchaîne sur `/task-ship`, sans repasser par l'utilisateur. Tu t'arrêtes seulement dans les cas que dit `method.md` (« Buts ») : tu dis alors ce que tu as essayé et ce que tu proposes.
+Sauf pour une issue `product` (section ci-dessus), travaille seul : code, tests, docs et preuves. Enchaîne sur `/task-ship`, sans repasser par l'utilisateur. Tu t'arrêtes seulement dans les cas que dit `method.md` (« Buts ») : tu dis alors ce que tu as essayé et ce que tu proposes.

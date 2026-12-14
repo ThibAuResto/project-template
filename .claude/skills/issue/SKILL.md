@@ -1,6 +1,7 @@
 ---
 name: issue
-description: Crée une issue GitHub du projet prête à prendre (titre, constat, à faire, critères d'acceptation, label, jalon, assigné) à partir d'une description, sans la commencer. À utiliser quand l'utilisateur demande une tâche pour le backlog. Ce qui surgit en cours de session, hors de l'issue en cours, passe par `/idea`.
+description: Crée une issue GitHub prête à prendre (constat, à faire, critères, label, jalon) à partir d'une description, sans la commencer. À utiliser quand l'utilisateur veut une tâche au backlog ; une idée surgie en cours de route passe par `/idea`.
+argument-hint: "[type] <description>"
 ---
 
 # /issue [type] <description>

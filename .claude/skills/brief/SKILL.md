@@ -1,6 +1,7 @@
 ---
 name: brief
-description: Débloque les issues de décision du projet restées en suspens sur plusieurs sessions — un sous-agent par issue prépare un brief (questions ouvertes, options, recommandation par défaut, points à vérifier), le poste sur l'issue, puis une liste groupée permet de tout trancher en une fois. Ne tranche rien. Ne le lancer que si l'utilisateur le tape ; sinon, le proposer. Pas un document à envoyer (c'est `document`).
+description: Prépare, un sous-agent par issue, le brief des issues `product` restées en suspens et les poste, pour tout trancher d'un coup ; ne tranche rien. Seulement si l'utilisateur le tape, sinon le proposer. Pas un document à envoyer (`document`).
+argument-hint: "[n°…]"
 disable-model-invocation: true
 ---
 

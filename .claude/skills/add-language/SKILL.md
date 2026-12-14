@@ -1,16 +1,14 @@
 ---
 name: add-language
-description: Ajoute un langage ou une app au projet (TypeScript, Go, Python… dans apps/ ou packages/) avec tout ce que le modèle attend autour — job de CI, vérification locale, Dependabot, dev container, commandes de CLAUDE.md, vérification obligatoire. À utiliser quand l'ADR de la stack est accepté et sa PR mergée, et qu'on crée le squelette d'une app, ou qu'un nouveau langage arrive.
+description: Ajoute un langage ou une app (TypeScript, Go, Python… dans apps/ ou packages/) avec CI, vérification locale, Dependabot et dev container. À utiliser quand l'ADR de la stack est mergé et qu'on crée le squelette d'une app ou qu'un langage arrive.
 ---
 
 # add-language
 
-**But** : un squelette par langage, sans fonctionnalité encore (une app qui démarre, un test qui passe) et tout l'outillage du modèle autour. Le modèle ne livre aucun langage : chacun arrive ainsi, une fois la stack décidée.
+**But** : un squelette par langage, sans fonctionnalité encore (une app qui démarre, un test qui passe) et tout l'outillage du modèle autour.
 
 ## Avant
 - Un ADR accepté et mergé nomme le langage, l'outil de build, le linter et le gestionnaire de paquets (« Cycle d'un ADR » de `docs/05-team.md` ; mergé encore `Proposed` : une petite PR qui ne change que son statut). Pas d'ADR : `/grilling` puis `/adr` d'abord.
-- Le plan (chaque fichier touché et ce qu'il reçoit) attend le feu vert de l'utilisateur.
-- La doc des outils (versions, options) vient de `find-docs` ou de la doc officielle, jamais de mémoire.
 
 ## Ce qu'un langage doit avoir
 - **Le squelette** dans `apps/<nom>/` ou `packages/<nom>/` : manifeste, point d'entrée, un test, linter et typage stricts. En JS, le gestionnaire reste **bun** (`bun.lock` seul lockfile). Les sorties de build vont de préférence dans un `.gitignore` local de l'app, que les mises à jour du modèle ne touchent pas.

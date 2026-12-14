@@ -1,6 +1,7 @@
 ---
 name: adr
-description: Écrit un ADR du projet dans docs/adr/ — numéro suivant, nom de fichier en anglais, modèle docs/adr/template.md, statut Proposed, liens mis à jour, ancien ADR passé en Superseded. À utiliser quand une décision technique est tranchée et doit être écrite, ou quand une décision acceptée change.
+description: Écrit un ADR dans docs/adr/ selon le modèle du projet. À utiliser quand une décision technique est tranchée et doit être écrite, ou qu'une décision acceptée change.
+argument-hint: "[sujet]"
 ---
 
 # /adr [sujet]

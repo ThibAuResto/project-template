@@ -1,6 +1,6 @@
 ---
 name: task-ship
-description: Livre l'issue en cours jusqu'à la PR prête — critères prouvés, local-checks vert, /simplify, /code-review high et /security-review passés, PR vers main avec un tableau de preuves, CI surveillée. Ne merge jamais. Ne le lancer que si l'utilisateur le tape ou le demande, ou quand `/task-start` l'enchaîne après le feu vert.
+description: Livre l'issue en cours jusqu'à la PR prête : critères prouvés, vérifications et revues passées, PR vers main avec tableau de preuves, CI surveillée ; ne merge jamais. Seulement si l'utilisateur le demande, ou enchaîné par `/task-start`.
 ---
 
 # /task-ship
@@ -17,9 +17,8 @@ Le détail de « PR prête » (`method.md`, « Buts ») :
 4. Ce que `method.md` met « dans la même PR », plus une commande changée (`CLAUDE.md`).
 
 ## Pièges
-- **Titre** : conventionnel, type en anglais, sujet en français (`fix: …`) ; il devient le commit de squash. Commits en anglais. Un commit poussé hors format se corrige par un nouveau commit, jamais en réécrivant l'historique poussé.
-- **Commit et push** avant la PR, puis un par lot de corrections (`git push -u origin <branche>`) : jamais de `.env`, de clé, d'aperçu `*.png` ni de `slides.pdf`.
-- **Session cloud** : au moins un commit porte `Closes #<n°>`.
+- **Titre** : type en anglais, sujet en français (`fix: …`) ; il devient le commit de squash. Un commit poussé hors format se corrige par un nouveau commit, jamais en réécrivant l'historique poussé.
+- **Commit et push** avant la PR, puis un par lot de corrections : jamais d'aperçu `*.png` ni de `slides.pdf`.
 - **Corps de la PR** : par fichier (`method.md`, « GitHub »), relu avant l'envoi. Si l'écriture a échoué, arrête-toi : jamais le texte de l'issue à la place.
 - **Jamais** de `--no-verify` ni de vérification contournée.
 
