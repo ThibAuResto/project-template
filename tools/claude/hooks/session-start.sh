@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# SessionStart hook: tells Claude the current branch, its issue and the size of the `idea`
-# backlog, so it can propose /task-start or the weekly /sort (.claude/method.md).
+# SessionStart hook: tells Claude the facts of the session, with no instruction: the current
+# branch, its issue and the number of open `idea` issues.
 # Prints nothing when git or gh is unavailable: it must never get in the way of a session.
 set -u
 
@@ -63,18 +63,12 @@ else
 fi
 if [ -n "$n" ]; then
   # Only the number: the issue title is untrusted text, read through gh when needed.
-  say "Branche \`$branch\` : issue #$n (lis-la avec gh api repos/{owner}/{repo}/issues/$n). Reste dans son périmètre ; le reste passe par /idea."
+  say "Branche \`$branch\` : issue #$n."
 else
-  say "Branche \`$branch\` : aucune issue rattachée. Avant de coder, propose /task-start."
+  say "Branche \`$branch\` : aucune issue rattachée."
 fi
 
 ideas=$(cat <&3)
 exec 3<&-
-if [[ $ideas =~ ^[0-9]+$ ]]; then
-  if [ "$ideas" -gt 10 ]; then
-    say "Issues \`idea\` ouvertes : $ideas (plus de 10). Propose le tri hebdomadaire (/sort) en début de session."
-  else
-    say "Issues \`idea\` ouvertes : $ideas."
-  fi
-fi
+[[ $ideas =~ ^[0-9]+$ ]] && say "Issues \`idea\` ouvertes : $ideas."
 exit 0

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # PreToolUse hook (Bash, Write, Edit, MultiEdit, NotebookEdit): keeps secrets (the formats of
-# tools/secrets/patterns.txt) out of files and commands, and keeps Claude from writing .env
-# (CLAUDE.md, « Secrets »).
+# tools/secrets/patterns.txt) out of files and commands. Writing .env is denied by
+# permissions.deny in .claude/settings.json.
 # Runs in Git Bash on Windows and in Linux: plain bash, grep and sed only, no jq.
 set -u
 # The script's own folder, whatever the separator: on Windows the path can hold backslashes.
@@ -29,26 +29,4 @@ MSG
   exit 2
 fi
 
-env_msg() {
-  cat >&2 <<'MSG'
-Bloqué : Claude ne modifie pas .env (secrets, ignoré par git). Demande à l'utilisateur de le faire,
-ou modifie .env.example (sans valeur réelle).
-MSG
-  exit 2
-}
-
-# Write, Edit, NotebookEdit: .env and .env.* (but not .env.example), separator / or an escaped \.
-path=$(hook_path "$input")
-if printf '%s\n' "$path" | grep -Eq '(^|[/\\])\.env(\.[^/\\]*)?$' \
-  && ! printf '%s\n' "$path" | grep -Eq '(^|[/\\])\.env\.example$'; then
-  env_msg
-fi
-
-# Bash: a write to .env (redirection, tee, truncate, sed -i, mv, cp/install/ln onto it, dd of=).
-# Only the code counts: a commit message or a heredoc that mentions .env is not a write.
-command=$(hook_command "$input")
-code=$(printf '%s\n' "$command" | code_only)
-if [ -n "$command" ] && bash_writes_to "${code//.env.example/ENV_EXAMPLE}" '\.env(\.[A-Za-z0-9_-]+)?'; then
-  env_msg
-fi
 exit 0
