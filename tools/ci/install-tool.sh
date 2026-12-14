@@ -26,7 +26,7 @@ case "$t" in
   actionlint) url="https://github.com/rhysd/actionlint/releases/download/v$v/actionlint_${v}_linux_$a.tar.gz" ;;
   trivy) url="https://github.com/aquasecurity/trivy/releases/download/v$v/trivy_${v}_Linux-$a.tar.gz" ;;
 esac
-dir="${XDG_CACHE_HOME:-$HOME/.cache}/project-template/$t-$v"
+dir="${XDG_CACHE_HOME:-$HOME/.cache}/project-template/$t-$v-${sum:0:12}"   # somme dans la clé : une somme corrigée retélécharge
 [ -x "$dir/$t" ] && { echo "$dir/$t"; exit 0; }
 rm -rf "$dir"; mkdir -p "$dir/x"
 if ! { curl -fsSL -o "$dir/archive" "$url" \

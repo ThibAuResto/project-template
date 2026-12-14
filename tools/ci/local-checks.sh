@@ -23,6 +23,7 @@
 set -euo pipefail
 shopt -s nullglob   # un glob sans fichier (checks.d/, docs/deliverables/) ne donne rien
 
+case "${1:-}" in -*) printf 'Option inconnue : %s (seul argument : le titre de la PR)\n' "$1" >&2; exit 2 ;; esac
 [ $# -le 1 ] || { printf 'Un seul titre attendu, entre guillemets : %s\n' "$*" >&2; exit 2; }
 title="${1:-}"
 cd "$(git rev-parse --show-toplevel)"
@@ -69,7 +70,7 @@ fetch_tool() {   # session cloud seulement : rien installé dans WSL (method.md)
   [ "${CLAUDE_CODE_REMOTE:-}" = true ] && tools/ci/install-tool.sh "$1"
 }
 step "shellcheck"
-if sc=$(command -v shellcheck || fetch_tool shellcheck 2>/dev/null); then
+if sc=$(command -v shellcheck || fetch_tool shellcheck); then
   git ls-files -z '*.sh' '.githooks/*' | xargs -0 --no-run-if-empty "$sc" || fail "shellcheck"
 else
   echo "AVERTISSEMENT : shellcheck introuvable ($nodl) ; la CI vérifiera."
@@ -111,7 +112,7 @@ if touches '^(docs/deliverables|packages/design)/|^tools/ci/local-checks\.sh$'; 
   for f in docs/deliverables/*/slides.md; do
     d="$(dirname "$f")"
     # un deck weekly-* est une photo de la semaine : vérifié seulement si son dossier change (comme la CI)
-    case "$d" in docs/deliverables/weekly-*) touches "^$d/" || continue ;; esac
+    case "$d" in docs/deliverables/weekly-*) grep -qF "$d/" <<<"$changed" || continue ;; esac
     packages/design/kits/slides/build-slides.sh "$f" --png --pdf || fail "Supports : $f"
   done
 else
@@ -148,7 +149,7 @@ if touches '^\.github/'; then
   for f in .github/workflows/*.yml; do
     bunx @action-validator/cli@0.6.0 "$f" || fail "Workflow invalide : $f"
   done
-  if al=$(command -v actionlint || fetch_tool actionlint 2>/dev/null); then
+  if al=$(command -v actionlint || fetch_tool actionlint); then
     "$al" || fail "actionlint"
   else
     echo "AVERTISSEMENT : actionlint introuvable ($nodl) ; la CI vérifiera."
@@ -160,7 +161,7 @@ fi
 
 # --- 6. Trivy (job « Vulnérabilités et configuration » de security.yml) ----------------
 step "Trivy"
-if tv=$(command -v trivy || fetch_tool trivy 2>/dev/null); then
+if tv=$(command -v trivy || fetch_tool trivy); then
   # Comme la CI : seulement les fichiers suivis ou à suivre (pas .env, node_modules, .venv, data…),
   # copiés à part, modifications non commitées comprises.
   scan="$(mktemp -d)"
