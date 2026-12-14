@@ -1,6 +1,6 @@
 ---
 name: task-start
-description: Démarre une issue : branche à jour, plan et questions, puis travail autonome. À lancer sur « prends l'issue n° », seulement à la demande.
+description: "Démarre une issue : branche à jour, plan et questions, puis travail autonome. À lancer sur « prends l'issue n° », seulement à la demande."
 argument-hint: "[n° | description]"
 disable-model-invocation: true
 ---
