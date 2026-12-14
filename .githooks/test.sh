@@ -12,6 +12,10 @@ git config commit.gpgsign false
 git config core.hooksPath "$root/.githooks"
 mkdir tools && ln -s "$root/tools/commitlint" tools/commitlint && ln -s "$root/tools/secrets" tools/secrets
 key="AKIA""IOSFODNN7EXAMPLE"   # coupée pour que les gardes ne la voient pas ici
+tail40="aaaaaaaaaabbbbbbbbbbccccccccccdddddddddd"
+oai="sk""-$tail40"; oaiproj="sk""-proj-$tail40"; ant="sk""-ant-${tail40:0:30}"
+live="sk""_live_$tail40"
+slug="task""-aaaaaaaaaa-bbbbbbbbbb-cccccccccc-dddddddddd"
 
 failed=0
 check() {   # nom, code attendu (0 accepté, 1 refusé), fichier, contenu, message
@@ -33,6 +37,13 @@ check "mention AKIA sans clé"          0 d.txt "keys start with AKIA…" "docs:
 check "fichier .env indexé"            1 .env "X=1" "chore: add env"
 check ".env.example accepté"           0 .env.example "X=" "chore: add env example"
 mkdir dé && check ".env sous un chemin accentué" 1 dé/.env "X=1" "chore: add env"
+check "clé sk- dans le contenu"        1 h.txt "KEY=$oai" "chore: add config"
+check "clé sk-proj- dans le contenu"   1 i.txt "KEY=$oaiproj" "chore: add config"
+check "clé sk-ant- dans le contenu"    1 j.txt "KEY=$ant" "chore: add config"
+check "clé sk_live_ dans le contenu"     1 l.txt "KEY=$live" "chore: add config"
+check "slug snake_case avec risk_live_" 0 m.txt "x=ri$live" "docs: add slug"
+check "slug kebab-case dans le contenu" 0 k.txt "branch $slug" "docs: add slug"
+check "slug kebab-case en nom de fichier" 0 "$slug.txt" "un" "docs: add slug file"
 git config color.ui always
 check "clé AWS avec color.ui=always"   1 e.txt "KEY=$key" "chore: add config"
 

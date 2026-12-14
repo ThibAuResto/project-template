@@ -9,6 +9,10 @@ fails=0
 # Built at runtime so this file holds no key-shaped string (gitleaks, guard-secrets).
 key="AKIA""IOSFODNN7EXAMPLE"
 pem="-----BEGIN ""RSA PRIVATE KEY-----"
+tail40="aaaaaaaaaabbbbbbbbbbccccccccccdddddddddd"
+oai="sk""-$tail40"; oaiproj="sk""-proj-$tail40"; ant="sk""-ant-${tail40:0:30}"
+live="sk""_live_$tail40"
+slug="task""-aaaaaaaaaa-bbbbbbbbbb-cccccccccc-dddddddddd"; slugant="task""-ant-aaaaaaaaaa-bbbbbbbbbb-cccccc"
 
 check() { # check <script> <expected exit> <label> <json>
   local got
@@ -27,9 +31,17 @@ check guard-secrets.sh 2 "key in a Write" "{\"tool_name\":\"Write\",\"tool_input
 check guard-secrets.sh 2 "key in an Edit new_string" "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"/p/a.py\",\"old_string\":\"x\",\"new_string\":\"$key\"}}"
 check guard-secrets.sh 2 "private key in a Write" "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/p/id_rsa\",\"content\":\"$pem\"}}"
 check guard-secrets.sh 2 "key in a command" "$(bash_json "curl -H 'X-Api-Key: $key' https://api.example.com")"
+check guard-secrets.sh 2 "sk- key in a command" "$(bash_json "export K=$oai")"
+check guard-secrets.sh 2 "sk-proj- key in a command" "$(bash_json "export K=$oaiproj")"
+check guard-secrets.sh 2 "sk-ant- key in a command" "$(bash_json "export K=$ant")"
+check guard-secrets.sh 2 "sk- key alone on a line of a Write" "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/p/k\",\"content\":\"A=1\\n$oaiproj\\n\"}}"
+check guard-secrets.sh 2 "sk_live_ key in a command" "$(bash_json "export K=$live")"
 # --- guard-secrets.sh: allowed ------------------------------------------------------
 check guard-secrets.sh 0 "Edit removing a key (old_string)" "{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"/p/a.py\",\"old_string\":\"KEY='$key'\",\"new_string\":\"KEY=os.environ[\\\"API_KEY\\\"]\"}}"
 check guard-secrets.sh 0 "AKIA mention without a key" '{"tool_name":"Write","tool_input":{"file_path":"/p/doc.md","content":"keys start with AKIA…"}}'
+check guard-secrets.sh 0 "kebab-case slug containing sk-" "$(bash_json "git checkout -b fix/1-$slug")"
+check guard-secrets.sh 0 "kebab-case slug containing sk-ant-" "$(bash_json "git checkout -b fix/1-$slugant")"
+check guard-secrets.sh 0 "snake_case slug containing sk_live_" "$(bash_json "x=risk_live_$tail40")"
 check guard-secrets.sh 0 "command reading the key from the env" "$(bash_json 'curl -H \"X-Api-Key: $API_KEY\" https://api.example.com')"
 
 # Only in a project with a web front (template option HAS_WEB_FRONT).
