@@ -9,7 +9,7 @@ disable-model-invocation: true
 **But** : partir d'une issue claire et d'une branche à jour, poser au départ toutes les questions sur le « quoi », puis travailler seul jusqu'à la PR prête (`/task-ship`). Le jalon en cours est nommé dans `CLAUDE.md`.
 
 ## Choisir l'issue
-- **Un numéro** : c'est elle. **Rien** : propose **la** suivante du jalon en cours (ni PR, ni `idea`), parmi celles assignées à l'utilisateur ou sans assigné (celles d'un autre membre ne sont pas les siennes), et attends sa confirmation. **Une description** : rédige l'issue comme `/issue` (étapes 1 à 3), montre-la, crée-la après accord.
+- **Un numéro** : c'est elle. **Rien** : propose **la** suivante du jalon en cours (ni PR, ni `idea`), parmi celles assignées à l'utilisateur ou sans assigné (celles d'un autre membre ne sont pas les siennes), et attends sa confirmation. **Une description** : rédige-la comme le dit `/issue`, montre-la, crée-la après accord.
 - Rattache-la au jalon en cours si elle n'y est pas. Une issue `idea` se transforme d'abord (titre, critères, label), avec l'accord de l'utilisateur.
 - Lis-la, ses commentaires et les docs qu'elle cite. Si elle dépend d'une issue encore ouverte (« Dépend de #n »), dis-le et arrête-toi.
 
