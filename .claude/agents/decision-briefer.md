@@ -1,6 +1,6 @@
 ---
 name: decision-briefer
-description: Prépare le brief d'une issue `product` bloquée : options et compromis, recommandation marquée comme telle, points à vérifier. Lancé par `/brief`, un par issue.
+description: "Prépare le brief d'une issue `product` bloquée : options et compromis, recommandation marquée comme telle, points à vérifier. Lancé par `/brief`, un par issue."
 tools: Read, Grep, Glob, WebSearch, WebFetch
 ---
 

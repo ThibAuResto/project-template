@@ -10,6 +10,19 @@ trap 'rm -rf "$work"' EXIT
 bun test "$root/tools/template/"
 bun "$root/tools/template/render.ts" check --template "$root"
 
+# Front matter of skills, agents and rules: strict YAML, 50-300 characters for a home-made skill description.
+bun "$root/template/test/check-headers.ts" "$root"
+mkdir -p "$work/hdr/.claude/skills/bad" "$work/hdr/.claude/skills/short" "$work/hdr/.claude/agents" "$work/hdr/.claude/rules"
+echo '{"skills": {}}' > "$work/hdr/skills-lock.json"
+printf -- '---\nname: bad\ndescription: Does a thing: badly\n---\n' > "$work/hdr/.claude/skills/bad/SKILL.md"
+printf -- '---\nname: short\ndescription: "Too short."\n---\n' > "$work/hdr/.claude/skills/short/SKILL.md"
+printf -- '---\nname: a\ndescription: Does a thing: badly\n---\n' > "$work/hdr/.claude/agents/a.md"
+printf -- '---\npaths: [\n---\n' > "$work/hdr/.claude/rules/r.md"
+if bun "$root/template/test/check-headers.ts" "$work/hdr" 2> "$work/hdr.err"; then echo "FAIL check-headers: invalid headers must fail"; exit 1; fi
+for f in skills/bad/SKILL.md skills/short/SKILL.md agents/a.md rules/r.md; do
+  grep -q "$f" "$work/hdr.err" || { echo "FAIL check-headers: $f not reported"; exit 1; }
+done
+
 # The lock variants are the root lock minus the conditional skills (emil-design-eng: web, gdpr-data-handling: data).
 for v in "web:gdpr-data-handling" "data:emil-design-eng" "base:gdpr-data-handling,emil-design-eng"; do
   jq -S --arg d "${v#*:}" 'del(.skills[($d | split(",")[])])' "$root/skills-lock.json" > "$work/lock.expected"
