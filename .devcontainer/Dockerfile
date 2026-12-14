@@ -1,7 +1,7 @@
 # Project dev container (docs/adr/0002-devcontainer.md): the shared tooling and Chrome for documents
 # and slides. Each language of the project adds its toolchain here (skill add-language).
-# Versions are pinned here. CI reads bun and uv from this file (tools/ci/pinned-version.sh); other tools
-# repeated in .github/workflows/ are kept equal, checked by tools/ci/check-versions.sh.
+# Versions are pinned here only: CI reads them from this file (tools/ci/pinned-version.sh), and installs
+# shellcheck, actionlint and Trivy at these versions and checksums (tools/ci/install-tool.sh).
 # Debian, not Ubuntu: its `chromium` package is a real one (Ubuntu's is a snap), for arm64.
 # Images pinned by tag and digest, bumped by Dependabot (docker ecosystem). Dependabot only
 # rewrites FROM lines, so tools come from named stages, not `COPY --from=<image>`.
@@ -30,7 +30,7 @@ RUN apt-get update \
  && rm -rf /var/lib/apt/lists/* \
  && ln -s /usr/local/bin/bun /usr/local/bin/bunx
 
-# shellcheck: the official binary, same version and checksums as CI (SHELLCHECK_VERSION in ci.yml).
+# shellcheck: the official binary (CI reads this version and these checksums).
 ARG SHELLCHECK_VERSION=0.12.0
 RUN case "$(dpkg --print-architecture)" in \
       amd64) arch=x86_64 sum=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754 ;; \
@@ -43,8 +43,8 @@ RUN case "$(dpkg --print-architecture)" in \
  && install "/tmp/shellcheck-v${SHELLCHECK_VERSION}/shellcheck" /usr/local/bin/shellcheck \
  && rm -rf /tmp/sc.tar.xz "/tmp/shellcheck-v${SHELLCHECK_VERSION}"
 
-# actionlint (workflow syntax) and Trivy (vulnerabilities, misconfigurations): official binaries,
-# same versions and checksums as CI (ACTIONLINT_VERSION in ci.yml, TRIVY_VERSION in security.yml).
+# actionlint (workflow syntax) and Trivy (vulnerabilities, misconfigurations): official binaries.
+# CI reads these versions and checksums (keep the `key=sum` layout: tools/ci/install-tool.sh parses it).
 # zizmor needs no install: `uvx zizmor@<version>`, like semgrep.
 ARG ACTIONLINT_VERSION=1.7.12
 ARG TRIVY_VERSION=0.77.0

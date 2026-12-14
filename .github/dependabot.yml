@@ -17,8 +17,8 @@ updates:
       actions:
         patterns: ["*"]
 
-  # Images du dev container (FROM, épinglées par tag et digest). bun et uv vivent aussi dans les
-  # workflows : tools/ci/check-versions.sh fait échouer la PR tant qu'on ne les y monte pas aussi.
+  # Images du dev container (FROM, épinglées par tag et digest). La CI lit bun et uv dans le Dockerfile
+  # (tools/ci/pinned-version.sh) : une montée ici suffit.
   - package-ecosystem: docker
     directory: /.devcontainer
     schedule:

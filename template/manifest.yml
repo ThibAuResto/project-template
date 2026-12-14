@@ -92,9 +92,8 @@ files:
   - { path: tools/claude/hooks/session-start.sh, status: managed }
   - { path: tools/claude/hooks/test.sh, status: managed }
   - { path: tools/ci/local-checks.sh, status: managed }
-  - { path: tools/ci/check-versions.sh, status: managed }
   - { path: tools/ci/pinned-version.sh, status: managed }
-  - { path: tools/ci/test.sh, status: managed }
+  - { path: tools/ci/install-tool.sh, status: managed }
   - { path: tools/ci/next-version.sh, status: managed }
   - { path: tools/ci/test-next-version.sh, status: managed }
   - { path: tools/ci/checks.d/README.md, status: seed }

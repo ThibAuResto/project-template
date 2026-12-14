@@ -1,20 +1,14 @@
 #!/usr/bin/env bash
 # Vérifications locales, identiques à la CI (.github/workflows/)
 #
-# Usage : tools/ci/local-checks.sh [--all] ["titre de PR prévu"]
+# Usage : tools/ci/local-checks.sh ["titre de PR prévu"]
 #   1. commitlint sur les commits de la branche (origin/main..HEAD) et sur le titre prévu
 #      (même config que la CI : tools/commitlint/) ;
-#   2. shellcheck sur tous les scripts suivis (version épinglée dans ci.yml), la
-#      concordance des versions entre le Dockerfile et les workflows (tools/ci/check-versions.sh), puis les
+#   2. shellcheck sur tous les scripts suivis (version du Dockerfile, comme la CI), puis les
 #      tests du calcul de version de Promote (tools/ci/test-next-version.sh), des hooks Claude Code
 #      (tools/claude/hooks/test.sh) et des hooks git (.githooks/test.sh) ;
-#   3. régénération des supports, comme le job « Supports », et da.css à jour :
-#      seulement les documents et présentations dont le dossier change sur la branche ;
-#      tous (cas de test compris) si le kit, la DA (packages/design/current.css, directions/)
-#      ou ce script changent, ou avec --all.
-#      La CI, elle, régénère toujours tout ;
-#      sauf un deck docs/deliverables/weekly-*, ici comme en CI : vérifié seulement si son dossier
-#      change, même quand le kit ou la DA change ; --all le régénère quand même ;
+#   3. si docs/deliverables/, packages/design/ ou ce script changent : régénération de tous les
+#      supports, comme le job « Supports » (un deck weekly-* seulement si son dossier change), et da.css à jour ;
 #   4. code : chaque script de tools/ci/checks.d/*.sh, dans l'ordre (un par langage, ajouté par
 #      le skill add-language ; mêmes commandes que son workflow ci-<langage>.yml) ;
 #   5. si .github/ change : validation des workflows (action-validator, actionlint, zizmor hors ligne) ;
@@ -23,22 +17,13 @@
 #   téléchargé et vérifié (base de Trivy : ~2 Go au premier lancement) ; ailleurs hors dev container, étape sautée.
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
 #   Lockfiles : aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
-#   Les supports générés pendant la vérification sont remis dans leur état d'avant :
-#   pour livrer un support modifié, génère-le d'abord avec son script et commite-le.
+#   Supports : ces dossiers doivent être commités avant ; les sorties régénérées sont ensuite remises
+#   comme au dernier commit (pour livrer un support, génère-le avec son script et commite-le).
 # S'arrête à la première vérification en échec, avec son nom.
 set -euo pipefail
 
-all=0
-explicit_all=0
-title=""
-for arg in "$@"; do
-  case "$arg" in
-    --all) all=1; explicit_all=1 ;;
-    -*) printf 'Option inconnue : %s\n' "$arg" >&2; exit 2 ;;
-    *) [ -z "$title" ] || { printf 'Un seul titre attendu, entre guillemets : %s\n' "$*" >&2; exit 2; }
-       title="$arg" ;;
-  esac
-done
+[ $# -le 1 ] || { printf 'Un seul titre attendu, entre guillemets : %s\n' "$*" >&2; exit 2; }
+title="${1:-}"
 cd "$(git rev-parse --show-toplevel)"
 base="origin/main"
 
@@ -54,11 +39,6 @@ fi
 
 changed="$(git diff --name-only "$base"...HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard)"
 touches() { grep -qE "$1" <<<"$changed"; }
-# Dossier changé sur la branche (commits, modifs, fichiers nouveaux), comparé par pathspec, pas par regex.
-dir_changed() {
-  ! git diff --quiet "$base"...HEAD -- "$1" || ! git diff --quiet HEAD -- "$1" \
-    || [ -n "$(git ls-files --others --exclude-standard -- "$1")" ]
-}
 
 # --- 1. Commits conventionnels et titre de PR ------------------------------------
 step "Commits conventionnels ($base..HEAD)"
@@ -76,7 +56,7 @@ fi
 
 # --- 2. shellcheck (version épinglée dans ci.yml, installée dans le dev container) ----------
 # En session cloud (sans dev container), shellcheck, actionlint et Trivy : binaire officiel à la version
-# épinglée dans les workflows, vérifié par la somme du Dockerfile, mis en cache par version.
+# et à la somme du Dockerfile, comme la CI (tools/ci/install-tool.sh).
 # Conseil quand un outil manque ou diffère : en session cloud, pas de dev container (le proxy en bloque
 # le build, docs/adr/0002-devcontainer.md) ; l'outil y est téléchargé, c'est donc ce téléchargement qui a échoué.
 if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
@@ -84,40 +64,9 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
 else
   devc="ouvre ou reconstruis le dev container"; nodl="$devc"
 fi
-pinned() { sed -nE "s/^ +$1: ([0-9.]+).*/\1/p" .github/workflows/*.yml | head -1; }
-fetch_tool() {   # outil -> chemin du binaire
-  local t=$1 m key a v sum url dir
-  [ "${CLAUDE_CODE_REMOTE:-}" = true ] || return 1   # session cloud seulement : rien installé dans WSL (method.md)
-  m=$(uname -m)
-  [ "$(uname -s)" = Linux ] || return 1
-  case "$t-$m" in
-    shellcheck-x86_64|shellcheck-aarch64) key="arch=$m sum" ;;
-    actionlint-x86_64) key="al=amd64 alsum" ;;
-    actionlint-aarch64) key="al=arm64 alsum" ;;
-    trivy-x86_64) key="tv=64bit tvsum" ;;
-    trivy-aarch64) key="tv=ARM64 tvsum" ;;
-    *) return 1 ;;
-  esac
-  a=${key%% *}; a=${a#*=}
-  v=$(pinned "$(tr '[:lower:]' '[:upper:]' <<<"$t")_VERSION")
-  sum=$(sed -nE "s/.* $key=([0-9a-f]{64}).*/\1/p" .devcontainer/Dockerfile)
-  [ -n "$v" ] && [ -n "$sum" ] || return 1
-  case "$t" in
-    shellcheck) url="https://github.com/koalaman/shellcheck/releases/download/v$v/shellcheck-v$v.linux.$a.tar.xz" ;;
-    actionlint) url="https://github.com/rhysd/actionlint/releases/download/v$v/actionlint_${v}_linux_$a.tar.gz" ;;
-    trivy) url="https://github.com/aquasecurity/trivy/releases/download/v$v/trivy_${v}_Linux-$a.tar.gz" ;;
-  esac
-  dir="${XDG_CACHE_HOME:-$HOME/.cache}/project-template/$t-$v"
-  [ -x "$dir/$t" ] && { echo "$dir/$t"; return; }
-  rm -rf "$dir"; mkdir -p "$dir/x"
-  if ! { curl -fsSL -o "$dir/archive" "$url" \
-    && echo "$sum  $dir/archive" | sha256sum -c - >/dev/null \
-    && tar -xf "$dir/archive" -C "$dir/x" \
-    && mv "$(find "$dir/x" -type f -name "$t" | head -1)" "$dir/$t"; }; then
-    rm -rf "$dir"; return 1
-  fi
-  rm -rf "$dir/x" "$dir/archive"
-  echo "$dir/$t"
+pinned() { sed -nE "s/^ +$1: ([0-9.]+).*/\1/p" .github/workflows/*.yml | head -1; }   # zizmor : ci.yml
+fetch_tool() {   # session cloud seulement : rien installé dans WSL (method.md)
+  [ "${CLAUDE_CODE_REMOTE:-}" = true ] && tools/ci/install-tool.sh "$1"
 }
 step "shellcheck"
 if sc=$(command -v shellcheck || fetch_tool shellcheck 2>/dev/null); then
@@ -126,10 +75,6 @@ else
   echo "AVERTISSEMENT : shellcheck introuvable ($nodl) ; la CI vérifiera."
 fi
 echo "ok"
-
-step "Versions des outils (Dockerfile et workflows)"
-bash tools/ci/check-versions.sh || fail "Versions des outils"
-bash tools/ci/test.sh >/dev/null || fail "Versions des outils : tests de check-versions.sh"
 
 step "Calcul de version de Promote"
 bash tools/ci/test-next-version.sh >/dev/null || fail "Calcul de version de Promote (tools/ci/test-next-version.sh)"
@@ -141,59 +86,41 @@ bash tools/claude/hooks/test.sh || fail "Hooks Claude Code"
 step "Hooks git"
 bash .githooks/test.sh || fail "Hooks git"
 
-# --- 3. Supports (comme le job « Supports », limité à ce qui change) ----------------
-# Un changement du kit, de la DA ou de ce script peut toucher tous les supports :
-# on régénère alors tout. Sinon, seulement les dossiers de docs/deliverables/ modifiés.
-if touches '^(packages/design/(kits/|current\.css|directions/)|tools/ci/local-checks\.sh)'; then all=1; fi
-wanted() { [ "$all" = 1 ] || touches "^$1/"; }
-built=0
-# Les PDF et HTML générés changent d'octets à chaque génération (dates, identifiants) :
-# ce qui était propre avant la vérification est remis tel quel après, sauf da.css
-# quand il n'était pas à jour (il faut alors le commiter).
-dirty_before="$(git ls-files -m)"
-keep_da=0
-restore_outputs() {
-  local now f
-  now="$(git ls-files -m)"   # liste d'abord : deux git en même temps se disputent index.lock
-  while IFS= read -r f; do
-    [ -n "$f" ] || continue
-    if [ "$keep_da" = 1 ] && [ "$f" = packages/design/kits/document/da.css ]; then continue; fi
-    grep -qxF "$f" <<<"$dirty_before" || git checkout -q -- "$f"
-  done <<< "$now"
-}
-trap restore_outputs EXIT
-
-step "Supports : documents"
-shopt -s nullglob
-for d in packages/design/kits/document/example docs/deliverables/*/; do
-  d="${d%/}"
-  if [ ! -f "$d/slides.md" ] && [ -f "$d/index.html" ] && wanted "$d"; then
-    packages/design/kits/document/build-pdf.sh "$d/index.html" --png || fail "Supports : $d"
-    built=$((built + 1))
-  fi
-done
-step "Supports : da.css à jour"
-if ! git diff --exit-code --quiet -- packages/design/kits/document/da.css; then
-  keep_da=1
-  fail "packages/design/kits/document/da.css n'était pas à jour : la version régénérée est laissée dans le dossier, commite-la"
+# --- 3. Supports (job « Supports ») : tous ou aucun -------------------------------------
+if touches '^(docs/deliverables|packages/design)/|^tools/ci/local-checks\.sh$'; then
+  supports="docs/deliverables packages/design/kits/document/example"
+  # shellcheck disable=SC2086 # deux chemins sans espace
+  [ -z "$(git status --porcelain -- $supports)" ] \
+    || fail "Supports : commite d'abord $supports (leurs sorties sont régénérées puis remises comme au dernier commit)"
+  # Les PDF et HTML générés changent d'octets à chaque génération ; da.css, hors de ces chemins,
+  # reste modifié s'il n'était pas à jour (il faut alors le commiter).
+  # shellcheck disable=SC2064,SC2086
+  trap "git diff --name-only -z -- $supports | xargs -0r git checkout -q --" EXIT
+  step "Supports : documents"
+  shopt -s nullglob
+  for d in packages/design/kits/document/example docs/deliverables/*/; do
+    d="${d%/}"
+    if [ ! -f "$d/slides.md" ] && [ -f "$d/index.html" ]; then
+      packages/design/kits/document/build-pdf.sh "$d/index.html" --png || fail "Supports : $d"
+    fi
+  done
+  step "Supports : da.css à jour"
+  git diff --exit-code --quiet -- packages/design/kits/document/da.css \
+    || fail "packages/design/kits/document/da.css n'était pas à jour : la version régénérée est laissée dans le dossier, commite-la"
+  echo "ok"
+  step "Supports : présentations"
+  for f in docs/deliverables/*/slides.md; do
+    d="$(dirname "$f")"
+    # un deck weekly-* est une photo de la semaine : vérifié seulement si son dossier change (comme la CI)
+    case "$d" in docs/deliverables/weekly-*) touches "^$d/" || continue ;; esac
+    packages/design/kits/slides/build-slides.sh "$f" --png --pdf || fail "Supports : $f"
+  done
 fi
-echo "ok"
-step "Supports : présentations"
-for f in docs/deliverables/*/slides.md; do
-  d="$(dirname "$f")"
-  case "$d" in
-    docs/deliverables/weekly-*) [ "$explicit_all" = 1 ] || dir_changed "$d" || continue ;;
-    *) wanted "$d" || continue ;;
-  esac
-  packages/design/kits/slides/build-slides.sh "$f" --png --pdf || fail "Supports : $f"
-  built=$((built + 1))
-done
-[ "$built" -gt 0 ] || echo "aucun support modifié sur la branche (--all pour tout régénérer)"
 
 # --- 4. Code (un script par langage dans tools/ci/checks.d/, comme ci-<langage>.yml) ---
 # Un outil qui manque hors du dev container : le script saute son étape avec un avertissement,
 # la CI la fera.
-step "Code : versions des outils (épinglées dans les workflows)"
+step "Code : versions des outils (épinglées dans le Dockerfile)"
 check_version() {   # nom, version épinglée, version locale
   if [ "$2" != "$3" ]; then
     echo "AVERTISSEMENT : $1 $3 ici, $2 en CI : le résultat peut différer ($devc)."
@@ -201,11 +128,12 @@ check_version() {   # nom, version épinglée, version locale
     echo "$1 $3 : ok"
   fi
 }
-check_version bun "$(tools/ci/pinned-version.sh bun)" "$(bun --version)"   # bun et uv : Dockerfile, comme la CI
-command -v uv >/dev/null 2>&1 && check_version uv "$(tools/ci/pinned-version.sh uv)" "$(uv --version | cut -d' ' -f2)"
-command -v shellcheck >/dev/null 2>&1 && check_version shellcheck "$(pinned SHELLCHECK_VERSION)" "$(shellcheck --version | sed -n 's/^version: //p')"
-command -v actionlint >/dev/null 2>&1 && check_version actionlint "$(pinned ACTIONLINT_VERSION)" "$(actionlint --version | head -1)"
-command -v trivy >/dev/null 2>&1 && check_version trivy "$(pinned TRIVY_VERSION)" "$(trivy --version | sed -n 's/^Version: //p')"
+pv() { tools/ci/pinned-version.sh "$1"; }
+check_version bun "$(pv bun)" "$(bun --version)"
+command -v uv >/dev/null 2>&1 && check_version uv "$(pv uv)" "$(uv --version | cut -d' ' -f2)"
+command -v shellcheck >/dev/null 2>&1 && check_version shellcheck "$(pv shellcheck)" "$(shellcheck --version | sed -n 's/^version: //p')"
+command -v actionlint >/dev/null 2>&1 && check_version actionlint "$(pv actionlint)" "$(actionlint --version | head -1)"
+command -v trivy >/dev/null 2>&1 && check_version trivy "$(pv trivy)" "$(trivy --version | sed -n 's/^Version: //p')"
 
 for check in tools/ci/checks.d/*.sh; do
   step "Code : $(basename "$check" .sh)"

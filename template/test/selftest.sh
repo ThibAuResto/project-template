@@ -64,8 +64,9 @@ for answers in all-on all-off; do
     (cd tools/commitlint && bun install --frozen-lockfile > /dev/null)
     bash .githooks/test.sh
     bash tools/claude/hooks/test.sh
-    bash tools/ci/check-versions.sh > /dev/null || { echo "FAIL $answers: tool versions"; exit 1; }
-    bash tools/ci/test.sh > /dev/null || { echo "FAIL $answers: check-versions tests"; exit 1; }
+    for t in bun uv shellcheck actionlint trivy; do
+      tools/ci/pinned-version.sh "$t" > /dev/null || { echo "FAIL $answers: $t version not read from the Dockerfile"; exit 1; }
+    done
     [ -f .claude/rules/dockerfile.md ] || { echo "FAIL $answers: Dockerfile rules missing"; exit 1; }
     bun test tools/template/ > /dev/null 2>&1 || { echo "FAIL: render.ts tests in the rendered project"; exit 1; }
     git add -A && git commit -qm "chore: start from project template"
