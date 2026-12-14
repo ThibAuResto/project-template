@@ -19,8 +19,8 @@ check() { # check <script> <expected exit> <label> <json>
     fails=$((fails + 1))
   fi
 }
-# bash_json <command> [description]: both already JSON-escaped (\" for a quote, \n for a newline).
-bash_json() { printf '{"tool_name":"Bash","tool_input":{"command":"%s","description":"%s"}}' "$1" "${2:-}"; }
+# bash_json <command>: already JSON-escaped (\" for a quote, \n for a newline).
+bash_json() { printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
 
 # --- guard-secrets.sh: blocked ------------------------------------------------------
 check guard-secrets.sh 2 "key in a Write" "{\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"/p/a.py\",\"content\":\"KEY='$key'\"}}"

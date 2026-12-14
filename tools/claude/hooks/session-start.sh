@@ -62,7 +62,7 @@ else
   n=$(git log --format=%B origin/main..HEAD 2>/dev/null | sed -nE 's/^(.*[^[:alnum:]])?([Cc]lose[sd]?|[Ff]ix(e[sd])?|[Rr]esolve[sd]?|CLOSES|FIXES|RESOLVES) #([0-9]+).*/\4/p' | head -n 1)
 fi
 if [ -n "$n" ]; then
-  # Only the number: the issue title is untrusted text, read through gh when needed.
+  # Only the number: the issue title is untrusted text.
   say "Branche \`$branch\` : issue #$n."
 else
   say "Branche \`$branch\` : aucune issue rattachée."

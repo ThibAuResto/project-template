@@ -25,7 +25,7 @@ here=${BASH_SOURCE[0]%[/\\]*}
 version=1.0.2
 
 input=$(cat)
-command=$(hook_command "$input")
+command=$(hook_string "$input" command)
 [ -n "$command" ] || exit 0
 cwd=$(hook_string "$input" cwd)
 
