@@ -21,6 +21,7 @@
 #   comme au dernier commit (pour livrer un support, génère-le avec son script et commite-le).
 # S'arrête à la première vérification en échec, avec son nom.
 set -euo pipefail
+shopt -s nullglob   # un glob sans fichier (checks.d/, docs/deliverables/) ne donne rien
 
 [ $# -le 1 ] || { printf 'Un seul titre attendu, entre guillemets : %s\n' "$*" >&2; exit 2; }
 title="${1:-}"
@@ -97,7 +98,6 @@ if touches '^(docs/deliverables|packages/design)/|^tools/ci/local-checks\.sh$'; 
   # shellcheck disable=SC2064,SC2086
   trap "git diff --name-only -z -- $supports | xargs -0r git checkout -q --" EXIT
   step "Supports : documents"
-  shopt -s nullglob
   for d in packages/design/kits/document/example docs/deliverables/*/; do
     d="${d%/}"
     if [ ! -f "$d/slides.md" ] && [ -f "$d/index.html" ]; then
