@@ -5,25 +5,21 @@ description: Crée ou change la direction artistique (DA) du projet — spec, to
 
 # da
 
-Une DA vit dans `packages/design/directions/<slug>/` : `spec.md` (les règles, en français) et `tokens.css` (les variables, sous la classe racine `.<slug>`). **Une seule ligne choisit la DA courante** : l'import de [packages/design/current.css](../../../packages/design/current.css). Les kits (documents, slides, maquette) ne lisent que des tokens : ils suivent sans changement.
+**But** : une DA choisie par l'utilisateur, écrite une fois, et que documents, présentations et maquette suivent sans retouche. **Preuve** : chaque point de « Vérifier », montré.
 
-La DA livrée par le modèle est `directions/neutral/`. Elle sert de **référence des noms de tokens** : une nouvelle DA définit les mêmes variables (`--bg`, `--text`, `--accent`, `--font-*`, `--fs-*`, `--sp-*`, états `ok` / `ko` / `partial`…). Ne la supprime pas : elle est suivie par le modèle.
+## Le choix revient à l'utilisateur
+Cadre d'abord (public, ton, références aimées ou à éviter, contraintes : accessibilité, mention légale, marques tierces), en lisant `docs/01-product.md` : n'invente pas la cible. Puis propose, avec `impeccable`, deux ou trois pistes nettement différentes (parti pris, typographie, palette, ton). **Ne tranche pas à sa place.** Aucun nom, logo ni style qui imite une marque tierce.
 
-## Étapes
+## Comment une DA est rangée
+- Dossier `packages/design/directions/<slug>/` (slug anglais, kebab-case) : `spec.md` (parti pris, rôle de chaque police et de chaque token, usages et interdits, en français) et `tokens.css` (classe racine `.<slug>`, thèmes clair et sombre).
+- `directions/neutral/` est la **référence des noms de tokens** (`--bg`, `--text`, `--accent`, `--font-*`, `--fs-*`, `--sp-*`, états `ok` / `ko` / `partial`…) : une nouvelle DA définit les mêmes. Ne la supprime pas, le modèle la suit.
+- **Une seule ligne choisit la DA** : l'import de [packages/design/current.css](../../../packages/design/current.css), dont la 2e ligne charge ses polices (Google Fonts). La maquette `packages/design/mockup/index.html` porte `class="<slug>"` sur `<body>`.
+- Les kits ne lisent que des tokens : pas de couleur ni de police en dur. Un besoin nouveau devient un token, ajouté aussi à `neutral` s'il sert à tous les projets (issue du modèle).
+- `kits/document/da.css` est généré par `build-pdf.sh` : jamais à la main, mais commité avec la DA.
 
-1. **Cadrer** (une série de questions, avec une recommandation marquée) : public, ton, références aimées ou à éviter, contraintes (marques tierces à ne pas imiter, mention légale, accessibilité). Lis `docs/01-product.md` d'abord ; n'invente pas la cible.
-2. **Proposer** avec le plugin `impeccable` : deux ou trois pistes nettement différentes, chacune en quelques lignes (parti pris, typographie, palette, une phrase sur le ton). L'utilisateur choisit ; **ne tranche pas à sa place**.
-3. **Écrire la DA** retenue dans `packages/design/directions/<slug>/` (slug en anglais, kebab-case) :
-   - `tokens.css` : copie la structure de `directions/neutral/tokens.css` (mêmes variables, thème clair et sombre), classe racine `.<slug>` ;
-   - `spec.md` : parti pris, typographie (rôle de chaque police), couleurs (rôle de chaque token), règles d'usage et ce qu'il ne faut pas faire.
-4. **La brancher** : dans `current.css`, remplace la 1re ligne par `@import url("directions/<slug>/tokens.css");` et la 2e par l'URL Google Fonts de ses polices. Dans `packages/design/mockup/index.html`, mets `class="<slug>"` sur `<body>`.
-5. **Vérifier** :
-   - contrastes AA (texte 4,5:1, grands textes et éléments d'interface 3:1) sur fond clair et sombre, pour chaque couple texte / fond des tokens ; donne le tableau ;
-   - `packages/design/kits/document/build-pdf.sh packages/design/kits/document/example/index.html --png` (régénère aussi `da.css`) et `packages/design/kits/slides/build-slides.sh packages/design/kits/slides/template.md --png` ; regarde les deux aperçus (outil Read) ;
-   - la maquette : `/run` sur `packages/design/` (`.claude/launch.json`), si le projet a un front web.
-6. **Écrire la décision** : la DA retenue et pourquoi, dans `CLAUDE.md` (ligne « La direction artistique ») et, si c'est un choix qui engage, une issue `product` fermée par la PR. Commite `directions/<slug>/`, `current.css`, `mockup/index.html` et `kits/document/da.css` ensemble.
+## Vérifier
+- Un tableau des contrastes AA (texte 4,5:1 ; grands textes et éléments d'interface 3:1), pour chaque couple texte / fond des tokens, en clair et en sombre.
+- `packages/design/kits/document/build-pdf.sh packages/design/kits/document/example/index.html --png` et `packages/design/kits/slides/build-slides.sh packages/design/kits/slides/template.md --png`, aperçus regardés.
+- La maquette, si le projet a un front web : `/run` sur `packages/design/` (`.claude/launch.json`).
 
-## À ne pas faire
-- Pas de couleur ni de police en dur dans les kits : un besoin nouveau devient un token, ajouté aussi à `neutral` s'il sert à tous les projets (alors c'est une issue du modèle de projet).
-- Ne modifie pas `da.css` à la main : `build-pdf.sh` le régénère.
-- Pas de nom, de logo ni de style qui imite une marque tierce.
+La DA retenue et sa raison vont sur la ligne « La direction artistique » de `CLAUDE.md`, et dans une issue `product` fermée par la PR si le choix engage.

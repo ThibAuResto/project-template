@@ -5,17 +5,14 @@ description: Écrit un ADR du projet dans docs/adr/ — numéro suivant, nom de 
 
 # /adr [sujet]
 
-Écrit une décision **déjà tranchée**. Pour trancher un choix technique structurant, c'est `/engineering:architecture` d'abord ; pour une question produit ou de stack ouverte, `/grilling`. Les règles viennent de [docs/05-team.md](../../../docs/05-team.md) (« Cycle d'un ADR ») et du modèle [docs/adr/template.md](../../../docs/adr/template.md) ; elles priment sur tout autre format d'ADR (celui de `domain-modeling` compris).
+**But** : écrire une décision **déjà tranchée**, pour qu'on sache plus tard pourquoi. Pas encore tranchée : `/engineering:architecture` pour un choix technique structurant, `/grilling` pour une question produit ou de stack. **Preuve** : l'ADR au statut `Proposed`, et tout ce qui cite la décision mis à jour dans la même PR.
 
-1. **Le fond d'abord.** Il faut, tirés de la conversation, de l'issue ou des docs : le contexte, au moins deux options réellement envisagées avec leurs pour et contre, la décision et sa raison, et les conséquences. **N'invente rien** : s'il manque un élément, pose la question et attends. Si la décision n'est pas encore prise, arrête-toi et propose `/grilling`.
-2. **Numéro** : le plus grand `NNNN` de `docs/adr/` plus un, sur 4 chiffres.
-3. **Fichier** : `docs/adr/NNNN-<english-slug>.md`, slug court en anglais et en kebab-case.
-4. **Contenu** : copie le modèle, puis remplis :
-   - `Status: Proposed` (toujours, à la création : c'est l'auteur qui le passe en `Accepted` ou `Rejected` après relecture) ;
-   - `Date` : aujourd'hui, `YYYY-MM-DD` ;
-   - `Author` : le pseudo GitHub de l'utilisateur (`gh api user --jq .login`, lancé comme le dit `CLAUDE.md`, « Environnement ») ;
-   - `Domain` : le domaine de la décision, d’après les rôles de `docs/05-team.md` ;
-   - les quatre sections du modèle, en français, courtes. Valeurs techniques et statuts en anglais.
-5. **Une décision acceptée change** : on n'écrit pas par-dessus. Nouvel ADR, et l'ancien passe à `Status: Superseded by NNNN` (seule ligne modifiée dans l'ancien). Un ADR rejeté reste dans le dépôt.
-6. **Liens** : mets à jour ce qui cite la décision, dans la même PR : le doc de `docs/` concerné, la section « Statut » de `CLAUDE.md` et le `README.md` si l'ADR change la stack ou la structure, et l'issue (`Closes #n` dans la PR).
-7. **Relecture** : un ADR est relu comme le dit `docs/05-team.md` (« Cycle d’un ADR »). Rappelle-le en une ligne, avec ce qui suit : après la relecture, l'auteur passe l'ADR en `Accepted` (ou `Rejected`) dans sa PR, avant le merge. La livraison passe par `/task-ship` (branche `docs/<n°>-…` pour une issue `product`).
+## Le fond
+Tiré de la conversation, de l'issue ou des docs, **jamais inventé** : le contexte, au moins deux options réellement envisagées avec leurs pour et contre, la décision et sa raison, les conséquences. S'il en manque un, demande.
+
+## Conventions
+[docs/adr/template.md](../../../docs/adr/template.md) et « Cycle d'un ADR » de [docs/05-team.md](../../../docs/05-team.md) priment sur tout autre format (celui de `domain-modeling` compris).
+- Fichier `docs/adr/NNNN-<english-slug>.md` : numéro suivant sur 4 chiffres, slug court en kebab-case.
+- Statuts et relecture : « Cycle d'un ADR ». `Author` : le login GitHub de l'utilisateur ; `Domain` : d'après les rôles de `docs/05-team.md`. Sections en français et courtes ; valeurs techniques et statuts en anglais.
+- Une décision acceptée qui change : un nouvel ADR, et l'ancien ne change que de sa ligne `Status`.
+- Liens dans la même PR : le doc de `docs/` concerné, et la section « Statut » de `CLAUDE.md` et le `README.md` si la stack ou la structure change.
