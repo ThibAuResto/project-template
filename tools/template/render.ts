@@ -37,9 +37,10 @@ export function loadAnswers(projectDir: string): Answers {
   return { template: a.template, params: a.params ?? {}, options: a.options ?? {}, exclude: a.exclude ?? [] };
 }
 
-// An option is on when true; a parameter is on when set and not "none". "!X" negates.
+// An option is on when true; a parameter is on when set and not "none". "!X" negates; "A, B" needs both.
 function enabled(when: string | undefined, a: Answers): boolean {
   if (!when) return true;
+  if (when.includes(",")) return when.split(",").every((w) => enabled(w.trim(), a));
   if (when.startsWith("!")) return !enabled(when.slice(1), a);
   if (when in a.options) return a.options[when] === true;
   const v = a.params[when];
@@ -79,6 +80,7 @@ type Node = { kind: "file"; data: Buffer; mode: number } | { kind: "link"; targe
 function readNode(path: string): Node | undefined {
   let st;
   try { st = lstatSync(path); } catch { return undefined; }
+  if (st.isDirectory()) return undefined;
   if (st.isSymbolicLink()) return { kind: "link", target: readlinkSync(path) };
   return { kind: "file", data: readFileSync(path), mode: st.mode & 0o777 };
 }
@@ -125,17 +127,36 @@ export function render(templateDir: string, a: Answers): { dir: string; status: 
 
 export type Action = "add" | "update" | "delete" | "conflict" | "keep";
 
+// Files under a folder, relative to root (a symlink counts as a file, and is not followed).
+function filesUnder(root: string, rel: string): string[] {
+  return readdirSync(join(root, rel), { withFileTypes: true }).flatMap((d) => {
+    const r = join(rel, d.name);
+    return d.isDirectory() ? filesUnder(root, r) : [r];
+  });
+}
+
+// A path whose parent folder is a link (a skill folder that became a link) is not a file of its own.
+function readOwn(root: string, rel: string): Node | undefined {
+  const parts = rel.split("/");
+  for (let i = 1; i < parts.length; i++) {
+    const n = readNode(join(root, ...parts.slice(0, i)));
+    if (n?.kind === "link") return undefined;
+  }
+  return readNode(join(root, rel));
+}
+
 export function sync(opts: { template: string; project: string; base?: string; dryRun?: boolean }) {
   const a = loadAnswers(opts.project);
   const next = render(opts.template, a);
   const base = opts.base ? render(opts.base, a) : undefined;
   const report: [Action, string][] = [];
   const paths = new Set([...next.status.keys(), ...(base?.status.keys() ?? [])]);
+  const todo: { act: Action; rel: string; node?: Node; replaceDir?: boolean }[] = [];
   for (const rel of [...paths].sort()) {
     if (excluded(a, rel)) continue;
-    const mine = readNode(join(opts.project, rel));
-    const theirs = readNode(join(next.dir, rel));
-    const old = base ? readNode(join(base.dir, rel)) : undefined;
+    const mine = readOwn(opts.project, rel);
+    const theirs = next.status.has(rel) ? readNode(join(next.dir, rel)) : undefined;
+    const old = base?.status.has(rel) ? readNode(join(base.dir, rel)) : undefined;
     const st = next.status.get(rel) ?? base!.status.get(rel)!;
     let act: Action;
     if (!theirs) {
@@ -147,12 +168,25 @@ export function sync(opts: { template: string; project: string; base?: string; d
     else if (old && sameNode(theirs, old)) act = "keep"; // only the project changed it
     else if (old && sameNode(mine, old)) act = "update";
     else act = "conflict";
-    if (!opts.dryRun) {
-      if (act === "add" || act === "update") writeNode(join(opts.project, rel), theirs!);
-      if (act === "delete") rmSync(join(opts.project, rel));
-    }
-    report.push([act, rel]);
+    todo.push({ act, rel, node: theirs });
   }
+  // A path the template now makes a file or a link may be a folder in the project (a skill that moved
+  // to a link): it is replaced when everything in it is deleted by this very sync, else it is a conflict.
+  const deleted = new Set(todo.filter((t) => t.act === "delete").map((t) => t.rel));
+  for (const t of todo) {
+    if (t.act !== "add" || !existsSync(join(opts.project, t.rel))) continue;
+    if (filesUnder(opts.project, t.rel).every((f) => deleted.has(f))) t.replaceDir = true;
+    else t.act = "conflict";
+  }
+  if (!opts.dryRun) {
+    for (const t of todo.filter((t) => t.act === "delete")) rmSync(join(opts.project, t.rel));
+    for (const t of todo) {
+      if (t.act !== "add" && t.act !== "update") continue;
+      if (t.replaceDir) rmSync(join(opts.project, t.rel), { recursive: true });
+      writeNode(join(opts.project, t.rel), t.node!);
+    }
+  }
+  for (const t of todo) report.push([t.act, t.rel]);
   return { report, rendered: next.dir };
 }
 
@@ -161,8 +195,10 @@ export function check(templateDir: string): string[] {
   const known = new Set(m.params);
   const problems: string[] = [];
   for (const e of m.files) {
-    const w = e.when?.replace(/^!/, "");
-    if (w && !m.options.includes(w) && !known.has(w)) problems.push(`${e.path}: unknown when ${e.when}`);
+    for (const item of e.when?.split(",") ?? []) {
+      const w = item.trim().replace(/^!/, "");
+      if (!m.options.includes(w) && !known.has(w)) problems.push(`${e.path}: unknown when ${e.when}`);
+    }
     if (e.from || e.raw) { if (e.raw && !readNode(join(templateDir, e.path))) problems.push(`${e.path}: missing`); continue; }
     if (!existsSync(join(templateDir, e.path)) && !readNode(join(templateDir, e.path))) { problems.push(`${e.path}: missing`); continue; }
     for (const rel of walk(templateDir, e.path)) {

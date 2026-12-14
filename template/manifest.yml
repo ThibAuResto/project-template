@@ -47,11 +47,16 @@ files:
   - { path: .claude/privacy.md, status: managed, when: HAS_PERSONAL_DATA }
 
   # --- Skills communs ---
-  - { path: .claude/skills/grilling/, status: managed }
-  - { path: .claude/skills/tdd/, status: managed }
-  - { path: .claude/skills/domain-modeling/, status: managed }
-  - { path: .claude/skills/diagnosing-bugs/, status: managed }
-  - { path: .claude/skills/humanizer/, status: managed }
+  - { path: .agents/skills/grilling/, status: managed }
+  - { path: .claude/skills/grilling, status: managed }
+  - { path: .agents/skills/tdd/, status: managed }
+  - { path: .claude/skills/tdd, status: managed }
+  - { path: .agents/skills/domain-modeling/, status: managed }
+  - { path: .claude/skills/domain-modeling, status: managed }
+  - { path: .agents/skills/diagnosing-bugs/, status: managed }
+  - { path: .claude/skills/diagnosing-bugs, status: managed }
+  - { path: .agents/skills/humanizer/, status: managed }
+  - { path: .claude/skills/humanizer, status: managed }
   - { path: .claude/skills/task-start/, status: managed }
   - { path: .claude/skills/task-ship/, status: managed }
   - { path: .claude/skills/idea/, status: managed }
@@ -70,18 +75,24 @@ files:
   - { path: .claude/skills/modern-web-guidance/, status: managed, when: HAS_WEB_FRONT }
   - { path: tools/claude/hooks/allow-web-guidance.sh, status: managed, when: HAS_WEB_FRONT }
   - { path: .claude/skills/playwright-cli/, status: managed, when: HAS_WEB_FRONT }
-  - { path: .claude/skills/emil-design-eng/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .agents/skills/emil-design-eng/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/emil-design-eng, status: managed, when: HAS_WEB_FRONT }
 
   # --- Données personnelles ---
+  - { path: .agents/skills/gdpr-data-handling/, status: managed, when: HAS_PERSONAL_DATA }
   - { path: .claude/skills/gdpr-data-handling, status: managed, when: HAS_PERSONAL_DATA }
-  - { path: .agents/, status: managed, when: HAS_PERSONAL_DATA }
-  - { path: skills-lock.json, status: managed, when: HAS_PERSONAL_DATA }
   - { path: docs/07-privacy.md, status: seed, when: HAS_PERSONAL_DATA }
 
   # --- Équipe ---
   - { path: tools/claude/weekly-summary.md, status: managed, when: HAS_TEAM }
   - { path: docs/05-team.md, status: seed, from: template/variants/05-team.team.md, when: HAS_TEAM }
   - { path: docs/05-team.md, status: seed, from: template/variants/05-team.solo.md, when: "!HAS_TEAM" }
+
+  # --- Verrou des skills tiers (`skills-lock.json` : un fichier par combinaison d'options) ---
+  - { path: skills-lock.json, status: managed, when: "HAS_WEB_FRONT, HAS_PERSONAL_DATA" }
+  - { path: skills-lock.json, status: managed, from: template/variants/skills-lock.web.json, when: "HAS_WEB_FRONT, !HAS_PERSONAL_DATA" }
+  - { path: skills-lock.json, status: managed, from: template/variants/skills-lock.data.json, when: "!HAS_WEB_FRONT, HAS_PERSONAL_DATA" }
+  - { path: skills-lock.json, status: managed, from: template/variants/skills-lock.base.json, when: "!HAS_WEB_FRONT, !HAS_PERSONAL_DATA" }
 
   # --- Outillage ---
   - { path: .githooks/, status: managed }
@@ -92,6 +103,8 @@ files:
   - { path: tools/claude/hooks/guard-secrets.sh, status: managed }
   - { path: tools/claude/hooks/session-start.sh, status: managed }
   - { path: tools/claude/hooks/test.sh, status: managed }
+  - { path: tools/claude/patch-skills.sh, status: managed }
+  - { path: tools/claude/skill-patches/, status: managed }
   - { path: tools/ci/local-checks.sh, status: managed }
   - { path: tools/ci/pinned-version.sh, status: managed }
   - { path: tools/ci/install-tool.sh, status: managed }

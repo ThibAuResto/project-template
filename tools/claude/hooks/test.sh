@@ -132,6 +132,45 @@ if [ -f "$root/.claude/skills/playwright-cli/SKILL.md" ]; then
   fi
 fi
 
+# --- patch-skills.sh: touch-ups of the skills the `skills` CLI installs (SOURCES.md)
+fx=$(mktemp -d)
+mkdir -p "$fx/.agents/skills/a/agents" "$fx/.agents/skills/humanizer/"{agents,scripts,assets} "$fx/tools/claude/skill-patches"
+cp "$dir/../skill-patches/humanizer-fr.md" "$fx/tools/claude/skill-patches/"
+echo up >"$fx/.agents/skills/a/agents/openai.yaml"
+echo a >"$fx/.agents/skills/a/SKILL.md"
+printf '# h\n\n## How to work\n\nTreat the text.\n' >"$fx/.agents/skills/humanizer/SKILL.md"
+echo lic >"$fx/.agents/skills/humanizer/LICENSE"
+echo junk >"$fx/.agents/skills/humanizer/README.md"
+bash "$dir/../patch-skills.sh" "$fx"
+sum() { (cd "$1" && find . -type f -exec sha256sum {} + | sort | sha256sum); }
+once=$(sum "$fx")
+bash "$dir/../patch-skills.sh" "$fx"
+h="$fx/.agents/skills/humanizer"
+if [ -e "$fx/.agents/skills/a/agents" ] || [ -e "$h/agents" ] || [ -e "$h/scripts" ] || [ -e "$h/README.md" ] \
+  || [ "$(find "$h" -type f | wc -l)" -ne 3 ] || [ "$(grep -c 'fr\.md' "$h/SKILL.md")" -ne 1 ] || [ "$once" != "$(sum "$fx")" ]; then
+  echo "FAIL patch-skills.sh: agents/ kept, humanizer not reduced to SKILL.md, LICENSE and fr.md, or not idempotent"
+  fails=$((fails + 1))
+fi
+rm -rf "$fx"
+# On the real tree it changes nothing, and the lock matches what is installed.
+lock="$dir/../../../skills-lock.json"
+if [ -f "$lock" ] && [ -d "$dir/../../../.agents/skills" ]; then
+  fx=$(mktemp -d)
+  mkdir -p "$fx/tools/claude" && cp -R "$dir/../skill-patches" "$fx/tools/claude/" && cp -R "$dir/../../../.agents" "$fx/"
+  before=$(sum "$fx")
+  bash "$dir/../patch-skills.sh" "$fx"
+  [ "$before" = "$(sum "$fx")" ] || { echo "FAIL patch-skills.sh: changes the installed skills"; fails=$((fails + 1)); }
+  rm -rf "$fx"
+  for n in $(jq -r '.skills | keys[]' "$lock"); do
+    [ -d "$dir/../../../.agents/skills/$n" ] && [ -L "$dir/../../../.claude/skills/$n" ] \
+      || { echo "FAIL skills-lock.json: $n is not installed in .agents/skills with a link in .claude/skills"; fails=$((fails + 1)); }
+  done
+  if grep '"commit"' "$lock" | grep -qvE '"[0-9a-f]{40}"'; then
+    echo "FAIL skills-lock.json: a commit is not a full SHA"
+    fails=$((fails + 1))
+  fi
+fi
+
 # --- .claude/settings.json: Claude's file tools may not write .env; the ! carve-out must come last
 rules=$(grep -oE '"Edit\(!?\.env[^"]*\)"' "$root/.claude/settings.json" | tr -d '"' | paste -sd ' ' -)
 if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example)' ]; then

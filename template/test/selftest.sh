@@ -10,6 +10,13 @@ trap 'rm -rf "$work"' EXIT
 bun test "$root/tools/template/"
 bun "$root/tools/template/render.ts" check --template "$root"
 
+# The lock variants are the root lock minus the conditional skills (emil-design-eng: web, gdpr-data-handling: data).
+for v in "web:gdpr-data-handling" "data:emil-design-eng" "base:gdpr-data-handling,emil-design-eng"; do
+  jq -S --arg d "${v#*:}" 'del(.skills[($d | split(",")[])])' "$root/skills-lock.json" > "$work/lock.expected"
+  jq -S . "$root/template/variants/skills-lock.${v%%:*}.json" | diff -q - "$work/lock.expected" > /dev/null \
+    || { echo "FAIL skills-lock.${v%%:*}.json: differs from skills-lock.json minus ${v#*:}"; exit 1; }
+done
+
 # require-check.sh against a fake gh: protect-main.json as the live ruleset, next to decoys.
 mkdir -p "$work/bin" && jq '. + {id: 7, source: "o/r"}' "$root/tools/template/protect-main.json" > "$work/ruleset.json"
 echo '[{"id": 9, "name": "protect-main", "source_type": "Organization"}, {"id": 8, "name": "other", "source_type": "Repository"}]' > "$work/decoys.json"
