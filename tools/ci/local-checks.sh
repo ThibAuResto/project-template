@@ -55,7 +55,7 @@ if [ -n "$title" ]; then
   printf '%s\n' "$title" | commitlint || fail "Titre de la PR"
 fi
 
-# --- 2. shellcheck (version épinglée dans ci.yml, installée dans le dev container) ----------
+# --- 2. shellcheck (version du Dockerfile, installée dans le dev container) ----------
 # En session cloud (sans dev container), shellcheck, actionlint et Trivy : binaire officiel à la version
 # et à la somme du Dockerfile, comme la CI (tools/ci/install-tool.sh).
 # Conseil quand un outil manque ou diffère : en session cloud, pas de dev container (le proxy en bloque

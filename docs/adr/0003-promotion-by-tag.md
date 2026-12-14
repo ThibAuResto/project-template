@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-12-08
 - Amended: 2026-12-09 (#70 : git-cliff monté avec les autres versions épinglées avant chaque version du modèle)
+- Amended: 2026-12-14 (#87 : git-cliff monté au besoin seulement)
 - Author: `modèle de projet`
 - Domain: `group`
 
@@ -35,7 +36,7 @@ Trois contraintes de GitHub :
 
 ## Conséquences
 - Une version n'existe qu'une fois passée en recette : `dev` déploie des commits, `recette` et `production` des tags.
-- git-cliff est épinglé par `GIT_CLIFF_VERSION` dans `promote.yml`, que Dependabot ne suit pas (comme zizmor) : monté avec les autres versions épinglées avant chaque version du modèle (README, « Faire évoluer le modèle »).
+- git-cliff est épinglé par `GIT_CLIFF_VERSION` dans `promote.yml`, que Dependabot ne suit pas (comme zizmor) : monté au besoin seulement (README, « Faire évoluer le modèle »). *Décision changée (#87)* : plus de montée systématique avant chaque version du modèle.
 - Le contrôle admin et l'obligation de partir de la branche par défaut sont dans le fichier du workflow : un garde-fou, pas une frontière de sécurité. Quiconque peut écrire dans le dépôt peut lancer `Promote` depuis une branche où ces étapes sont retirées. Une vraie porte demande les *required reviewers* (dépôt public ou Enterprise).
 - Le contrôle admin lit la permission par l'API avec `GITHUB_TOKEN`. Le workflow n'a pas encore tourné sur un projet d'essai : la création du tag et de la release, l'appel de `deploy.yml` et cette lecture sont à vérifier au premier usage réel (#31).
 - Le dépôt du modèle a lui aussi `promote.yml` ; ses versions restent taguées à la main tant qu'on n'a pas décidé de l'y utiliser.

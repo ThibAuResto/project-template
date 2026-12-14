@@ -6,6 +6,7 @@
 - Amended: 2026-12-07 (ThibAuResto/project-template#20 : bun et uv lus dans le `Dockerfile` par les workflows)
 - Amended: 2026-12-09 (ThibAuResto/project-template#70 : pas d'outil de montée automatique, montée à la main avant chaque version du modèle)
 - Amended: 2026-12-09 (ThibAuResto/project-template#45 : image construite en CI, pas de dev container en session cloud)
+- Amended: 2026-12-14 (ThibAuResto/project-template#87 : le `Dockerfile`, seule source des versions et des sommes ; `check-versions.sh` retiré ; montée au besoin)
 - Author: `modèle de projet`
 - Domain: `group`
 

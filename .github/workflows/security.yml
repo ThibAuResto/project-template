@@ -91,7 +91,8 @@ jobs:
       # Version et somme : celles du dev container, seule source (tools/ci/install-tool.sh).
       - name: Trivy (version et somme du dev container)
         run: |
-          dirname "$(tools/ci/install-tool.sh trivy)" >> "$GITHUB_PATH"
+          p="$(tools/ci/install-tool.sh trivy)"   # à part : un échec arrête l'étape
+          dirname "$p" >> "$GITHUB_PATH"
       - run: trivy --version
       # Rouge dès un constat HIGH ou CRITICAL ; une exception se justifie dans .trivyignore.
       - run: trivy fs --scanners vuln,misconfig --severity HIGH,CRITICAL --exit-code 1 .

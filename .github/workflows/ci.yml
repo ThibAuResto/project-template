@@ -77,7 +77,10 @@ jobs:
       # somme SHA-256 du Dockerfile ; shellcheck sur le PATH pour qu'actionlint vérifie aussi les run:.
       - name: shellcheck et actionlint (version et somme du dev container)
         run: |
-          for t in shellcheck actionlint; do dirname "$(tools/ci/install-tool.sh "$t")" >> "$GITHUB_PATH"; done
+          for t in shellcheck actionlint; do
+            p="$(tools/ci/install-tool.sh "$t")"   # à part : un échec arrête l'étape
+            dirname "$p" >> "$GITHUB_PATH"
+          done
       - name: shellcheck
         run: |
           shellcheck --version
