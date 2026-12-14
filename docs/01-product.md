@@ -15,7 +15,7 @@ La référence produit : ce qu'on fait, pour qui, et ce qu'on ne fait pas. Une d
 <!-- Les fonctionnalités du premier produit montrable, en une liste courte. -->
 
 ## Hors MVP
-<!-- Ce qu'on ne fera pas avant d'avoir validé le MVP. Le garde-fou de Claude s'appuie sur cette liste
+<!-- Ce qu'on ne fera pas avant d'avoir validé le MVP. Claude s'appuie sur cette liste
      pour proposer /idea quand une demande en sort. -->
 
 ## Hypothèses à valider

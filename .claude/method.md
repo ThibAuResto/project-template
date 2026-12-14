@@ -5,11 +5,11 @@ Vient du modèle : **ne modifie pas ce fichier** ; ce qui est propre au projet v
 ## Buts
 - **Langue** : français (échanges, issues, PR, docs) ; anglais (code, fichiers, branches, commits).
 - **Une issue, une branche, une PR**. Ce qui en sort devient une issue (`/idea`), après accord.
-- **Le « quoi » se demande, le « comment » se décide** : intention, produit, choix visuel ou action irréversible ne se devinent pas. Les questions se posent au départ, avec le plan ; ensuite, seul jusqu'à la PR prête, sauf fait nouveau sur le « quoi » ou 3 échecs de suite. Issue `product` : un point d'étape commenté sur l'issue après chaque série de questions.
+- **Le « quoi » se demande, le « comment » se décide** : intention, produit, choix visuel ou action irréversible ne se devinent pas. Les questions se posent au départ, avec le plan ; ensuite, seul jusqu'à la PR prête, sauf fait nouveau sur le « quoi » ou 3 échecs de suite sur la même vérification. Issue `product` : un point d'étape commenté sur l'issue après chaque série de questions.
 - **Rester simple** : la solution la plus simple pour le besoin constaté, rien « pour plus tard ».
 - **PR prête = des preuves dans la PR** : chaque critère avec sa preuve, `tools/ci/local-checks.sh` vert (tests, typecheck et build dès qu'il y a une app), `/simplify`, `/code-review` en high et `/security-review` passés, CI verte.
 - **Dans la même PR** : une décision changée (`docs/` ou ADR), une limite de plateforme découverte (« Limites connues » de `CLAUDE.md`).
-- **Doc de librairie** jamais de mémoire (`find-docs`). Pas de serveur MCP si une CLI suffit.
+- **Doc de librairie** jamais de mémoire (`find-docs`). Pas de serveur MCP si une CLI suffit ; sinon, sa raison dans un ADR.
 
 ## Gardes
 - **Jamais de merge** ; rien poussé sur `main` sans accord.
