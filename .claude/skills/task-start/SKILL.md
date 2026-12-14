@@ -14,9 +14,9 @@ disable-model-invocation: true
 - Lis-la, ses commentaires et les docs qu'elle cite. Si elle dépend d'une issue encore ouverte (« Dépend de #n »), dis-le et arrête-toi.
 
 ## Partir de `main` à jour
-Dossier de travail propre (sinon, dis ce qui traîne et arrête-toi), branche à jour de `origin/main`. Branche `<type>/<n°>-<slug>` : type de commitlint (`tools/commitlint/`), ligne **Type** de l'issue s'il y en a une, `docs` pour une issue `product` ; slug en anglais. Supprime les branches locales dont la PR est mergée.
+Dossier de travail propre (sinon, dis ce qui traîne et arrête-toi), branche à jour de `origin/main`. Branche `<type>/<n°>-<slug>` : type de commitlint (`tools/commitlint/`), ligne **Type** de l'issue s'il y en a une, `docs` pour une issue `product` ; slug en anglais. Supprime les branches locales dont la PR est mergée (après `git fetch --prune`, `git branch -vv` les marque `[gone]`).
 
-**Session cloud** : la branche imposée (`claude/…`) reste. Le premier commit porte `Closes #<n°>` : c'est là que le hook de session et `/task-ship` lisent l'issue. Si elle a déjà des commits, rien ne doit se perdre :
+**Session cloud** : la branche imposée (`claude/…`) reste. Au moins un commit porte `Closes #<n°>` : c'est là que le hook de session et `/task-ship` lisent l'issue. Si elle a déjà des commits, rien ne doit se perdre :
 - recale-la sans demander seulement si sa dernière PR est mergée (`merged_at` non nul), qu'aucune n'est ouverte et que `git diff HEAD <commit de squash>` est vide ; sinon, arrête-toi et dis-le ;
 - d'abord une sauvegarde (`git branch -f backup/<branche>`), puis `git reset --hard origin/main`, **jamais un merge** : ses anciens `Closes #n` tromperaient le hook et `/task-ship` ;
 - si le reset est refusé, demande l'accord de l'utilisateur ; si la branche distante garde les anciens commits, le premier push se fait avec `--force-with-lease`.
