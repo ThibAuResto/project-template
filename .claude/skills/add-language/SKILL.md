@@ -1,6 +1,6 @@
 ---
 name: add-language
-description: Ajoute un langage ou une app au projet (TypeScript, Go, Python… dans apps/ ou packages/) avec tout ce que le modèle attend autour — job de CI, vérification locale, Dependabot, dev container, commandes de CLAUDE.md, vérification obligatoire. À utiliser quand l'ADR de la stack est accepté et sa PR mergée, et qu'on crée le squelette d'une app, ou qu'un nouveau langage arrive.
+description: Ajoute un langage ou une app (TypeScript, Go, Python… dans apps/ ou packages/) avec CI, vérification locale, Dependabot et dev container. À utiliser quand l'ADR de la stack est mergé et qu'on crée le squelette d'une app ou qu'un langage arrive.
 ---
 
 # add-language

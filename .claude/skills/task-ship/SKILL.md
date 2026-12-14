@@ -1,6 +1,6 @@
 ---
 name: task-ship
-description: Livre l'issue en cours jusqu'à la PR prête — critères prouvés, local-checks vert, /simplify, /code-review high et /security-review passés, PR vers main avec un tableau de preuves, CI surveillée. Ne merge jamais. Ne le lancer que si l'utilisateur le tape ou le demande, ou quand `/task-start` l'enchaîne après le feu vert.
+description: Livre l'issue en cours jusqu'à la PR prête : critères prouvés, vérifications et revues passées, PR vers main avec tableau de preuves, CI surveillée ; ne merge jamais. Seulement si l'utilisateur le demande, ou enchaîné par `/task-start`.
 ---
 
 # /task-ship

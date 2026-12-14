@@ -47,6 +47,17 @@ Audit de fin du jalon v2 : les instructions du modèle bridaient des agents de p
 - **#82-Q4 Mode `auto`** : plus de sous-agent `sonnet` ni d'`advisor` imposés. L'agent choisit son modèle et ses outils ; on le juge sur les preuves de la PR. *Précisé (#84)* : plus de mot-clé `auto` ni `auto go`. Le feu vert du plan est toujours attendu ; ensuite, `/task-start` enchaîne `/task-ship` sans repasser par l'utilisateur.
 - **Version stable** : `v0.4.0` est posé sur `main` (`6d4ae31`) avant la première PR du jalon v3, pour garder la méthode d'avant.
 
+## Écrire les skills (#96, jalon v4)
+
+Comparaison avec le kit Melvynx/kit-cerveau-ia (commit `a12e0e5`) : sur le fond, les skills maison étaient déjà sobres (#91) ; l'écart était dans la forme.
+
+- **Règle** : `.claude/rules/skills.md` (`managed`, limitée à `.claude/skills/**`), qui s'applique aux skills maison et jamais aux skills tiers de `SOURCES.md`. Elle suit elle-même ce qu'elle demande.
+- **Description** : de 50 à 300 caractères (le kit dit la même chose) ; ce que fait le skill, puis quand s'en servir avec les mots de l'utilisateur, sans le déroulé. C'est le seul texte chargé à chaque session.
+- **Corps** : **But** et **Preuve** (principe de v3), puis de la prose à l'impératif ; le détail rare va dans `references/`, les commandes fixes dans `scripts/`.
+- **Test de chaque ligne** : on la retire ; si le comportement ne change pas, on la supprime. Ce critère applique celui de #82 ligne par ligne.
+- **En-tête** : `argument-hint` si le skill prend un argument ; `disable-model-invocation` s'il envoie, publie ou paie quelque chose.
+- **Appliquée dans la même PR** : les 10 descriptions de plus de 300 caractères sont réécrites, `bootstrap` (1 500 mots) et `document` passent leur détail rare dans `references/`.
+
 ## Rendu et mise à jour (phase 3, consigne : rester simple)
 
 - **Q20 Paramètres** : en anglais, sous la forme `{{UPPER_SNAKE}}`. C'est `bootstrap` qui les remplit (questions et valeurs devinées), jamais la main.

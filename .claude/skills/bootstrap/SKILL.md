@@ -1,6 +1,6 @@
 ---
 name: bootstrap
-description: Démarre un projet depuis le modèle de projet, convertit un projet existant au modèle, ou met à jour un projet vers une nouvelle version du modèle. À utiliser quand on dit « nouveau projet depuis le modèle », « passe ce dépôt au modèle », « mets à jour depuis le modèle » ou qu'on parle de `.template-version`.
+description: Démarre un projet depuis le modèle, convertit un dépôt existant ou le met à jour. À utiliser sur « nouveau projet depuis le modèle », « passe ce dépôt au modèle », « mets à jour depuis le modèle », ou à propos de `.template-version`.
 ---
 
 # bootstrap
@@ -41,29 +41,8 @@ options:
 exclude: []   # chemins du modèle que le projet refuse (un dossier finit par /)
 ```
 
-## Nouveau projet
-- **Le dépôt doit être vide.** En local, `git init -b main` s'il n'y a pas encore de dépôt. En session cloud : branche `claude/…` sans aucun commit, sinon arrête-toi avant le rendu ; on y reste, sans `git init` : `main` naîtra sur GitHub au push.
-- `render.ts sync --template <export du tag> --project .` ne doit donner que des `add`. Puis `.template-version`, `git config core.hooksPath .githooks`, et `bun install` dans `tools/commitlint`.
-- **Vérifie avant le premier commit**, car le push sur `main` ne se rattrape pas : `bash .githooks/test.sh`, `bash tools/claude/hooks/test.sh`, `bun test tools/template/`, et aucun `{{…}}` restant hors de `tools/template/`.
-- **Sous Windows avec WSL** : écris dans `.claude/settings.local.json` (non suivi) les permissions de lecture git sous leur forme exacte, `wsl.exe -d <distro> -- zsh -lic 'cd <dossier> && <cmd>'` (dossier sous le home écrit avec `~`), pour `git status`, `git status --short`, `git diff`, `git diff --stat`, `git branch --show-current` et `git log --oneline -10`. **Jamais de `*`** dans la chaîne passée à `zsh -lic` : il autoriserait n'importe quelle commande ajoutée après.
-- Premier commit : `chore: start from project template <tag>`.
-- **Push**, si le dépôt GitHub existe et qu'il est vide : le seul push direct sur `main` permis, avant sa protection. Dis-le à l'utilisateur, et que Dependabot peut ouvrir des PR dès ce push (les versions du tag sont déjà en retard) : il les laisse ouvertes jusqu'à la fin de l'initialisation (protection de `main`, réglages du dépôt), puis les traite comme les autres. En session cloud, **seulement avec le oui explicite** : `git push origin HEAD:main` **d'abord** (le premier push d'un dépôt vide fixe la branche par défaut), puis `git push -u origin <branche claude/…>` au même commit ; jamais `git push` seul. Sans ce oui : redemande une fois, en disant que le rendu n'existe que dans le conteneur et sera perdu avec lui ; encore non, ne pousse rien, ne lance pas `setup-repo.sh` et arrête-toi en le disant.
-- Puis `tools/template/setup-repo.sh <owner>/<repo> "<jalon>"`. En session cloud, préviens avant : le proxy refusera les réglages et le ruleset, seuls les labels et le jalon seront créés. Les étapes manuelles qu'il affiche sont reprises **mot pour mot** dans ton dernier message.
-- La suite à proposer : le produit (`docs/01-product.md`, issue `product`, `/grilling`), puis la stack (ADR, `add-language`) et une DA (`da`).
-- **En session cloud, arrête-toi là** : cette session n'a chargé ni le `CLAUDE.md`, ni les skills, ni les hooks, ni les réglages du projet ; y continuer se ferait sans ses garde-fous. Ton dernier message reprend les étapes manuelles, rappelle de laisser les PR Dependabot ouvertes jusqu'à ce qu'elles soient faites, et dit d'ouvrir une nouvelle session sur le projet avant la première issue.
-
-## Conversion
-**Ne rien débrancher** : le projet garde ses fichiers, sa CI, ses règles ; le modèle s'ajoute à côté. Une issue et une branche, comme toute tâche (`/task-start`).
-- Questions pré-remplies depuis le dépôt (README, `CLAUDE.md`, `docs/`, GitHub).
-- **À blanc d'abord** (`--dry-run --verbose`) : montre `add`, `keep` (seeds déjà là) et `conflict`, et attends le feu vert.
-- **Doublons** : un `add` qui fait double emploi avec un fichier du projet (même rôle sous un autre nom, ADR du modèle déjà couvert ou au numéro déjà pris) va dans `exclude:`, avec l'accord de l'utilisateur ; sinon il reviendrait à chaque mise à jour. Relance à blanc après les exclusions, puis sans `--dry-run` : le script donne le dossier rendu (`rendered <dir>`).
-- **Chaque conflit** : diff avec le fichier du dossier rendu, puis garder le projet, prendre le modèle ou fusionner (le cas normal : ajouter ce que le modèle apporte sans retirer ce qui est propre au projet). L'utilisateur décide.
-- **Ce que le script ne fait pas**, à faire ou à laisser à l'utilisateur, dit explicitement :
-  - `CLAUDE.md` (seed, gardé) n'importe pas la méthode : propose la section « Méthode » du modèle (`@.claude/method.md`, et `@.claude/web.md` / `@.claude/privacy.md` selon les options) et le retrait de ce qu'elle remplace, en gardant ce qui est propre au projet ;
-  - les formats de clé propres au projet dans `tools/secrets/patterns.txt` et `.gitleaks.toml` ; des hooks ou une CI gardés en conflit qui ne lisent pas ce fichier le rendent inutile : fusionne ou dis-le ;
-  - les langages déjà là gardent leur CI ; leurs vérifications locales vont dans `tools/ci/checks.d/` (skill `add-language`) ;
-  - les vérifications obligatoires du ruleset dont le nom a changé, à ajouter ou retirer dans GitHub ;
-  - au merge, `.github/dependabot.yml` arrive sur `main` : les PR Dependabot restent ouvertes jusqu'à ce que ces vérifications soient à jour.
+## Nouveau projet et conversion
+Lis `references/new-project.md` pour un nouveau projet (dépôt vide, premier commit, push, `setup-repo.sh`, arrêt en session cloud) et `references/conversion.md` pour une conversion (rendu à blanc, doublons, conflits, ce que le script ne fait pas).
 
 ## Mise à jour
 Une issue et une branche (`/task-start`), « Mettre à jour le modèle de projet vers <tag> ».

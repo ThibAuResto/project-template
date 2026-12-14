@@ -1,6 +1,7 @@
 ---
 name: task-start
-description: Démarre une issue du projet et la mène jusqu'à la PR prête — issue choisie et lue, branche à jour, plan et toutes les questions sur le « quoi » en un seul échange, puis, après le feu vert, travail autonome enchaîné sur `/task-ship`. Ne le lancer que si l'utilisateur le tape ou le demande.
+description: Démarre une issue : lecture, branche à jour, plan et questions sur le « quoi » en un échange, puis travail autonome et `/task-ship` après le feu vert. Seulement si l'utilisateur le demande.
+argument-hint: "[n° | description]"
 disable-model-invocation: true
 ---
 

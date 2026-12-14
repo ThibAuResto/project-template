@@ -1,6 +1,6 @@
 ---
 name: presentation
-description: Crée une présentation du projet (deck, slides, pitch à présenter ou à envoyer) en Marp avec HTML, CSS et JS dans le thème du projet, livrée en un seul fichier HTML. À utiliser dès qu'on demande une présentation, des slides ou un deck, même sans dire « Marp ». Jamais de .pptx ni de PDF pour une présentation (PDF seulement comme test d'export, si on le demande).
+description: Crée une présentation (deck, slides, pitch) en Marp, thème du projet, livrée en un seul fichier HTML. À utiliser dès qu'on demande une présentation ou des slides, même sans dire « Marp ». Jamais de pptx ni de PDF.
 ---
 
 # presentation
