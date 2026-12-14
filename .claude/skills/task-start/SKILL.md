@@ -31,4 +31,4 @@ Montre en un seul message :
 Puis attends le feu vert.
 
 ## Après le feu vert
-Sauf pour une issue `product` (section ci-dessus), travaille seul : code, tests, docs et preuves. Enchaîne sur `/task-ship`, sans repasser par l'utilisateur. Tu t'arrêtes seulement dans les cas que dit `method.md` (« Buts ») : tu dis alors ce que tu as essayé et ce que tu proposes.
+Sauf pour une issue `product` (section ci-dessus), commente d'abord le plan validé sur l'issue (une session cloud qui s'arrête perd le chat), puis travaille seul : code, tests, docs et preuves. Enchaîne sur `/task-ship`, sans repasser par l'utilisateur. Tu t'arrêtes seulement dans les cas que dit `method.md` (« Buts ») : tu dis alors ce que tu as essayé et ce que tu proposes.

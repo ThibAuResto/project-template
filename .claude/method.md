@@ -6,6 +6,7 @@ Vient du modèle : **ne modifie pas ce fichier** ; ce qui est propre au projet v
 - **Langue** : français (échanges, issues, PR, docs) ; anglais (code, fichiers, branches, commits).
 - **Une issue, une branche, une PR**. Ce qui en sort devient une issue (`/idea`), après accord.
 - **Le « quoi » se demande, le « comment » se décide** : intention, produit, choix visuel ou action irréversible ne se devinent pas. Les questions se posent au départ, avec le plan ; ensuite, seul jusqu'à la PR prête, sauf fait nouveau sur le « quoi » ou 3 échecs de suite sur la même vérification. Issue `product` : rien n'est tranché à sa place (recommandation marquée comme telle), et un point d'étape est commenté sur l'issue après chaque série de questions.
+- **Mémoire** : une session commente l'issue à chaque série de décisions, et avant de s'arrêter sans PR (état, décidé et pourquoi, écarté et pourquoi, suite). Une préférence durable de l'utilisateur (« toujours… », « jamais… ») s'écrit, après son accord, dans `CLAUDE.md` et dans la PR en cours, hors de « Règles du projet » ; pas de fichier de mémoire dans le dépôt.
 - **Rester simple** : la solution la plus simple pour le besoin constaté, rien « pour plus tard ».
 - **PR prête = des preuves dans la PR** : chaque critère avec sa preuve, `tools/ci/local-checks.sh` vert (tests, typecheck et build dès qu'il y a une app), `/simplify`, `/code-review` en high et `/security-review` passés, CI verte.
 - **Dans la même PR** : une décision changée (`docs/` ou ADR), une limite de plateforme découverte (« Limites connues » de `CLAUDE.md`).
