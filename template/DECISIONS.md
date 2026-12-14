@@ -94,3 +94,15 @@ Idée reprise du skill `/done` de Melvynx/kit-cerveau-ia (commit `a12e0e5`) : un
 - **Point d'étape avant la PR** : une ligne de `method.md` (« Mémoire »), sans nouveau skill, car chaque description est chargée à chaque session. Un skill seulement si la ligne n'est pas suivie.
 - **Préférences** : la même ligne dit où les écrire (`CLAUDE.md`, après accord, dans la PR en cours, hors de « Règles du projet » que `rules-reviewer` relit sur le code de l'app). Le plugin `task-observer` n'est pas ajouté.
 - **Écarté** : un fichier de mémoire dans le dépôt (diff dans chaque branche, contraire à « une issue, une branche, une PR »). La mémoire reste dans GitHub, `CLAUDE.md`, `docs/` et les ADR.
+
+## Installer les skills tiers (#99, jalon v4)
+
+Idée reprise du skill `skill-manager` de Melvynx/kit-cerveau-ia (commit `a12e0e5`). Essai réel de la CLI `skills` (v1.10.0, `bunx`) commenté sur l’issue : un seul skill d’un dépôt, épinglage, `skills-lock.json` et restauration passent ; la CLI ne connaît pas nos retouches.
+
+- **Outil** : la CLI `skills`, lancée avec `bunx skills@<version>` (version épinglée), pour tous les skills tirés d’un dépôt Git. Épinglage par SHA complet (un SHA court est pris pour une branche). Un skill épinglé reste « à jour » : pour monter, on refait `add` avec le nouveau SHA.
+- **Retouches locales** (`@latest` → version épinglée, `fr.md` de `humanizer`, retrait de `agents/`) : un seul script, lancé après chaque installation ou mise à jour, testé par `tools/claude/hooks/test.sh`.
+- **`SOURCES.md`** : le tableau des sources et les règles « Quand un skill diverge » ; plus de procédure `git clone`, `cp`, `sed`.
+- **Skills « non installés »** (marketing, vidéo, Emil) : une commande `skills add` par groupe dans `SOURCES.md`, SHA complet épinglé.
+- **Hors périmètre** : les plugins (`settings.json`). Les skills tirés d’un paquet npm (`find-docs`, `playwright-cli`, `modern-web-guidance`) gardent leur procédure : leur source est le registre, pas un dépôt Git.
+- **Écarté** : un script maison d’installation (code à maintenir alors que la CLI passe l’essai) ; les procédures à la main (suivi des versions oublié, c’est le constat de départ).
+
