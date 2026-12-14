@@ -65,7 +65,6 @@ if [ "${CLAUDE_CODE_REMOTE:-}" = true ]; then
 else
   devc="ouvre ou reconstruis le dev container"; nodl="$devc"
 fi
-pinned() { sed -nE "s/^ +$1: ([0-9.]+).*/\1/p" .github/workflows/*.yml | head -1; }   # zizmor : ci.yml
 fetch_tool() {   # session cloud seulement : rien installé dans WSL (method.md)
   [ "${CLAUDE_CODE_REMOTE:-}" = true ] && tools/ci/install-tool.sh "$1"
 }
@@ -155,7 +154,7 @@ if touches '^\.github/'; then
     echo "AVERTISSEMENT : actionlint introuvable ($nodl) ; la CI vérifiera."
   fi
   # hors ligne : les audits qui interrogent GitHub (tags des actions, avis connus) tournent en CI
-  uvx "zizmor@$(pinned ZIZMOR_VERSION)" --offline .github/workflows || fail "zizmor"
+  uvx "zizmor@$(sed -nE 's/^ +ZIZMOR_VERSION: ([0-9.]+).*/\1/p' .github/workflows/ci.yml)" --offline .github/workflows || fail "zizmor"
   echo "ok"
 fi
 

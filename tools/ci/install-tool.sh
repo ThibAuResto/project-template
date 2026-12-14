@@ -8,17 +8,17 @@ set -euo pipefail
 t="$1"
 root="$(dirname "$0")/../.."
 [ "$(uname -s)" = Linux ] || { echo "$t : Linux seulement" >&2; exit 1; }
-case "$t-$(uname -m)" in
-  shellcheck-x86_64) key="arch=x86_64 sum" ;;
-  shellcheck-aarch64) key="arch=aarch64 sum" ;;
+m="$(uname -m)"
+case "$t-$m" in
+  shellcheck-x86_64|shellcheck-aarch64) key="arch=$m sum" ;;
   actionlint-x86_64) key="al=amd64 alsum" ;;
   actionlint-aarch64) key="al=arm64 alsum" ;;
   trivy-x86_64) key="tv=64bit tvsum" ;;
   trivy-aarch64) key="tv=ARM64 tvsum" ;;
-  *) echo "$t : outil ou architecture non prévu ($(uname -m))" >&2; exit 1 ;;
+  *) echo "$t : outil ou architecture non prévu ($m)" >&2; exit 1 ;;
 esac
 a=${key%% *}; a=${a#*=}
-v="$("$root/tools/ci/pinned-version.sh" "$t" "$root")"
+v="$("$root/tools/ci/pinned-version.sh" "$t")"
 sum="$(sed -nE "s/.* $key=([0-9a-f]{64}).*/\1/p" "$root/.devcontainer/Dockerfile")"
 [ -n "$sum" ] || { echo "$t : somme SHA-256 introuvable dans .devcontainer/Dockerfile" >&2; exit 1; }
 case "$t" in

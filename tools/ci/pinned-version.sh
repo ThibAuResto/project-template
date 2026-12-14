@@ -8,6 +8,7 @@ name="$1"
 dockerfile="${2:-$(dirname "$0")/../..}/.devcontainer/Dockerfile"
 tag="$(sed -nE "s#^[Ff][Rr][Oo][Mm] +(--platform=[^ ]+ +)?[^ @]*:([^@ ]+)@[^ ]+ +[Aa][Ss] +$name *\$#\2#p" "$dockerfile" | head -1)"
 tag="$(printf '%s' "$tag" | sed -E 's/-(bookworm|bullseye|trixie|slim|alpine).*$//')"
-[ -n "$tag" ] || tag="$(sed -nE "s/^ARG $(tr '[:lower:]' '[:upper:]' <<<"$name")_VERSION=([^ ]+).*/\1/p" "$dockerfile" | head -1)"
-[ -n "$tag" ] || { echo "ni « FROM …:<version>@sha256:… AS $name » ni « ARG ${name^^}_VERSION= » dans $dockerfile" >&2; exit 1; }
+var="${name^^}_VERSION"
+[ -n "$tag" ] || tag="$(sed -nE "s/^ARG $var=([^ ]+).*/\1/p" "$dockerfile" | head -1)"
+[ -n "$tag" ] || { echo "ni « FROM …:<version>@sha256:… AS $name » ni « ARG $var= » dans $dockerfile" >&2; exit 1; }
 printf '%s\n' "$tag"
