@@ -38,5 +38,5 @@ description: Crée une présentation du projet (deck, slides, pitch à présente
 
 ## Règles
 - Celles de la DA et des documents (skill `document`, spec de la DA) : mesuré ou estimé, l'IA se signale, un statut n'est jamais porté par la couleur seule, chiffres en mono.
-- Pas de couleur, de police ni de taille en dur, ni dans `slides.md` ni dans `slides.css` : un besoin qui reviendra s'ajoute à `slides.css` (et à la table ci-dessus) dans la même PR.
+- Pas de couleur, de police ni de taille en dur dans `slides.md`, ni de couleur ou de police en dur dans `slides.css` : un besoin qui reviendra s'ajoute à `slides.css` (et à la table ci-dessus) dans la même PR.
 - Pas d'image ni de marque d'un tiers sans droit de l'utiliser.

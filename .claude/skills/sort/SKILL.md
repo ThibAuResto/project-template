@@ -17,4 +17,4 @@ Les 10 plus anciennes au plus (dis-le s'il en reste), lues avec leurs commentair
 Chaque proposition s'appuie sur la référence produit (`README.md`, `docs/`, ADR) et les « Règles du projet » de `CLAUDE.md` ; une idée qui les remet en cause devient une issue `product`.
 
 ## Appliquer
-Seulement ce que l'utilisateur a validé (d'un mot pour tout, ou ligne par ligne). Une issue transformée perd le label `idea` et garde ses autres labels. Une issue fermée reçoit sa raison en commentaire, et `state_reason` `not_planned`, ou `completed` avec le lien vers la PR si elle est déjà faite.
+Seulement ce que l'utilisateur a validé (d'un mot pour tout, ou ligne par ligne). Une issue transformée prend le titre, le corps (avec ses critères), le label et le jalon validés, et perd le label `idea` (ses autres labels restent). Une issue fermée reçoit sa raison en commentaire, et `state_reason` `not_planned`, ou `completed` avec le lien vers la PR si elle est déjà faite.

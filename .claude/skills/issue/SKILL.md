@@ -18,6 +18,6 @@ En français, avec le vocabulaire de [docs/04-glossary.md](../../../docs/04-glos
 Trop vague pour écrire des critères : une question d'abord. Une tâche qui contredit une décision des docs ou d'un ADR devient une issue `product` (type `docs`) : on ne change pas une décision en passant.
 
 ## Conventions
-- **Label** : `enhancement` (feat, chore, ci, test, refactor), `bug` (fix), `documentation` (docs), `product` (question produit ou de stack à trancher). Un premier mot de la description qui est un de ces types le fixe ; sinon, déduis-le.
+- **Label** : `enhancement` (feat, chore, ci, test, refactor), `bug` (fix), `documentation` (docs), `product` (question produit ou de stack à trancher). Si le premier mot de la description est un de ces labels ou types, il les fixe et se retire de la description ; sinon, déduis-les.
 - **Jalon** : celui en cours (`CLAUDE.md`) si la tâche le sert ou débloque une de ses issues ; sinon aucun.
 - **Assigné** : seulement si la description nomme un membre ; son identifiant GitHub est dans [docs/05-team.md](../../../docs/05-team.md). GitHub refuse toute la création (422) pour un assigné qui n'est pas collaborateur : recrée sans assigné et dis-le. S'il crée l'issue en vidant `assignees`, ne recrée pas (doublon) : dis-le.

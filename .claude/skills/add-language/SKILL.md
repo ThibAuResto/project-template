@@ -9,6 +9,7 @@ description: Ajoute un langage ou une app au projet (TypeScript, Go, Python… d
 
 ## Avant
 - Un ADR accepté et mergé nomme le langage, l'outil de build, le linter et le gestionnaire de paquets (« Cycle d'un ADR » de `docs/05-team.md` ; mergé encore `Proposed` : une petite PR qui ne change que son statut). Pas d'ADR : `/grilling` puis `/adr` d'abord.
+- Le plan (chaque fichier touché et ce qu'il reçoit) attend le feu vert de l'utilisateur.
 - La doc des outils (versions, options) vient de `find-docs` ou de la doc officielle, jamais de mémoire.
 
 ## Ce qu'un langage doit avoir
