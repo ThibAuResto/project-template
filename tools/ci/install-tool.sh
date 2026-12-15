@@ -29,7 +29,7 @@ esac
 dir="${XDG_CACHE_HOME:-$HOME/.cache}/project-template/$t-$v-${sum:0:12}"   # somme dans la clé : une somme corrigée retélécharge
 [ -x "$dir/$t" ] && { echo "$dir/$t"; exit 0; }
 rm -rf "$dir"; mkdir -p "$dir/x"
-if ! { curl -fsSL -o "$dir/archive" "$url" \
+if ! { curl -fsSL --retry 3 --retry-all-errors --connect-timeout 15 --speed-limit 10000 --speed-time 30 -o "$dir/archive" "$url" \
   && echo "$sum  $dir/archive" | sha256sum -c - >/dev/null \
   && tar -xf "$dir/archive" -C "$dir/x" \
   && mv "$(find "$dir/x" -type f -name "$t" | head -1)" "$dir/$t"; }; then
