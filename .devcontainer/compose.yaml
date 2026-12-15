@@ -6,7 +6,8 @@ services:
       context: .
       dockerfile: Dockerfile
     volumes:
-      # the repository only, not its parent: neighbouring repositories and their .env stay out
+      # the repository only, not its parent: neighbouring repositories and their .env stay out.
+      # A fixed path: compose does not substitute devcontainer.json variables (workspaceFolder matches).
       - ..:/workspace:cached
     command: sleep infinity
     environment:
