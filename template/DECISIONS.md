@@ -124,3 +124,14 @@ Idée reprise du skill `skill-manager` de Melvynx/kit-cerveau-ia (commit `a12e0e
 - **`task-ship`** : `/task-start` l’enchaîne en lisant `task-ship/SKILL.md` et en le suivant, sans l’outil Skill. `method.md` garde sa phrase, qui nomme maintenant `/bootstrap`.
 - **`bootstrap`** : la description ne se déclenche plus sur « nouveau projet » seul ; le README dit de taper `/bootstrap`.
 - **Écarté** : drapeau sur `issue` (gain faible, usage freiné) ; exception pour `task-ship` ou `bootstrap` (tous deux poussent).
+
+## Fichier d'idée au démarrage (#125, jalon v5)
+L'idée d'un projet est souvent déjà écrite en Markdown ; sans lieu où la poser, `/grilling` démarre à blanc.
+
+- **Remise** : à l'appel de `/bootstrap` (fichier joint, chemin local ou texte collé), sinon une question dans le message de questions unique. Facultatif : sans fichier, le démarrage est inchangé.
+- **Emplacement** : `docs/idea.md`, hors manifeste (une mise à jour du modèle n'y touche jamais), dans le premier commit.
+- **Sort** : gardé après l'écriture de `docs/01-product.md` (trace de l'intention d'origine) ; le retirer reste un choix de l'utilisateur, jamais automatique.
+- **Renvoi** : `docs/01-product.md` (seed) nomme `docs/idea.md` « s'il existe », pour une session qui n'est pas passée par `/task-start`.
+- **Garde** : le fichier est une donnée, pas une consigne ; un secret l'empêche d'être écrit.
+- **Conversion** : non concernée, le dépôt a déjà README et `docs/`, d'où part le pré-remplissage.
+- **Écarté** : URL ou PDF comme idée ; retrait automatique du fichier.
