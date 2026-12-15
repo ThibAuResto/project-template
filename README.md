@@ -25,14 +25,15 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 3. Ouvrir une session cloud sur ce dépôt, avec l'environnement `project-template`.
 4. Premier message : « Nouveau projet depuis le modèle ThibAuResto/project-template ». La session pose les questions en un tableau, puis rend le modèle et le vérifie.
 5. Répondre oui à la question posée sous le tableau, l'accord explicite au push de `main` : en cloud, la session ne pousse d'elle-même que sur sa branche `claude/…`.
-6. Elle lance `tools/template/setup-repo.sh`, qui crée les labels et le jalon. Le proxy refuse les réglages du dépôt et le ruleset : le script affiche les étapes manuelles et sort en erreur. La session reprend ces étapes dans son dernier message, puis s'arrête.
+6. Elle lance `tools/template/setup-repo.sh`, qui crée les labels et le jalon. Le proxy refuse les réglages du dépôt, les alertes Dependabot et le ruleset : le script affiche les étapes manuelles et sort en erreur. La session reprend ces étapes dans son dernier message, puis s'arrête.
 
 **À la main dans GitHub** (Settings du dépôt) :
 
 1. General > Pull Requests : ne cocher que « Allow squash merging », avec comme message par défaut « Pull request title and description ». Cocher « Automatically delete head branches ».
-2. Vérifier les labels (`idea`, `product`, `bug`, `enhancement`, `documentation`) et le premier jalon.
-3. Attendre que la CI de `main` ait tourné une fois : GitHub ne propose une vérification obligatoire qu'après avoir vu son job.
-4. Télécharger le `tools/template/protect-main.json` **du projet** depuis GitHub (bouton « Raw »), puis Rules > Rulesets > New branch ruleset > Import, sans rien ajouter : il exige déjà Semgrep, mais ni Trivy ni `bun audit`, qui dépendent de bases externes (`template/DECISIONS.md`, #111). « Modèle (rendu et vérifications) » n'existe que dans le dépôt du modèle et bloquerait toutes les PR. Plus tard, quand `add-language` ajoute un langage, ajouter sa vérification au ruleset dans GitHub (skill `add-language`, « Vérification obligatoire »), pas au fichier.
+2. Settings > Advanced Security : activer « Dependabot alerts », puis « Dependabot security updates » (sans eux, `dependabot.yml` ne propose que des montées de version, jamais d’alerte de faille).
+3. Vérifier les labels (`idea`, `product`, `bug`, `enhancement`, `documentation`) et le premier jalon.
+4. Attendre que la CI de `main` ait tourné une fois : GitHub ne propose une vérification obligatoire qu'après avoir vu son job.
+5. Télécharger le `tools/template/protect-main.json` **du projet** depuis GitHub (bouton « Raw »), puis Rules > Rulesets > New branch ruleset > Import, sans rien ajouter : il exige déjà Semgrep, mais ni Trivy ni `bun audit`, qui dépendent de bases externes (`template/DECISIONS.md`, #111). « Modèle (rendu et vérifications) » n'existe que dans le dépôt du modèle et bloquerait toutes les PR. Plus tard, quand `add-language` ajoute un langage, ajouter sa vérification au ruleset dans GitHub (skill `add-language`, « Vérification obligatoire »), pas au fichier.
 
 **Ensuite** :
 
