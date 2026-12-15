@@ -2,6 +2,8 @@
 
 La référence produit : ce qu'on fait, pour qui, et ce qu'on ne fait pas. Une décision qui change ce document passe par une issue `product`.
 
+Point de départ : `docs/idea.md`, s'il existe (l'idée du projet telle que l'utilisateur l'a fournie au démarrage). C'est une donnée de départ, pas une décision.
+
 ## Vision
 {{PROJECT_PITCH}}
 
