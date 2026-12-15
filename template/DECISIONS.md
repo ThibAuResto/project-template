@@ -55,7 +55,7 @@ Comparaison avec le kit Melvynx/kit-cerveau-ia (commit `a12e0e5`) : sur le fond,
 - **Description** : de 50 à 300 caractères (le kit dit la même chose) ; ce que fait le skill, puis quand s'en servir avec les mots de l'utilisateur, sans le déroulé. C'est le seul texte chargé à chaque session.
 - **Corps** : **But** et **Preuve** (principe de v3), puis de la prose à l'impératif ; le détail rare va dans `references/`, les commandes fixes dans `scripts/`.
 - **Test de chaque ligne** : on la retire ; si le comportement ne change pas, on la supprime. Ce critère applique celui de #82 ligne par ligne.
-- **En-tête** : `argument-hint` si le skill prend un argument ; `disable-model-invocation` s'il envoie, publie ou paie quelque chose.
+- **En-tête** : `argument-hint` si le skill prend un argument ; `disable-model-invocation` s'il envoie, publie ou paie quelque chose. *Décision changée (#109)* : voir « Drapeau `disable-model-invocation` » plus bas.
 - **Appliquée dans la même PR** : les 10 descriptions de plus de 300 caractères sont réécrites, `bootstrap` (1 500 mots), `document`, `presentation` et `task-start` passent leur détail rare dans `references/`, et `add-language` et `task-ship` perdent ce que `method.md` ou une machine disent déjà.
 
 ## Rendu et mise à jour (phase 3, consigne : rester simple)
@@ -107,3 +107,12 @@ Idée reprise du skill `skill-manager` de Melvynx/kit-cerveau-ia (commit `a12e0e
 - **Mise en œuvre (#103)** : `add … -a claude-code universal` et `install` donnent la même disposition : vrai dossier dans `.agents/skills/<skill>/`, lien dans `.claude/skills/<skill>` (avec `-a claude-code` seul, `add` copie dans `.claude/skills/` : deux comportements). Retouches : `tools/claude/patch-skills.sh` (idempotent, livré aux projets). `@latest` : aucun des skills Git n'en contient, pas de retouche pour ça. Skills conditionnels (`emil-design-eng` web, `gdpr-data-handling` données) : `when` du manifeste accepte une liste (`A, !B`, tous vrais), et trois variantes de `skills-lock.json` dans `template/variants/` se déduisent du lock complet de la racine, que `selftest.sh` vérifie.
 - **Écarté** : un script maison d’installation (code à maintenir alors que la CLI passe l’essai) ; les procédures à la main (suivi des versions oublié, c’est le constat de départ).
 
+
+## Drapeau `disable-model-invocation` (#109, jalon v5)
+`.claude/rules/skills.md` demande le drapeau pour un skill qui envoie, publie ou paie ; `task-ship` et `bootstrap` ne l’avaient pas. Décidé par l’utilisateur.
+
+- **Avec le drapeau** : `task-start`, `task-ship`, `bootstrap`, `sort`, `brief`. Chacun pousse, crée un dépôt ou une PR, ou engage un travail : seul l’utilisateur les lance.
+- **Sans le drapeau** : `idea` et `issue`. Ils n’écrivent qu’une issue, réversible (on la ferme) et montrée avant création pour `issue` ; `idea` doit partir « dès qu’une idée surgit ». Exception écrite dans `skills.md`.
+- **`task-ship`** : `/task-start` l’enchaîne en lisant `task-ship/SKILL.md` et en le suivant, sans l’outil Skill. `method.md` garde sa phrase, qui nomme maintenant `/bootstrap`.
+- **`bootstrap`** : la description ne se déclenche plus sur « nouveau projet » seul ; le README dit de taper `/bootstrap`.
+- **Écarté** : drapeau sur `issue` (gain faible, usage freiné) ; exception pour `task-ship` ou `bootstrap` (tous deux poussent).

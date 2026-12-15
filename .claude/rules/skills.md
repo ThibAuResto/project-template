@@ -14,4 +14,4 @@ Le détail rare (cas particuliers, exemples, modèles de texte) va dans `referen
 
 Teste chaque ligne en la retirant : si le comportement de l'agent ne change pas, supprime-la. Ne répète ni ce que `method.md` dit déjà, ni ce qu'une machine vérifie (CI, commitlint, ruleset, hooks).
 
-L'en-tête porte `argument-hint` quand le skill prend un argument, et `disable-model-invocation: true` quand il envoie, publie ou paie quelque chose.
+L'en-tête porte `argument-hint` quand le skill prend un argument, et `disable-model-invocation: true` quand il pousse, crée un dépôt ou une PR, paie, ou engage un travail. Exception : un skill qui n'écrit qu'une issue, réversible et montrée avant création (`idea`, `issue`).

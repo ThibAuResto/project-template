@@ -1,6 +1,7 @@
 ---
 name: bootstrap
-description: Démarre un projet depuis le modèle, convertit un dépôt existant ou le met à jour. À utiliser sur « nouveau projet », « passe ce dépôt au modèle », « mets à jour depuis le modèle ».
+description: Démarre un projet depuis le modèle, convertit un dépôt existant ou le met à jour. À lancer avec `/bootstrap`, pour un nouveau projet, une conversion ou une mise à jour.
+disable-model-invocation: true
 ---
 
 # bootstrap
@@ -8,7 +9,7 @@ description: Démarre un projet depuis le modèle, convertit un dépôt existant
 **But** : un projet rendu depuis une version taguée du modèle, sans rien perdre de ce qui lui est propre. **Preuve**, avant de dire « terminé » :
 - `.template-version` et `.template-answers.yml` écrits et commités ;
 - aucun conflit sans décision, aucun `{{…}}` restant hors de `tools/template/` ;
-- `bash .githooks/test.sh`, `bash tools/claude/hooks/test.sh` et `bun test tools/template/` verts, plus `tools/ci/local-checks.sh` puis `/task-ship` en conversion et en mise à jour ;
+- `bash .githooks/test.sh`, `bash tools/claude/hooks/test.sh` et `bun test tools/template/` verts, plus `tools/ci/local-checks.sh` puis `task-ship` (lis son `SKILL.md` et suis-le, sans l'outil Skill) en conversion et en mise à jour ;
 - nouveau projet : dépôt configuré, ou étapes manuelles de `setup-repo.sh` reprises mot pour mot (toujours en session cloud) ;
 - conversion : chaque point de « Ce que le script ne fait pas » fait ou laissé à l'utilisateur, dit explicitement ;
 - dossiers temporaires du modèle supprimés.
