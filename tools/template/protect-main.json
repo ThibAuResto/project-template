@@ -26,7 +26,8 @@
           { "context": "Titre de la PR" },
           { "context": "Outillage" },
           { "context": "Supports (documents et présentations)" },
-          { "context": "Secrets (gitleaks)" }
+          { "context": "Secrets (gitleaks)" },
+          { "context": "SAST (semgrep)" }
         ]
       }
     }
