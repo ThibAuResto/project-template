@@ -17,6 +17,9 @@ Commune aux projets du modèle, qui la met à jour : **ne modifie pas ces fichie
 ## Statut
 Démarrage. Produit à définir d'abord (`docs/01-product.md`, issue `product`, `/grilling`), puis la stack (ADR et `add-language`).
 
+## Code maison
+Avant d'écrire du code maison, chercher les libs existantes (`find-docs`). Le plan dit si l'une vaut la dépendance, sinon pourquoi du code maison.
+
 ## Commandes
 <!-- Ajoutées par add-language quand un langage arrive : install, tout vérifier, par morceau, dev. -->
 - avant une PR : `tools/ci/local-checks.sh "<titre>"`, après un `git fetch origin main`.
