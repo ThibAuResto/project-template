@@ -190,7 +190,11 @@ if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example)' ]; then
   fails=$((fails + 1))
 fi
 
-# --- .claude/settings.json: the shipped allow rules are read-only commands of the repo, none writes to GitHub or git history
+# --- .claude/settings.json: the shipped allow rules are read-only commands of the repo (so none overlaps a deny rule, none writes to GitHub or git history)
+jq -e '.permissions.allow | length > 0' "$root/.claude/settings.json" >/dev/null \
+  || { echo "FAIL .claude/settings.json: no allow rules, or the file is not valid JSON"; fails=$((fails + 1)); }
+jq -e '.permissions.deny | index("Bash(git * --output*)")' "$root/.claude/settings.json" >/dev/null \
+  || { echo "FAIL .claude/settings.json: deny rule on git --output is missing (git diff/show/log would write a file)"; fails=$((fails + 1)); }
 while IFS= read -r rule; do
   case $rule in
     "Bash(git fetch origin main)" | "Bash(git fetch --prune)" | "Bash(git branch -vv)" \
@@ -199,11 +203,6 @@ while IFS= read -r rule; do
     *) echo "FAIL .claude/settings.json: allow rule outside the read-only list: $rule"; fails=$((fails + 1)) ;;
   esac
 done < <(jq -r '.permissions.allow[]?' "$root/.claude/settings.json")
-# no allow rule may cover a deny rule (Bash(npm *), Bash(npx *))
-if jq -r '.permissions.allow[]?' "$root/.claude/settings.json" | grep -qE '^Bash\((npm|npx|\*)'; then
-  echo "FAIL .claude/settings.json: an allow rule overlaps a deny rule"
-  fails=$((fails + 1))
-fi
 
 # --- session-start.sh: on Windows, reruns itself in the WSL distribution and folder of the project
 fake=$(mktemp -d)

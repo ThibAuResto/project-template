@@ -15,6 +15,7 @@
     "deny": [
       "Bash(npm *)",
       "Bash(npx *)",
+      "Bash(git * --output*)",
       "Edit(.env)",
       "Edit(.env.*)",
       "Edit(!.env.example)"
