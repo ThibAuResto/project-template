@@ -1,6 +1,7 @@
 ---
 name: task-ship
 description: Livre l'issue en cours en PR prête, preuves à l'appui, sans merger. À lancer quand le travail est fait ; `/task-start` l'enchaîne.
+disable-model-invocation: true
 ---
 
 # /task-ship

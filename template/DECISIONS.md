@@ -107,3 +107,12 @@ Idée reprise du skill `skill-manager` de Melvynx/kit-cerveau-ia (commit `a12e0e
 - **Mise en œuvre (#103)** : `add … -a claude-code universal` et `install` donnent la même disposition : vrai dossier dans `.agents/skills/<skill>/`, lien dans `.claude/skills/<skill>` (avec `-a claude-code` seul, `add` copie dans `.claude/skills/` : deux comportements). Retouches : `tools/claude/patch-skills.sh` (idempotent, livré aux projets). `@latest` : aucun des skills Git n'en contient, pas de retouche pour ça. Skills conditionnels (`emil-design-eng` web, `gdpr-data-handling` données) : `when` du manifeste accepte une liste (`A, !B`, tous vrais), et trois variantes de `skills-lock.json` dans `template/variants/` se déduisent du lock complet de la racine, que `selftest.sh` vérifie.
 - **Écarté** : un script maison d’installation (code à maintenir alors que la CLI passe l’essai) ; les procédures à la main (suivi des versions oublié, c’est le constat de départ).
 
+
+## Drapeau `disable-model-invocation` (#109, jalon v5)
+`.claude/rules/skills.md` demande le drapeau pour un skill qui envoie, publie ou paie ; trois skills ne l’avaient pas. Décidé par l’utilisateur.
+
+- **Avec le drapeau** : `task-start`, `task-ship`, `bootstrap`, `sort`, `brief`. Chacun pousse, crée un dépôt ou une PR, ou engage un travail : seul l’utilisateur les lance.
+- **Sans le drapeau** : `idea` et `issue`. Ils n’écrivent qu’une issue, réversible (on la ferme) et montrée avant création pour `issue` ; `idea` doit partir « dès qu’une idée surgit ». Exception écrite dans `skills.md`.
+- **`task-ship`** : `/task-start` l’enchaîne en lisant `task-ship/SKILL.md` et en le suivant, sans l’outil Skill. `method.md` garde sa phrase, qui nomme maintenant `/bootstrap`.
+- **`bootstrap`** : la description ne se déclenche plus sur « nouveau projet » seul ; le README dit de taper `/bootstrap`.
+- **Écarté** : drapeau sur `issue` (gain faible, usage freiné) ; exception pour `task-ship` ou `bootstrap` (tous deux poussent).

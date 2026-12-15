@@ -1,6 +1,7 @@
 ---
 name: bootstrap
-description: Démarre un projet depuis le modèle, convertit un dépôt existant ou le met à jour. À utiliser sur « nouveau projet », « passe ce dépôt au modèle », « mets à jour depuis le modèle ».
+description: Démarre un projet depuis le modèle, convertit un dépôt existant ou le met à jour. À lancer avec `/bootstrap`, sur « nouveau projet », « passe ce dépôt au modèle » ou « mets à jour depuis le modèle ».
+disable-model-invocation: true
 ---
 
 # bootstrap
