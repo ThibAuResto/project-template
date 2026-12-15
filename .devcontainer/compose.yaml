@@ -6,7 +6,8 @@ services:
       context: .
       dockerfile: Dockerfile
     volumes:
-      - ../..:/workspaces:cached
+      # the repository only, not its parent: neighbouring repositories and their .env stay out
+      - ..:/workspace:cached
     command: sleep infinity
     environment:
       # no usage stats from the modern-web-guidance CLI (.claude/skills/SOURCES.md)

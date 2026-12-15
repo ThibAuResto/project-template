@@ -7,6 +7,7 @@
 - Amended: 2026-12-09 (ThibAuResto/project-template#70 : pas d'outil de montée automatique, montée à la main avant chaque version du modèle)
 - Amended: 2026-12-09 (ThibAuResto/project-template#45 : image construite en CI, pas de dev container en session cloud)
 - Amended: 2026-12-14 (ThibAuResto/project-template#87 : le `Dockerfile`, seule source des versions et des sommes ; `check-versions.sh` retiré ; montée au besoin)
+- Amended: 2026-12-15 (ThibAuResto/project-template#114 : le dev container monte le dépôt seul ; lecture de `.env` refusée à l'agent)
 - Author: `modèle de projet`
 - Domain: `group`
 
@@ -20,6 +21,7 @@ Chaque projet du modèle doit avoir le même environnement de travail sur tous l
 
 ## Décision
 - **Dev container** (`.devcontainer/`) : image `devcontainers/base` Debian bookworm, bun, node (pour les CLI en `#!/usr/bin/env node`, comme commitlint ; les paquets restent gérés par bun), uv (pour lancer zizmor et Semgrep), shellcheck, actionlint et Trivy aux versions de la CI, gh, et Google Chrome sur amd64 (Chromium de Debian sur arm64), lancé sans sandbox par un petit script que `$CHROME_BIN` désigne. Le `postCreateCommand` installe commitlint et active les hooks git.
+- **Montage** : le dépôt seul (`..`, monté sur `/workspace`), pas son dossier parent. Aucun usage du modèle ne demande plusieurs dépôts, et le parent exposait à l'agent les autres dépôts du poste et leurs `.env`. Un projet qui veut des voisins élargit le montage dans son `compose.yaml`. *Décision changée (#114)* : le parent était monté sans raison écrite.
 - **Images épinglées** : les images de `FROM` sont épinglées par tag et digest, et Dependabot (écosystème `docker`) les met à jour. Il ne réécrit que les lignes `FROM` : bun, node et uv viennent d'étapes nommées (`FROM … AS bun`), pas de `COPY --from=<image>`. **Versions** : le `Dockerfile` est la seule source. Chaque job lit celle de bun et d'uv avec `tools/ci/pinned-version.sh`, et installe shellcheck, actionlint et Trivy avec `tools/ci/install-tool.sh`, à la version (`ARG`) et à la somme SHA-256 du `Dockerfile` ; `local-checks.sh` aussi. Rien n'est recopié, donc rien à comparer. *Décision changée (#87)* : `tools/ci/check-versions.sh`, qui comparait les versions recopiées dans les workflows, est retiré avec ces copies.
 - **Règles d'écriture** d'un Dockerfile (dev container ou image de l'app : aucun secret, reconstructions rapides, image minimale, pas de root, images épinglées) : `.claude/rules/dockerfile.md`, que Claude Code charge quand on touche un Dockerfile.
 - **Langages** : chaque langage du projet arrive par le skill `add-language`, qui ajoute sa chaîne d'outils au `Dockerfile`, son workflow `ci-<langage>.yml`, son script `tools/ci/checks.d/` et ses commandes dans `CLAUDE.md`.
@@ -34,4 +36,5 @@ Chaque projet du modèle doit avoir le même environnement de travail sur tous l
 - `devcontainer.yml` construit l'image du `Dockerfile` (amd64) sur chaque PR et push sur `main` qui le touche, et chaque semaine (Chrome et paquets apt ne sont pas épinglés) : un build cassé, par une PR Dependabot par exemple, se voit avant le merge. Il ne teste ni la feature ni le `postCreateCommand` de `devcontainer.json`, qui changent rarement. Filtré par chemins, ce n'est pas une vérification obligatoire de `protect-main`.
 - En session cloud, pas de dev container : le proxy refuse `pkg-containers.githubusercontent.com` (fichiers des images GHCR) et `dl.google.com` (Chrome), et les `RUN` d'un build n'ont pas le proxy. Les vérifications y tournent directement (`local-checks.sh` télécharge shellcheck, actionlint et Trivy) ; le faire construire là-bas (proxy et certificat passés au build) a été écarté (ThibAuResto/project-template#45) : du code propre au cloud dans l'image de tous les projets, pour un besoin que la CI couvre.
 - **À réexaminer** (images préconstruites) si plusieurs projets actifs reconstruisent la même base, si le premier démarrage devient un vrai frein, ou si la CI doit tourner dans le conteneur.
+- Un `git worktree` créé hors du dépôt n'est pas pris en charge dans le dev container : son `.git` pointe vers le dépôt principal, qui n'est pas monté.
 - Un job de langage devient une vérification obligatoire de `protect-main` une fois sur `main`, pas avant (sinon les PR ouvertes restent bloquées).

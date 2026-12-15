@@ -18,7 +18,10 @@
       "Bash(git * --output*)",
       "Edit(.env)",
       "Edit(.env.*)",
-      "Edit(!.env.example)"
+      "Edit(!.env.example)",
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(!.env.example)"
     ]
   },
   "attribution": {

@@ -183,9 +183,9 @@ if [ -f "$lock" ] && [ -d "$dir/../../../.agents/skills" ]; then
   fi
 fi
 
-# --- .claude/settings.json: Claude's file tools may not write .env; the ! carve-out must come last
-rules=$(grep -oE '"Edit\(!?\.env[^"]*\)"' "$root/.claude/settings.json" | tr -d '"' | paste -sd ' ' -)
-if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example)' ]; then
+# --- .claude/settings.json: Claude's file tools may neither write nor read .env; each ! carve-out must come last
+rules=$(grep -oE '"(Edit|Read)\(!?\.env[^"]*\)"' "$root/.claude/settings.json" | tr -d '"' | paste -sd ' ' -)
+if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example) Read(.env) Read(.env.*) Read(!.env.example)' ]; then
   echo "FAIL .claude/settings.json: .env deny rules missing or out of order ($rules)"
   fails=$((fails + 1))
 fi
