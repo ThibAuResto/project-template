@@ -1,9 +1,9 @@
 # Promotion par tag (docs/adr/0003-promotion-by-tag.md du modèle).
-# recette : version suivante depuis les Conventional Commits depuis le dernier tag (git-cliff,
+# qlt (quality) : version suivante depuis les Conventional Commits depuis le dernier tag (git-cliff,
 #   cliff.toml), tag et préversion avec ses notes, déploiement de ce tag, puis la préversion devient
 #   la dernière release. Déploiement raté : « Re-run failed jobs » (relancer tout s'arrêterait sur
 #   « rien à promouvoir », le tag existe déjà).
-# production : déploiement de la dernière release, donc passée en recette (ou de la version demandée : retour arrière),
+# prod (stable) : déploiement de la dernière release, donc passée en qlt (ou de la version demandée : retour arrière),
 #   réservé aux admins du dépôt. Pas de « required reviewers » : sur un dépôt privé, il faut
 #   GitHub Enterprise.
 # Le tag est créé par l'API avec GITHUB_TOKEN : il ne déclenche aucun workflow, d'où le
@@ -17,9 +17,9 @@ on:
         description: Environnement
         required: true
         type: choice
-        options: [recette, production]
+        options: [qlt, prod]
       version:
-        description: "production seulement : version à déployer (ex. v1.2.0) ; vide = la dernière release"
+        description: "prod seulement : version à déployer (ex. v1.2.0) ; vide = la dernière release"
         required: false
         type: string
 
@@ -32,7 +32,7 @@ concurrency:   # une seule promotion à la fois, sans annuler celle en cours
 jobs:
   release:
     name: Version et release
-    if: inputs.environment == 'recette'
+    if: inputs.environment == 'qlt'
     runs-on: ubuntu-latest
     permissions:
       contents: write   # tag et release, par l'API
@@ -72,8 +72,8 @@ jobs:
         run: gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md" --prerelease
 
   pick:
-    name: Version pour la production
-    if: inputs.environment == 'production'
+    name: Version pour prod
+    if: inputs.environment == 'prod'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -94,7 +94,7 @@ jobs:
         run: |
           role="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_TRIGGERING_ACTOR/permission" --jq .permission)"
           if [ "$role" != admin ]; then
-            echo "::error::Production réservée aux admins du dépôt ($GITHUB_TRIGGERING_ACTOR : $role)."
+            echo "::error::prod réservée aux admins du dépôt ($GITHUB_TRIGGERING_ACTOR : $role)."
             exit 1
           fi
       - id: tag
@@ -106,22 +106,22 @@ jobs:
             echo "::error::version : vX.Y.Z attendu (reçu « $WANTED »)."
             exit 1
           fi
-          # sans version : la dernière release, donc passée en recette (une préversion n'est pas « latest »)
+          # sans version : la dernière release, donc passée en qlt (une préversion n'est pas « latest »)
           tag="$(gh release view ${WANTED:+"$WANTED"} --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
 
-  deploy-recette:
+  deploy-qlt:
     needs: release
     permissions:
       contents: read
     uses: ./.github/workflows/deploy.yml   # zizmor: ignore[self-repository] -- la forme $/ est refusée par actionlint (version épinglée)
     with:
-      environment: recette
+      environment: qlt
       ref: ${{ needs.release.outputs.tag }}
 
   validate:
-    name: Version validée en recette
-    needs: [release, deploy-recette]
+    name: Version validée en qlt
+    needs: [release, deploy-qlt]
     runs-on: ubuntu-latest
     permissions:
       contents: write   # la préversion devient la dernière release
@@ -131,11 +131,11 @@ jobs:
           TAG: ${{ needs.release.outputs.tag }}
         run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest
 
-  deploy-production:
+  deploy-prod:
     needs: pick
     permissions:
       contents: read
     uses: ./.github/workflows/deploy.yml   # zizmor: ignore[self-repository] -- la forme $/ est refusée par actionlint (version épinglée)
     with:
-      environment: production
+      environment: prod
       ref: ${{ needs.pick.outputs.tag }}

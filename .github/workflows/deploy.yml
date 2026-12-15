@@ -1,7 +1,7 @@
 # Déploiement d'une version vers un environnement (docs/adr/0003-promotion-by-tag.md du modèle).
 # Fichier du projet : remplace l'étape factice par le déploiement de ton hébergeur ; le modèle ne
-# le réécrit plus. Lancé à chaque merge dans main (environnement dev) et par promote.yml (recette,
-# production, avec le tag de la version).
+# le réécrit plus. Lancé à chaque merge dans main (environnement intg) et par promote.yml (qlt,
+# prod, avec le tag de la version).
 # Secrets par environnement : `environment:` sur le job demande GitHub Pro ou Team pour un dépôt
 # privé ; sinon, des secrets du dépôt nommés par environnement.
 name: Déploiement
@@ -12,7 +12,7 @@ on:
   workflow_call:
     inputs:
       environment:
-        description: dev, recette ou production
+        description: intg, qlt ou prod
         required: true
         type: string
       ref:
@@ -29,10 +29,10 @@ jobs:
     permissions:
       contents: read
     concurrency:   # un déploiement à la fois par environnement, sans annuler celui en cours
-      group: deploy-${{ inputs.environment || 'dev' }}
+      group: deploy-${{ inputs.environment || 'intg' }}
       cancel-in-progress: false
     env:
-      TARGET: ${{ inputs.environment || 'dev' }}
+      TARGET: ${{ inputs.environment || 'intg' }}
       REF: ${{ inputs.ref || github.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
