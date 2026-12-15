@@ -3,6 +3,8 @@
 # son workflow ci-<langage>.yml (skill add-language).
 # SAST : Semgrep CE (règles du registre semgrep.dev) sur notre code et nos workflows. Pas CodeQL :
 # ses conditions interdisent un dépôt privé sans licence GitHub Advanced Security.
+# Obligatoires (protect-main) : gitleaks et Semgrep. Trivy et bun audit ne le sont pas : leur verdict
+# dépend de bases publiques de vulnérabilités, qui changent sans rapport avec la PR.
 # Trivy : dépendances vulnérables et mauvaises configurations (Dockerfile…), sans les secrets (gitleaks),
 # en sortie texte (pas de SARIF : code scanning demande la même licence).
 name: Sécurité
