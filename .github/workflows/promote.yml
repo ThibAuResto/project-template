@@ -94,7 +94,7 @@ jobs:
         run: |
           role="$(gh api "repos/$GITHUB_REPOSITORY/collaborators/$GITHUB_TRIGGERING_ACTOR/permission" --jq .permission)"
           if [ "$role" != admin ]; then
-            echo "::error::prod réservée aux admins du dépôt ($GITHUB_TRIGGERING_ACTOR : $role)."
+            echo "::error::L’environnement prod est réservé aux admins du dépôt ($GITHUB_TRIGGERING_ACTOR : $role)."
             exit 1
           fi
       - id: tag

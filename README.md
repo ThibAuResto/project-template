@@ -14,7 +14,7 @@ Le modèle se **suit** : un projet garde sa version (`.template-version`) et peu
 2. Créer le dépôt GitHub du projet (privé, vide, sans README), le cloner, l'ouvrir avec Claude Code.
 3. Dire : « /bootstrap nouveau projet depuis le modèle `<owner>/<ce-dépôt>` ». Le skill pose toutes les questions en un tableau, rend le modèle, pousse le premier commit sur `main` et configure le dépôt (`tools/template/setup-repo.sh`).
 
-Le même skill **convertit** un projet existant (« /bootstrap passe ce dépôt au modèle ») et **met à jour** un projet (« /bootstrap mets à jour depuis le modèle ») : voir [.claude/skills/bootstrap/SKILL.md](.claude/skills/bootstrap/SKILL.md).
+Le même skill **convertit** un projet existant (« /bootstrap passe ce dépôt au modèle ») et **met à jour** un projet (« /bootstrap mets à jour depuis le modèle ») : voir [.claude/skills/bootstrap/SKILL.md](.claude/skills/bootstrap/SKILL.md). Un projet rendu avant #108 doit, en recevant `promote.yml`, adapter son `deploy.yml` (fichier du projet) et ses Environments GitHub ou secrets : `dev`, `recette` et `production` deviennent `intg`, `qlt` et `prod` (ADR 0003).
 
 ## Démarrer un projet en session cloud
 
@@ -38,7 +38,7 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 **Ensuite** :
 
 - Ouvrir une **nouvelle session** sur le projet : celle du bootstrap n'a chargé ni le `CLAUDE.md`, ni la méthode, ni les skills et les hooks du projet. Le produit passe avant la stack. Une idée déjà écrite en Markdown se donne à `/bootstrap` (fichier joint, chemin ou texte collé, sinon il la demande) : elle est enregistrée en `docs/idea.md`, et `/grilling` part de ce fichier si le premier message le cite (voir ci-dessous), comme d'un point de départ dont chaque point est confirmé par une question. Premier message : `/task-start Définir le produit : cible, problème, MVP et hors MVP dans docs/01-product.md` (avec une idée fournie : `/task-start Définir le produit à partir de docs/idea.md : …`). Dans #38, c'est une issue `product` de ce type, menée avec `/grilling`, qui a marché ; cette commande précise n'y a pas été tapée telle quelle.
-- À la création de chaque conteneur de session (pas à la reprise d'une session), le script d'installation de l'environnement `project-template` active les hooks git, installe commitlint et les plugins dans **chaque** dépôt issu du modèle (voir ci-dessous). shellcheck, actionlint et Trivy ne s'y installent pas : en session cloud, `tools/ci/local-checks.sh` les télécharge à la version épinglée au premier lancement. Vérifié en lançant le script dans une session déjà ouverte, sur le modèle et sur un projet rendu ; **non vérifié depuis dans une nouvelle session** sur un projet (état au 2026-12-15).
+- À la création de chaque conteneur de session (pas à la reprise d'une session), le script d'installation de l'environnement `project-template` active les hooks git, installe commitlint et les plugins dans **chaque** dépôt issu du modèle (voir ci-dessous). shellcheck, actionlint et Trivy ne s'y installent pas : en session cloud, `tools/ci/local-checks.sh` les télécharge à la version épinglée au premier lancement. Vérifié en lançant le script dans une session déjà ouverte, sur le modèle et sur un projet rendu ; **non vérifié dans une nouvelle session** sur un projet (état au 2026-12-15).
 
 ### Script d'installation de l'environnement cloud
 
