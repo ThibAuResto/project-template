@@ -4,8 +4,8 @@
 #   tools/template/setup-repo.sh <owner>/<repo> "<first milestone>" [--template]
 #
 # Squash merge only (PR title as the commit), branches deleted on merge, labels, first milestone,
-# ruleset protect-main (tools/template/protect-main.json). --template also ticks "Template repository"
-# and requires the template's own check, « Modèle (rendu et vérifications) ».
+# Dependabot alerts and security updates, ruleset protect-main (tools/template/protect-main.json).
+# --template also ticks "Template repository" and requires the template's own check, « Modèle (rendu et vérifications) ».
 # Idempotent: what already exists is left as is, except the template's labels, reset to its name,
 # color and description. GitHub's other default labels (duplicate, wontfix…) are kept.
 # What GitHub refuses is listed at the end, as steps to do by hand in the GitHub web interface
@@ -24,6 +24,8 @@ manual() { # the steps GitHub refused, to do in the web interface
   for step in "${failed[@]}"; do
     case $step in
       settings) printf '  - General > Pull Requests : seul « Allow squash merging » coché, « Default commit message » =\n    « Pull request title and description », « Automatically delete head branches » coché.%s\n' "$($is_template && echo ' En haut de General : « Template repository » coché.')" ;;
+      alerts) printf '  - Settings > Advanced Security : « Dependabot alerts » puis « Dependabot security updates » activés.\n' ;;
+      fixes) printf '  - Settings > Advanced Security : « Dependabot security updates » activé.\n' ;;
       label*) printf '  - Issues > Labels : %s.\n' "${step#label }" ;;
       milestone) printf '  - Issues > Milestones : « %s ».\n' "$milestone" ;;
       ruleset) printf '  - Après le premier passage de la CI sur main (GitHub ne propose une vérification obligatoire\n    qu'\''après avoir vu son job) : Rules > Rulesets > New branch ruleset > Import, avec le\n    tools/template/protect-main.json de ce dépôt.\n    %s\n' "$($is_template && echo 'Puis y ajouter la vérification « Modèle (rendu et vérifications) ».' || echo 'Sans y ajouter « Modèle (rendu et vérifications) », qui n'\''existe que dans le dépôt du modèle.')" ;;
@@ -43,6 +45,13 @@ call "réglages de fusion" settings -X PATCH "repos/$repo" \
   -F allow_squash_merge=true -F allow_merge_commit=false -F allow_rebase_merge=false \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY \
   -F delete_branch_on_merge=true -F is_template=$is_template
+
+# Dependabot alerts first: security updates need them, so a refusal of the alerts skips the updates
+# (one manual step covers both). Both answer 204 and are idempotent.
+call "alertes Dependabot" alerts -X PUT "repos/$repo/vulnerability-alerts"
+if [[ " ${failed[*]-} " != *" alerts "* ]]; then
+  call "mises à jour de sécurité Dependabot" fixes -X PUT "repos/$repo/automated-security-fixes"
+fi
 
 while IFS='|' read -r name color desc; do
   if out=$(gh api "repos/$repo/labels/$name" 2>&1); then # GitHub's defaults (bug…) already exist
