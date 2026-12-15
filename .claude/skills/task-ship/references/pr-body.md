@@ -7,6 +7,6 @@ Les sections sont celles de `.github/pull_request_template.md`, dans le même or
 - `## Résumé`, que lit la synthèse hebdomadaire ;
 - `## Preuves` : un tableau, une ligne par critère (critère, preuve), puis `local-checks.sh` et chaque relecture avec son résultat (constats corrigés, écartés avec leur raison, ou « aucun ») ;
 - `## Comment tester` ;
-- `Closes #<n°>`, en dernière ligne.
+- `Closes #<n°>`, en dernière ligne du texte écrit (en session cloud, la plateforme ajoute son pied après).
 
 Le sujet du titre de la PR est en français (`fix: …`) : il devient le commit de squash.
