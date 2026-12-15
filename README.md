@@ -30,7 +30,7 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 **À la main dans GitHub** (Settings du dépôt) :
 
 1. General > Pull Requests : ne cocher que « Allow squash merging », avec comme message par défaut « Pull request title and description ». Cocher « Automatically delete head branches ».
-2. Settings > Advanced Security : activer « Dependabot alerts », puis « Dependabot security updates » (sans eux, `dependabot.yml` ne propose que des montées de version, jamais d’alerte de faille).
+2. Settings > Advanced Security : activer « Dependabot alerts », puis « Dependabot security updates » et « Dependabot malware alerts » (ce dernier n’a pas de point d’API connu : toujours à la main ; sans les deux premiers, `dependabot.yml` ne propose que des montées de version, jamais d’alerte de faille).
 3. Vérifier les labels (`idea`, `product`, `bug`, `enhancement`, `documentation`) et le premier jalon.
 4. Attendre que la CI de `main` ait tourné une fois : GitHub ne propose une vérification obligatoire qu'après avoir vu son job.
 5. Télécharger le `tools/template/protect-main.json` **du projet** depuis GitHub (bouton « Raw »), puis Rules > Rulesets > New branch ruleset > Import, sans rien ajouter : il exige déjà Semgrep, mais ni Trivy ni `bun audit`, qui dépendent de bases externes (`template/DECISIONS.md`, #111). « Modèle (rendu et vérifications) » n'existe que dans le dépôt du modèle et bloquerait toutes les PR. Plus tard, quand `add-language` ajoute un langage, ajouter sa vérification au ruleset dans GitHub (skill `add-language`, « Vérification obligatoire »), pas au fichier.
