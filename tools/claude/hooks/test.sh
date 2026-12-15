@@ -190,6 +190,21 @@ if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example)' ]; then
   fails=$((fails + 1))
 fi
 
+# --- .claude/settings.json: the shipped allow rules are read-only commands of the repo, none writes to GitHub or git history
+while IFS= read -r rule; do
+  case $rule in
+    "Bash(git fetch origin main)" | "Bash(git fetch --prune)" | "Bash(git branch -vv)" \
+      | "Bash(git status *)" | "Bash(git diff *)" | "Bash(git log *)" | "Bash(git show *)" | "Bash(git rev-parse *)" \
+      | "Bash(tools/ci/local-checks.sh *)" | "Bash(bash tools/claude/hooks/test.sh)") ;;
+    *) echo "FAIL .claude/settings.json: allow rule outside the read-only list: $rule"; fails=$((fails + 1)) ;;
+  esac
+done < <(jq -r '.permissions.allow[]?' "$root/.claude/settings.json")
+# no allow rule may cover a deny rule (Bash(npm *), Bash(npx *))
+if jq -r '.permissions.allow[]?' "$root/.claude/settings.json" | grep -qE '^Bash\((npm|npx|\*)'; then
+  echo "FAIL .claude/settings.json: an allow rule overlaps a deny rule"
+  fails=$((fails + 1))
+fi
+
 # --- session-start.sh: on Windows, reruns itself in the WSL distribution and folder of the project
 fake=$(mktemp -d)
 printf '#!/usr/bin/env bash\necho "##session-start## $*"\n' >"$fake/wsl.exe"
