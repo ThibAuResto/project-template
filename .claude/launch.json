@@ -3,10 +3,8 @@
   "configurations": [
     {
       "name": "mockup",
-      "runtimeExecutable": "wsl.exe",
+      "runtimeExecutable": "python3",
       "runtimeArgs": [
-        "--",
-        "python3",
         "-m",
         "http.server",
         "4173",
