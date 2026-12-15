@@ -52,3 +52,17 @@ updates:
     groups:
       commitlint:
         patterns: ["@commitlint/*"]
+
+  # Features du dev container (devcontainer.json, ex. github-cli) ; le Dockerfile reste suivi par l'écosystème docker ci-dessus.
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7   # attendre une semaine qu'une version soit éprouvée (paquet piégé, version retirée)
+    commit-message:
+      prefix: ci
+      include: scope
+    groups:
+      devcontainer-features:
+        patterns: ["*"]
