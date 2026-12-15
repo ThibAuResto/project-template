@@ -16,4 +16,4 @@
 | `.claude/` | méthode, skills, sous-agents et réglages de Claude Code |
 
 ## Modèle de projet
-Ce dépôt vient d’un modèle de projet (son dépôt est indiqué dans `.template-answers.yml`). Sa version est dans `.template-version`, les réponses données au démarrage dans `.template-answers.yml`. Pour le mettre à jour : skill `bootstrap` (« mets à jour depuis le modèle »).
+Ce dépôt vient d’un modèle de projet (son dépôt est indiqué dans `.template-answers.yml`). Sa version est dans `.template-version`, les réponses données au démarrage dans `.template-answers.yml`. Pour le mettre à jour : skill `/bootstrap` (« /bootstrap mets à jour depuis le modèle »).

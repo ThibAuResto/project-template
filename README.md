@@ -14,7 +14,7 @@ Le modèle se **suit** : un projet garde sa version (`.template-version`) et peu
 2. Créer le dépôt GitHub du projet (privé, vide, sans README), le cloner, l'ouvrir avec Claude Code.
 3. Dire : « /bootstrap nouveau projet depuis le modèle `<owner>/<ce-dépôt>` ». Le skill pose toutes les questions en un tableau, rend le modèle, pousse le premier commit sur `main` et configure le dépôt (`tools/template/setup-repo.sh`).
 
-Le même skill **convertit** un projet existant (« passe ce dépôt au modèle ») et **met à jour** un projet (« mets à jour depuis le modèle ») : voir [.claude/skills/bootstrap/SKILL.md](.claude/skills/bootstrap/SKILL.md).
+Le même skill **convertit** un projet existant (« /bootstrap passe ce dépôt au modèle ») et **met à jour** un projet (« /bootstrap mets à jour depuis le modèle ») : voir [.claude/skills/bootstrap/SKILL.md](.claude/skills/bootstrap/SKILL.md).
 
 ## Démarrer un projet en session cloud
 
