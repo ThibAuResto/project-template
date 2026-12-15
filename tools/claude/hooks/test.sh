@@ -177,6 +177,16 @@ if [ -f "$lock" ] && [ -d "$dir/../../../.agents/skills" ]; then
     [ -d "$dir/../../../.agents/skills/$n" ] && [ -L "$dir/../../../.claude/skills/$n" ] \
       || { echo "FAIL skills-lock.json: $n is not installed in .agents/skills with a link in .claude/skills"; fails=$((fails + 1)); }
   done
+  for n in $(jq -r '.skills | keys[]' "$lock") find-docs modern-web-guidance playwright-cli; do
+    [ ! -d "$dir/../../../.claude/skills/$n" ] || [ -s "$dir/../../../.claude/skills/$n/LICENSE" ] \
+      || { echo "FAIL $n skill: no LICENSE (third-party skills keep their licence, see SOURCES.md)"; fails=$((fails + 1)); }
+  done
+  for l in "$dir"/../../../.agents/skills/*/LICENSE; do # each one is a copy of a source licence (humanizer ships its own)
+    ok=false
+    for s in "$dir"/../skill-patches/licenses/*; do cmp -s "$l" "$s" && ok=true; done
+    [ "$ok" = true ] || [ "$(basename "$(dirname "$l")")" = humanizer ] \
+      || { echo "FAIL $(basename "$(dirname "$l")") skill: LICENSE differs from skill-patches/licenses/"; fails=$((fails + 1)); }
+  done
   if grep '"commit"' "$lock" | grep -qvE '"[0-9a-f]{40}"'; then
     echo "FAIL skills-lock.json: a commit is not a full SHA"
     fails=$((fails + 1))

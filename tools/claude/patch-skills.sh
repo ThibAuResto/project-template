@@ -21,3 +21,15 @@ if [ -f "$h/SKILL.md" ]; then
     mv "$h/SKILL.md.new" "$h/SKILL.md"
   fi
 fi
+
+# Licences: MIT and Apache-2.0 ask to keep the notice with the copy, and the CLI copies only the skill folder.
+# Each source's LICENSE (read from its repository at the pinned commit) lives in skill-patches/licenses/.
+add_license() { # <licence file> <skill>...
+  local s
+  for s in "${@:2}"; do
+    if [ -d "$skills/$s" ]; then cp "$patches/licenses/$1" "$skills/$s/LICENSE"; fi
+  done
+}
+add_license mattpocock-skills.LICENSE grilling tdd domain-modeling diagnosing-bugs
+add_license emilkowalski-skills.LICENSE emil-design-eng
+add_license wshobson-agents.LICENSE gdpr-data-handling
