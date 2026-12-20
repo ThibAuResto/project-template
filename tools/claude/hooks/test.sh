@@ -202,9 +202,10 @@ fi
 
 # --- .claude/settings.json: deny rules for what loses work or skips review (« Gardes » of method.md)
 guards=("Bash(git * --output*)" "Bash(git stash *)" "Bash(git checkout .)" "Bash(git checkout *-- *)"
+  "Bash(git checkout * .)" "Bash(git checkout -f*)" "Bash(git switch -f*)" "Bash(git switch --discard-changes*)"
   "Bash(git restore *)" "Bash(git clean *)" "Bash(git reset *--hard*)"
   "Bash(git push --force *)" "Bash(git push * --force)" "Bash(git push * --force *)"
-  "Bash(git push -f *)" "Bash(git push * -f)" "Bash(git push * -f *)" "Bash(git push * +*)"
+  "Bash(git push -f *)" "Bash(git push * -f)" "Bash(git push * -f *)" "Bash(git push * +*)" "Bash(git push +*)" "Bash(git push -f*)"
   "Bash(gh pr merge *)" "Bash(gh api *pulls/*/merge*)" "Bash(gh api *auto_merge*)" "Bash(gh api *repos/*/merges*)"
   "Bash(gh api graphql *mergePullRequest*)" "Bash(gh api graphql *AutoMerge*)")
 while IFS= read -r rule; do

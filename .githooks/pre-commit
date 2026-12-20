@@ -5,7 +5,7 @@
 # (sans couleur, outil de diff externe ni chemin entre guillemets) : sinon les motifs ne la reconnaissent plus.
 diff() { git -c core.quotePath=false diff --cached --no-color --no-ext-diff --diff-filter=ACMR "$@"; }
 if diff --name-only | grep -E '(^|/)\.env($|\.)' | grep -qv '\.env\.example$'; then
-  echo "pre-commit : un fichier .env est indexé (les secrets restent hors de git) : git restore --staged <fichier>"
+  echo "pre-commit : un fichier .env est indexé (les secrets restent hors de git) : git rm --cached <fichier>"
   exit 1
 fi
 patterns="$(git rev-parse --show-toplevel)/tools/secrets/patterns.txt"
