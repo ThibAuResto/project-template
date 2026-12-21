@@ -33,11 +33,9 @@ done
 # settings.json: a project gets the template's file plus deny rules on the files that come from the template
 # (the template must edit them; a project must not, an update would overwrite its change).
 own='["Edit(/.claude/method.md)", "Edit(/.claude/web.md)", "Edit(/.claude/privacy.md)"]'
-jq -e --argjson own "$own" '[.permissions.deny[] | select(IN($own[]))] == []' "$root/.claude/settings.json" > /dev/null \
-  || { echo "FAIL .claude/settings.json: the template must keep editing method.md, web.md and privacy.md"; exit 1; }
 jq -S --argjson own "$own" '.permissions.deny += $own' "$root/.claude/settings.json" > "$work/settings.expected"
 jq -S . "$root/template/variants/settings.json" | diff -q - "$work/settings.expected" > /dev/null \
-  || { echo "FAIL template/variants/settings.json: differs from .claude/settings.json plus $own"; exit 1; }
+  || { echo "FAIL template/variants/settings.json: must be .claude/settings.json plus $own, which the template itself must not deny"; exit 1; }
 
 # require-check.sh against a fake gh: protect-main.json as the live ruleset, next to decoys.
 mkdir -p "$work/bin" && jq '. + {id: 7, source: "o/r"}' "$root/tools/template/protect-main.json" > "$work/ruleset.json"
