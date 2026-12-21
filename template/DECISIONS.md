@@ -142,3 +142,9 @@ Décidé par l'utilisateur, repris d'Avusy (ThibAuResto/avusy#18).
 - **Raison écrite** : chaque règle de `CLAUDE.md`, `method.md`, `web.md` et `privacy.md` dit « …, parce que… », pour qu'on juge si elle sert encore.
 - **`/model-review`** : skill à la demande (`disable-model-invocation`), à lancer à chaque nouveau modèle ; `CLAUDE.md` y renvoie. Il part de `/doctor prompt-audit` (audit à la main si la commande manque), essaie les retraits sur une branche jetable et ne retire jamais une garde sur la seule foi d'un essai.
 - **Écarté** : retirer une règle dès maintenant, c'est le rôle de la première revue.
+
+## Bugs récurrents des PR mergées (#139, jalon v5)
+Décidé par l'utilisateur, réglé ici plutôt que dans ThibAuResto/avusy#20 : Avusy le reçoit à la mise à jour.
+
+- **`/recurring-bugs`** : skill à la demande (`disable-model-invocation`, il crée des issues), toutes les 4 semaines environ ; le rythme est dans `method.md` (`managed`), pas dans le seed `CLAUDE.md`, que les projets déjà rendus ne reçoivent pas. Il relit 20 à 50 PR mergées depuis la dernière revue, garde les problèmes vus dans au moins deux PR et propose la garde la moins chère ; une issue par garde retenue, après accord. La dernière revue se lit dans la marque « Trouvé par `/recurring-bugs` sur les PR #a à #b » d'une issue du dépôt : pas de fichier d'état.
+- **Écarté** : une tâche planifiée, qui créerait des issues sans demande de l'utilisateur et ne sert à rien tant qu'un projet a peu de PR ; une seule issue récapitulative, moins facile à prendre qu'une issue par garde.

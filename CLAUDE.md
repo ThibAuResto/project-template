@@ -24,7 +24,6 @@ Avant d'écrire du code maison, chercher les libs existantes (`find-docs`). Le p
 <!-- Ajoutées par add-language quand un langage arrive : install, tout vérifier, par morceau, dev. -->
 - avant une PR : `tools/ci/local-checks.sh "<titre>"`, après un `git fetch origin main`, parce qu’il rejoue la CI sur le diff avec `origin/main`, sans l’attendre.
 - à chaque nouveau modèle : `/model-review`, parce qu’une règle écrite pour un ancien modèle peut gêner le suivant.
-- toutes les 4 semaines environ : `/recurring-bugs`, parce qu’un bug corrigé à la main revient tant qu’aucun test ni aucune règle ne l’arrête.
 
 ## Règles du projet (non négociables)
 <!-- Les règles que toute PR doit respecter (légales, produit, sécurité). Le sous-agent rules-reviewer
