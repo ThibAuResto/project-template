@@ -33,8 +33,11 @@ options:
   - HAS_TEAM            # plusieurs personnes : 05-team en équipe, synthèse hebdo, CODEOWNERS
 
 files:
-  # --- Claude Code : méthode, réglages, agents ---
+  # --- Méthode, réglages, agents : AGENTS.md pour tous, CLAUDE.md l'importe ---
+  - { path: AGENTS.md, status: seed }
   - { path: CLAUDE.md, status: seed }
+  - { path: .agents/method.md, status: managed }
+  - { path: .codex/, status: managed }
   - { path: .claude/method.md, status: managed }
   - { path: .claude/settings.json, status: managed, from: template/variants/settings.json }
   - { path: .claude/agents/rules-reviewer.md, status: managed }
@@ -58,27 +61,45 @@ files:
   - { path: .claude/skills/diagnosing-bugs, status: managed }
   - { path: .agents/skills/humanizer/, status: managed }
   - { path: .claude/skills/humanizer, status: managed }
-  - { path: .claude/skills/task-start/, status: managed }
-  - { path: .claude/skills/task-ship/, status: managed }
-  - { path: .claude/skills/idea/, status: managed }
-  - { path: .claude/skills/issue/, status: managed }
-  - { path: .claude/skills/sort/, status: managed }
-  - { path: .claude/skills/brief/, status: managed }
-  - { path: .claude/skills/adr/, status: managed }
-  - { path: .claude/skills/document/, status: managed }
-  - { path: .claude/skills/presentation/, status: managed }
-  - { path: .claude/skills/da/, status: managed }
-  - { path: .claude/skills/add-language/, status: managed }
-  - { path: .claude/skills/bootstrap/, status: managed }
-  - { path: .claude/skills/model-review/, status: managed }
-  - { path: .claude/skills/recurring-bugs/, status: managed }
-  - { path: .claude/skills/verify/, status: managed }
-  - { path: .claude/skills/find-docs/, status: managed }
+  - { path: .agents/skills/task-start/, status: managed }
+  - { path: .claude/skills/task-start, status: managed }
+  - { path: .agents/skills/task-ship/, status: managed }
+  - { path: .claude/skills/task-ship, status: managed }
+  - { path: .agents/skills/idea/, status: managed }
+  - { path: .claude/skills/idea, status: managed }
+  - { path: .agents/skills/issue/, status: managed }
+  - { path: .claude/skills/issue, status: managed }
+  - { path: .agents/skills/sort/, status: managed }
+  - { path: .claude/skills/sort, status: managed }
+  - { path: .agents/skills/brief/, status: managed }
+  - { path: .claude/skills/brief, status: managed }
+  - { path: .agents/skills/adr/, status: managed }
+  - { path: .claude/skills/adr, status: managed }
+  - { path: .agents/skills/document/, status: managed }
+  - { path: .claude/skills/document, status: managed }
+  - { path: .agents/skills/presentation/, status: managed }
+  - { path: .claude/skills/presentation, status: managed }
+  - { path: .agents/skills/da/, status: managed }
+  - { path: .claude/skills/da, status: managed }
+  - { path: .agents/skills/add-language/, status: managed }
+  - { path: .claude/skills/add-language, status: managed }
+  - { path: .agents/skills/bootstrap/, status: managed }
+  - { path: .claude/skills/bootstrap, status: managed }
+  - { path: .agents/skills/model-review/, status: managed }
+  - { path: .claude/skills/model-review, status: managed }
+  - { path: .agents/skills/recurring-bugs/, status: managed }
+  - { path: .claude/skills/recurring-bugs, status: managed }
+  - { path: .agents/skills/verify/, status: managed }
+  - { path: .claude/skills/verify, status: managed }
+  - { path: .agents/skills/find-docs/, status: managed }
+  - { path: .claude/skills/find-docs, status: managed }
 
   # --- Front web ---
-  - { path: .claude/skills/modern-web-guidance/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .agents/skills/modern-web-guidance/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/modern-web-guidance, status: managed, when: HAS_WEB_FRONT }
   - { path: tools/claude/hooks/allow-web-guidance.sh, status: managed, when: HAS_WEB_FRONT }
-  - { path: .claude/skills/playwright-cli/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .agents/skills/playwright-cli/, status: managed, when: HAS_WEB_FRONT }
+  - { path: .claude/skills/playwright-cli, status: managed, when: HAS_WEB_FRONT }
   - { path: .agents/skills/emil-design-eng/, status: managed, when: HAS_WEB_FRONT }
   - { path: .claude/skills/emil-design-eng, status: managed, when: HAS_WEB_FRONT }
 
@@ -109,6 +130,7 @@ files:
   - { path: tools/claude/hooks/session-start.sh, status: managed }
   - { path: tools/claude/hooks/guard-acceptance.sh, status: managed }
   - { path: tools/claude/hooks/stop-checks.sh, status: managed }
+  - { path: tools/claude/hooks/codex.sh, status: managed }
   - { path: tools/claude/hooks/test.sh, status: managed }
   - { path: tools/claude/patch-skills.sh, status: managed }
   - { path: tools/claude/skill-patches/, status: managed }

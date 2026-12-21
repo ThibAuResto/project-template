@@ -10,7 +10,7 @@
 // a file it changed is a conflict, left alone and reported. With no --base (new project,
 // conversion), any existing file that differs is a conflict. A `seed` file is only written
 // when it is missing. Files outside template/manifest.yml, and those listed under `exclude:` in
-// the answers, are never read nor written. In CLAUDE.md, a line that is exactly `@<path>` (an import)
+// the answers, are never read nor written. In CLAUDE.md and AGENTS.md, a line that is exactly `@<path>` (an import)
 // is dropped when <path> is a manifest path the project does not get (option off, or excluded).
 // Prints one line per file (`add`, `update`, `delete`, `conflict`, `keep`) and the folder
 // holding the rendered template, to diff the conflicts against.
@@ -115,7 +115,7 @@ export function render(templateDir: string, a: Answers): { dir: string; status: 
       const node = readNode(join(templateDir, rel))!;
       if (node.kind === "file" && !e.raw && !isBinary(node.data)) {
         let text = substitute(node.data.toString("utf8"), a.params, known);
-        if (dest === "CLAUDE.md") text = text.split("\n").filter((l) => !(l.startsWith("@") && left.has(l.slice(1)))).join("\n");
+        if (dest === "CLAUDE.md" || dest === "AGENTS.md") text = text.split("\n").filter((l) => !(l.startsWith("@") && left.has(l.slice(1)))).join("\n");
         node.data = Buffer.from(text);
       }
       writeNode(join(out, dest), node);

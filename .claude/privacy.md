@@ -1,6 +1,6 @@
 # Données personnelles (option du modèle : HAS_PERSONAL_DATA)
 
-Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modifie pas dans le projet** (une règle `deny` de `.claude/settings.json` le refuse), parce qu’une retouche locale serait écrasée à la mise à jour ; un changement se demande au modèle par une issue. Chaque règle dit sa raison, pour que `/model-review` juge si elle sert encore. Il n'existe que si le projet traite des données personnelles ; `CLAUDE.md` l'importe.
+Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modifie pas dans le projet** (une règle `deny` de `.claude/settings.json` le refuse), parce qu’une retouche locale serait écrasée à la mise à jour ; un changement se demande au modèle par une issue. Chaque règle dit sa raison, pour que `/model-review` juge si elle sert encore. Il n'existe que si le projet traite des données personnelles ; `AGENTS.md` l'importe.
 
 ## Règles
 - **RGPD par défaut** : minimisation des données, base légale ou consentement explicite et séparé quand il le faut, droit d'accès, de rectification et de suppression, durée de conservation définie pour chaque donnée (sauvegardes et journaux compris), parce que c’est la loi et que ce qu’on ne stocke pas ne peut ni fuir ni être réclamé.
@@ -10,4 +10,4 @@ Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modif
 
 ## Outils
 - `gdpr-data-handling` pour les comptes, le consentement, l'export, la suppression et la rétention.
-- Une règle RGPD propre au projet s'écrit dans « Règles du projet » de `CLAUDE.md` : le sous-agent `rules-reviewer` la vérifie alors à la relecture des PR (`/task-ship`), parce qu’une règle écrite ailleurs ne serait pas relue.
+- Une règle RGPD propre au projet s'écrit dans « Règles du projet » de `AGENTS.md` : le sous-agent `rules-reviewer` la vérifie alors à la relecture des PR (`/task-ship`), parce qu’une règle écrite ailleurs ne serait pas relue.

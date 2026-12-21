@@ -18,6 +18,7 @@ files:
   - { path: raw.md, status: managed, raw: true }
   - { path: seed.md, status: seed }
   - { path: CLAUDE.md, status: seed }
+  - { path: AGENTS.md, status: seed }
   - { path: imports.md, status: seed }
   - { path: dir/, status: managed }
   - { path: web.md, status: managed, when: WEB }
@@ -33,6 +34,7 @@ function template(version = "v1") {
   put(t, "managed.md", `# {{NAME}} ${version}\n`);
   put(t, "seed.md", "seed {{NAME}}\n");
   put(t, "CLAUDE.md", "@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
+  put(t, "AGENTS.md", "@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
   put(t, "imports.md", "@web.md\n");
   put(t, "raw.md", "{{NAME}}\n");
   put(t, "dir/ci.yml", "run: echo ${{ github.sha }} {{NAME}} {{NOT_A_PARAM_HERE}}\n");
@@ -82,17 +84,17 @@ test("when: a list needs every item", () => {
   }
 });
 
-test("CLAUDE.md: the import of a file the project does not get is dropped, the others are kept", () => {
+test("CLAUDE.md, AGENTS.md: the import of a file the project does not get is dropped, the others are kept", () => {
   const off = project();
   sync({ template: template(), project: off });
-  expect(read(off, "CLAUDE.md")).toBe("@managed.md\n@team.md\n@other.md\nsee @web.md\n");
-  expect(read(off, "imports.md")).toBe("@web.md\n"); // only CLAUDE.md is filtered
+  for (const f of ["CLAUDE.md", "AGENTS.md"]) expect(read(off, f)).toBe("@managed.md\n@team.md\n@other.md\nsee @web.md\n");
+  expect(read(off, "imports.md")).toBe("@web.md\n"); // only CLAUDE.md and AGENTS.md are filtered
   const on = project({ web: true });
   sync({ template: template(), project: on });
-  expect(read(on, "CLAUDE.md")).toBe("@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
+  for (const f of ["CLAUDE.md", "AGENTS.md"]) expect(read(on, f)).toBe("@managed.md\n@web.md\n@team.md\n@other.md\nsee @web.md\n");
   const excl = project({ web: true, exclude: "[web.md]" });
   sync({ template: template(), project: excl });
-  expect(read(excl, "CLAUDE.md")).toBe("@managed.md\n@team.md\n@other.md\nsee @web.md\n");
+  for (const f of ["CLAUDE.md", "AGENTS.md"]) expect(read(excl, f)).toBe("@managed.md\n@team.md\n@other.md\nsee @web.md\n");
 });
 
 test("update: untouched managed files follow the template, edited ones are conflicts, seeds never move", () => {

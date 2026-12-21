@@ -33,7 +33,7 @@ const check = async (pattern: string, kind: "skill" | "agent" | "rule") => {
       errors.push(`${f}: description is ${d.length} characters, expected 50 to 300`);
   }
 };
-await check(".claude/skills/*/SKILL.md", "skill");
+await check(".agents/skills/*/SKILL.md", "skill");
 await check(".claude/agents/*.md", "agent");
 await check(".claude/rules/*.md", "rule");
 

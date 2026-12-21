@@ -5,12 +5,12 @@ Lancé chaque lundi matin par une tâche planifiée Claude Code, dans une sessio
 ## But
 Un deck Marp de la semaine ISO écoulée (lundi 00:00 au lundi suivant 00:00, heure de Paris), pour le point d'équipe, livré par une PR vers `main` que l'équipe relit et merge. **Tu ne merges jamais.** **Preuve** : le lien de la PR, ou ce qui a bloqué ; si une étape échoue (accès GitHub, build), rien de partiel n'est poussé.
 
-Suis `CLAUDE.md`, `.claude/method.md` et le skill `presentation`. Pas de mention légale : le deck ne sort pas de l'équipe.
+Suis `AGENTS.md`, `.claude/method.md` et le skill `presentation`. Pas de mention légale : le deck ne sort pas de l'équipe.
 
 ## Ce que le deck montre
 - **La semaine en chiffres** : PR mergées, issues fermées, issues créées, `idea` à trier ; trois phrases au plus sur ce qui a avancé.
 - **Chaque PR mergée**, de la plus ancienne à la plus récente, tirée de son `## Résumé` : rien qui ne soit pas dans la PR. Des PR d'un même sujet (outillage, CI, ADR liés) peuvent partager une slide, 3 au plus ; une PR qui porte une décision ou une fonctionnalité produit garde la sienne. Une PR Dependabot tient en une ligne : quoi, de quelle version à quelle version.
-- **Le jalon en cours** (nommé dans `CLAUDE.md`) : issues fermées sur le total, et celles encore ouvertes.
+- **Le jalon en cours** (nommé dans `AGENTS.md`) : issues fermées sur le total, et celles encore ouvertes.
 - **Ce qui attend chacun** : pour chaque membre de `docs/05-team.md`, ses issues ouvertes assignées ; puis les issues du jalon sans assigné.
 - **Le tri des `idea`**, s'il y en a d'ouvertes : leur nombre, et « Lancer `/sort` avant ou pendant le point ».
 

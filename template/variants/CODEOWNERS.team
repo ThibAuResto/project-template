@@ -25,7 +25,11 @@
 # Chemins risqués : deux relecteurs dès trois membres. Ajouter ici ceux de l'app qui touchent aux
 # données personnelles.
 /.github/               {{REVIEWERS}}
+/AGENTS.md              {{REVIEWERS}}
+/CLAUDE.md              {{REVIEWERS}}
+/.agents/               {{REVIEWERS}}
 /.claude/               {{REVIEWERS}}
+/.codex/                {{REVIEWERS}}
 /.devcontainer/         {{REVIEWERS}}
 /.githooks/             {{REVIEWERS}}
 /.gitleaks.toml         {{REVIEWERS}}

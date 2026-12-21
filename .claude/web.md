@@ -1,6 +1,6 @@
 # Front web (option du modèle : HAS_WEB_FRONT)
 
-Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modifie pas dans le projet** (une règle `deny` de `.claude/settings.json` le refuse), parce qu’une retouche locale serait écrasée à la mise à jour ; un changement se demande au modèle par une issue. Chaque règle dit sa raison, pour que `/model-review` juge si elle sert encore. Il n'existe que si le projet a un front web ; `CLAUDE.md` l'importe.
+Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modifie pas dans le projet** (une règle `deny` de `.claude/settings.json` le refuse), parce qu’une retouche locale serait écrasée à la mise à jour ; un changement se demande au modèle par une issue. Chaque règle dit sa raison, pour que `/model-review` juge si elle sert encore. Il n'existe que si le projet a un front web ; `AGENTS.md` l'importe.
 
 ## Règles
 1. **Plateforme, puis lib, puis code maison** : pour une UI ou une logique côté navigateur, une API native d'abord (`<dialog>`, popover, anchor positioning, container queries, view transitions, `:user-invalid`…), sinon une lib populaire et maintenue qui vaut la dépendance, et du code maison seulement si rien ne convient, parce que la plateforme et une lib maintenue ont déjà réglé les cas limites (accessibilité, clavier, navigateurs) que du code maison redécouvrirait. Le plan dit ce que tu as trouvé. Les API du web changent plus vite que ta mémoire : vérifie avec `modern-web-guidance` avant d'écrire.

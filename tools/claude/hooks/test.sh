@@ -150,6 +150,8 @@ mkdir -p "$fx/.agents/skills/a/agents" "$fx/.agents/skills/humanizer/"{agents,sc
 cp "$dir/../skill-patches/humanizer-fr.md" "$fx/tools/claude/skill-patches/"
 echo up >"$fx/.agents/skills/a/agents/openai.yaml"
 echo a >"$fx/.agents/skills/a/SKILL.md"
+echo '{"skills": {"a": {}, "humanizer": {}}}' >"$fx/skills-lock.json"
+mkdir -p "$fx/.agents/skills/own/agents" && echo own >"$fx/.agents/skills/own/agents/openai.yaml"
 printf '# h\n\n## How to work\n\nTreat the text.\n' >"$fx/.agents/skills/humanizer/SKILL.md"
 echo lic >"$fx/.agents/skills/humanizer/LICENSE"
 echo junk >"$fx/.agents/skills/humanizer/README.md"
@@ -158,9 +160,9 @@ sum() { (cd "$1" && find . -type f -exec sha256sum {} + | sort | sha256sum); }
 once=$(sum "$fx")
 bash "$dir/../patch-skills.sh" "$fx"
 h="$fx/.agents/skills/humanizer"
-if [ -e "$fx/.agents/skills/a/agents" ] || [ -e "$h/agents" ] || [ -e "$h/scripts" ] || [ -e "$h/README.md" ] \
+if [ ! -e "$fx/.agents/skills/own/agents/openai.yaml" ] || [ -e "$fx/.agents/skills/a/agents" ] || [ -e "$h/agents" ] || [ -e "$h/scripts" ] || [ -e "$h/README.md" ] \
   || [ "$(find "$h" -type f | wc -l)" -ne 3 ] || [ "$(grep -c 'fr\.md' "$h/SKILL.md")" -ne 1 ] || [ "$once" != "$(sum "$fx")" ]; then
-  echo "FAIL patch-skills.sh: agents/ kept, humanizer not reduced to SKILL.md, LICENSE and fr.md, or not idempotent"
+  echo "FAIL patch-skills.sh: agents/ kept on a third-party skill or dropped from ours, humanizer not reduced to SKILL.md, LICENSE and fr.md, or not idempotent"
   fails=$((fails + 1))
 fi
 rm -rf "$fx"
@@ -168,24 +170,25 @@ rm -rf "$fx"
 lock="$dir/../../../skills-lock.json"
 if [ -f "$lock" ] && [ -d "$dir/../../../.agents/skills" ]; then
   fx=$(mktemp -d)
-  mkdir -p "$fx/tools/claude" && cp -R "$dir/../skill-patches" "$fx/tools/claude/" && cp -R "$dir/../../../.agents" "$fx/"
+  mkdir -p "$fx/tools/claude" && cp -R "$dir/../skill-patches" "$fx/tools/claude/" && cp -R "$dir/../../../.agents" "$lock" "$fx/"
   before=$(sum "$fx")
   bash "$dir/../patch-skills.sh" "$fx"
   [ "$before" = "$(sum "$fx")" ] || { echo "FAIL patch-skills.sh: changes the installed skills"; fails=$((fails + 1)); }
   rm -rf "$fx"
   for n in $(jq -r '.skills | keys[]' "$lock"); do
-    [ -d "$dir/../../../.agents/skills/$n" ] && [ -L "$dir/../../../.claude/skills/$n" ] \
-      || { echo "FAIL skills-lock.json: $n is not installed in .agents/skills with a link in .claude/skills"; fails=$((fails + 1)); }
+    [ -d "$dir/../../../.agents/skills/$n" ] \
+      || { echo "FAIL skills-lock.json: $n is not installed in .agents/skills"; fails=$((fails + 1)); }
   done
   for n in $(jq -r '.skills | keys[]' "$lock") find-docs modern-web-guidance playwright-cli; do
     [ ! -d "$dir/../../../.claude/skills/$n" ] || [ -s "$dir/../../../.claude/skills/$n/LICENSE" ] \
       || { echo "FAIL $n skill: no LICENSE (third-party skills keep their licence, see SOURCES.md)"; fails=$((fails + 1)); }
   done
-  for l in "$dir"/../../../.agents/skills/*/LICENSE; do # each one is a copy of a source licence (humanizer ships its own)
+  for n in $(jq -r '.skills | keys[]' "$lock"); do # each one is a copy of a source licence (humanizer ships its own)
+    l="$dir/../../../.agents/skills/$n/LICENSE"
     ok=false
     for s in "$dir"/../skill-patches/licenses/*; do cmp -s "$l" "$s" && ok=true; done
-    [ "$ok" = true ] || [ "$(basename "$(dirname "$l")")" = humanizer ] \
-      || { echo "FAIL $(basename "$(dirname "$l")") skill: LICENSE differs from skill-patches/licenses/"; fails=$((fails + 1)); }
+    [ "$ok" = true ] || [ "$n" = humanizer ] \
+      || { echo "FAIL $n skill: LICENSE differs from skill-patches/licenses/"; fails=$((fails + 1)); }
   done
   if grep '"commit"' "$lock" | grep -qvE '"[0-9a-f]{40}"'; then
     echo "FAIL skills-lock.json: a commit is not a full SHA"
@@ -199,6 +202,18 @@ if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example) Read(.env) Read(.e
   echo "FAIL .claude/settings.json: .env deny rules missing or out of order ($rules)"
   fails=$((fails + 1))
 fi
+
+# The same for Codex, which cannot read them there: its sandbox (.codex/config.toml).
+for glob in '**/.env' '**/.env.[!e]*' '**/.env.e[!x]*'; do
+  grep -qxF "\"$glob\" = \"deny\"" "$root/.codex/config.toml" \
+    || { echo "FAIL .codex/config.toml: $glob is not denied"; fails=$((fails + 1)); }
+done
+
+# The hooks run outside that sandbox: what they run and read cannot be written from inside.
+for folder in tools/claude tools/secrets .claude; do
+  grep -qxF "\"$folder\" = \"read\"" "$root/.codex/config.toml" \
+    || { echo "FAIL .codex/config.toml: $folder is not read-only"; fails=$((fails + 1)); }
+done
 
 # --- .claude/settings.json: deny rules for what loses work or skips review (« Gardes » of method.md),
 # for package managers other than bun and for the PowerShell tool (« Environnement » of method.md)
@@ -340,5 +355,203 @@ jq -e --argjson b "${budget:-0}" '
   and ([.hooks.Stop[].hooks[] | select(.command | test("stop-checks\\.sh")) | .timeout > $b] == [true])' \
   "$root/.claude/settings.json" >/dev/null \
   || { echo "FAIL .claude/settings.json: guard-acceptance.sh or stop-checks.sh not wired, or Stop timeout not above $budget s"; fails=$((fails + 1)); }
+
+# --- codex.sh: the same guards under Codex (.codex/hooks.json), from the deny rules of .claude/settings.json
+repo=$(mktemp -d)
+mkdir -p "$repo/tools/claude" "$repo/tools/secrets" "$repo/.claude/agents" "$repo/.agents" "$repo/tests/acceptance" "$repo/src"
+cp -R "$dir" "$repo/tools/claude/hooks"; cp "$dir/../../secrets/patterns.txt" "$repo/tools/secrets/"
+jq '.permissions.deny += ["Edit(/.claude/method.md)"]' "$root/.claude/settings.json" >"$repo/.claude/settings.json"
+printf -- '---\nname: reader\ntools: Read, Grep\n---\n' >"$repo/.claude/agents/reader.md"
+printf -- '---\nname: writer\ntools: Read, Bash\n---\n' >"$repo/.claude/agents/writer.md"
+printf -- '---\nname: any\n---\n' >"$repo/.claude/agents/any.md"
+echo t >"$repo/tests/acceptance/a.test.ts"; echo s >"$repo/src/a.ts"
+g init -b main && g add -A && g commit -m "test: base"
+echo A=1 >"$repo/.env"   # patterns such as .env* are read against the files there
+codex_one() { # codex_one <expected exit> <label> <tool> <text, not escaped> [cwd] [sub-agent]: prints a FAIL line
+  local got err
+  err=$(jq -cn --arg t "$3" --arg v "$4" --arg c "${5:-$repo}" --arg a "${6:-}" \
+    '{session_id: "s", agent_type: (if $a == "" then null else $a end), cwd: $c, hook_event_name: "PreToolUse", tool_name: $t, tool_input: {command: $v}, tool_use_id: "c"}' \
+    | (cd "$repo" && bash tools/claude/hooks/codex.sh pre 2>&1 >/dev/null))
+  got=$?
+  [ "$got" -eq "$1" ] || echo "FAIL codex.sh: $2 (exit $got, expected $1)"
+  # Codex lets the call through when a hook exits 2 without a reason
+  [ "$1" -ne 2 ] || [ -n "$err" ] || echo "FAIL codex.sh: $2 (blocked without a reason)"
+}
+# Four at a time: these cases are independent, and one by one they take most of this script's time.
+codex_n=0; codex_log=$(mktemp)
+codex() { codex_one "$@" >>"$codex_log" & codex_n=$((codex_n + 1)); [ $((codex_n % 4)) -ne 0 ] || wait; }
+while IFS= read -r cmd; do codex 2 "denied: $cmd" Bash "$cmd"; done <<'CMDS'
+npm ci
+npm
+npx x
+yarn add x
+pnpm i
+git diff --output=x
+git stash
+git stash pop
+git checkout .
+git checkout -- src/a.ts
+git checkout HEAD -- src/a.ts
+git checkout HEAD .
+git checkout -f main
+git switch -f main
+git switch --discard-changes main
+git restore src/a.ts
+git clean -fd
+git reset --hard
+git reset -q --hard HEAD~1
+git push --force origin main
+git push origin main --force
+git push origin --force main
+git push -f origin main
+git push origin main -f
+git push origin -f main
+git push origin +main
+git push +main
+gh pr merge 3
+gh api -X PUT repos/o/r/pulls/3/merge
+gh api -X PUT repos/o/r/pulls/3/ccr/auto_merge
+gh api -X POST repos/o/r/merges
+gh api graphql -f query=mergePullRequest
+gh api graphql -f query=enableAutoMerge
+cd src && npm ci
+true; git  stash
+CI=1 npm ci
+timeout 60 npm ci
+echo "$(git stash)"
+echo `git stash`
+(git stash)
+if true; then git stash; fi
+ls 2>&1 | npm ci
+echo it\'s; npm ci
+cat .env
+head -n 1 src/../.env.local
+sed -n 1p ./.env
+bash
+bash --norc -i
+/bin/zsh
+echo "git stash" | sh
+git checkout . 2>&1
+git checkout . 2>/dev/null
+git checkout . > "my log"
+>/dev/null git stash
+NODE_OPTIONS="--a --b" npm ci
+MSG='a b' git stash
+A=$(date +%s) npm ci
+timeout -k 5 60 npm ci
+env -i A=1 npm ci
+/usr/bin/env npm ci
+/usr/bin/git stash
+echo $'it\'s'; npm ci
+bash <<<"git stash"
+bash -s -- x
+bash -o pipefail
+bash 2>/dev/null
+env -i bash
+cat <.env
+cat .env*
+cat .e?v
+cat "unclosed
+CMDS
+codex 2 "denied on a second line" Bash $'ls\ngit stash'
+codex 2 "denied after a line continuation" Bash $'git \\\n  stash'
+codex 2 "denied after an arithmetic shift" Bash $'echo $((1<<2))\ngit stash'
+codex 2 "denied after ((…<<…))" Bash $'((x=1<<2))\ngit stash'
+codex 2 "script on a shell's stdin, with a redirection" Bash $'bash 2>&1 <<\'E\'\ngit stash\nE'
+codex 2 "heredoc never closed" Bash $'cat <<E\nx'
+codex 0 "ordinary patch through the shell" Bash $'apply_patch <<\'E\'\n*** Begin Patch\n*** Add File: b.ts\n+A=1\n*** End Patch\nE'
+codex 2 "patch of .env through the shell" Bash $'apply_patch <<E\n*** Begin Patch\n*** Add File: .env\n+A=1\n*** End Patch\nE'
+codex 2 "patch inside a longer command" Bash $'true; apply_patch <<\'E\'\n*** Begin Patch\n*** Add File: .env\n+A=1\n*** End Patch\nE'
+codex 2 "denied after a heredoc" Bash $'cat >x <<\'E\'\nhello\nE\nnpm ci'
+codex 2 "script on a shell's stdin" Bash $'bash <<\'E\'\ngit stash\nE'
+codex 2 "secret in a command" Bash "echo $key"
+while IFS= read -r cmd; do codex 0 "allowed: $cmd" Bash "$cmd"; done <<'CMDS'
+git status
+git checkout -b feat/1-x
+git switch -c feat/1-x
+git reset --soft HEAD~1
+git push --force-with-lease origin feat/1-x
+git push -u origin feat/1-x
+git commit -m "docs: npm ci && git stash; git clean"
+git commit -m 'docs: a | npm ci'
+gh api repos/o/r/pulls/3
+bun install
+echo npm ci
+ls # npm ci; git stash
+cat .env.example
+cat src/a.ts
+bash tools/ci/x.sh
+bash -c "ls"
+bash --version
+bash -euo pipefail -c "ls" 2>&1
+bash tools/ci/x.sh 2>&1 >/dev/null
+echo $((1 << 2)) $(( (3+1) * 2 ))
+A="x y" ls
+grep -n "=>" src/a.ts
+echo "it's 5 > 3"
+cat *.ts
+CMDS
+codex 0 "heredoc text naming a denied command" Bash $'cat >x.md <<\'E\'\nnpm ci\ngit stash\nE\nls'
+codex 0 "commit message in a heredoc" Bash $'git commit -m "$(cat <<\'E\'\nnpm ci\n(it\'s)\nE\n)"'
+patch() { printf '*** Begin Patch\n%s\n*** End Patch' "$1"; }
+codex 0 "patch of ordinary code" apply_patch "$(patch $'*** Update File: src/a.ts\n@@\n-s\n+npm ci')"
+codex 2 "patch adding a secret" apply_patch "$(patch $'*** Add File: src/k.ts\n+'"$key")"
+codex 0 "patch removing a secret" apply_patch "$(patch $'*** Update File: src/a.ts\n@@\n-'"$key"$'\n+x')"
+codex 2 "patch of a committed acceptance test" apply_patch "$(patch $'*** Update File: tests/acceptance/a.test.ts\n@@\n-t\n+u')"
+codex 2 "patch deleting an acceptance test, second file, from a subfolder" apply_patch "$(patch $'*** Add File: b.ts\n+x\n*** Delete File: ../tests/acceptance/a.test.ts')" "$repo/src"
+codex 2 "patch moving a file over an acceptance test" apply_patch "$(patch $'*** Update File: src/a.ts\n*** Move to: tests/acceptance/a.test.ts\n@@\n-s\n+u')"
+codex 0 "patch adding an acceptance test" apply_patch "$(patch $'*** Add File: tests/acceptance/n.test.ts\n+x')"
+codex 2 "patch of .env" apply_patch "$(patch $'*** Add File: .env\n+A=1')"
+codex 2 "patch of a nested .env.local" apply_patch "$(patch $'*** Add File: src/.env.local\n+A=1')"
+codex 0 "patch of .env.example" apply_patch "$(patch $'*** Add File: .env.example\n+A=')"
+codex 2 "patch of a file that comes from the template" apply_patch "$(patch "*** Update File: $repo/.claude/method.md"$'\n@@\n-a\n+b')"
+codex 0 "patch of a file of the same name elsewhere" apply_patch "$(patch $'*** Add File: docs/.claude/method.md\n+b')"
+codex 0 "read-only sub-agent reading" Bash "cat src/a.ts | grep -n s" "" reader
+codex 0 "read-only sub-agent searching for an arrow" Bash 'grep -n "=>" src/a.ts 2>/dev/null | rg --pretty x' "" reader
+codex 2 "read-only sub-agent running a program through rg" Bash "rg --hostname-bin ./x foo" "" reader
+codex 2 "read-only sub-agent running a preprocessor through rg" Bash "rg --pre=./x foo" "" reader
+codex 2 "read-only sub-agent running a command" Bash "ls; python3 x.py" "" reader
+codex 2 "read-only sub-agent writing through a redirection" Bash "cat src/a.ts > b" "" reader
+codex 2 "read-only sub-agent patching" apply_patch "$(patch $'*** Add File: b.ts\n+x')" "" reader
+codex 0 "sub-agent with a shell" Bash "python3 x.py" "" writer
+codex 0 "sub-agent without a tools line: every tool" Bash "python3 x.py" "" any
+codex 0 "sub-agent of Codex itself" Bash "python3 x.py" "" worker
+wait   # the cases above read the settings file changed here
+echo '{}' >"$repo/.claude/settings.json"
+codex 2 "no deny rule can be read: refuse rather than let everything through" Bash "ls"
+wait
+cat "$codex_log"
+fails=$((fails + $(grep -c '^FAIL' "$codex_log")))
+rm -f "$codex_log"
+rm -rf "$repo"
+# What Codex gets at the start: proof that the guards run, and the method (it follows no @ import).
+# Codex cuts a hook's output at about 10,000 bytes.
+for event in start method; do
+  out=$(cd "$root" && bash tools/claude/hooks/codex.sh "$event" </dev/null)
+  size=$(printf '%s' "$out" | wc -c)
+  if [ "$size" -lt 500 ] || [ "$size" -gt 9500 ]; then echo "FAIL codex.sh $event: $size bytes, expected 500 to 9500"; fails=$((fails + 1)); fi
+  case $event in start) want="Gardes actives" ;; method) want="# Méthode" ;; esac
+  grep -q "^$want" <<<"$out" || { echo "FAIL codex.sh $event: « $want » missing"; fails=$((fails + 1)); }
+done
+# Wired for every tool that runs a command or writes, and refusing when the script cannot run.
+jq -e '([.hooks.PreToolUse[] | select(.matcher == "^(Bash|apply_patch)$") | .hooks[].command | select(test("codex\\.sh\" pre \\|\\| exit 2$"))] | length == 1)
+  and ([.hooks.SessionStart[].hooks[].command | capture("codex\\.sh\" (?<e>[a-z]+)$").e] == ["start", "method"])' "$root/.codex/hooks.json" >/dev/null \
+  || { echo "FAIL .codex/hooks.json: codex.sh not wired"; fails=$((fails + 1)); }
+# One source for both tools: skills in .agents/skills with a link, user-only ones marked for Codex too, sub-agents.
+for s in "$root"/.claude/skills/*/; do
+  n=$(basename "$s")
+  [ "$(readlink "${s%/}")" = "../../.agents/skills/$n" ] || { echo "FAIL $n skill: .claude/skills/$n is not a link to .agents/skills/$n"; fails=$((fails + 1)); }
+done
+for s in "$root"/.agents/skills/*/; do
+  n=$(basename "$s")
+  [ -L "$root/.claude/skills/$n" ] || { echo "FAIL $n skill: no link in .claude/skills"; fails=$((fails + 1)); }
+  only=no; ! grep -q '^disable-model-invocation: true$' "$s/SKILL.md" || only=yes
+  marked=no; ! grep -qs '^  allow_implicit_invocation: false$' "$s/agents/openai.yaml" || marked=yes
+  [ "$only" = "$marked" ] || { echo "FAIL $n skill: disable-model-invocation ($only) and agents/openai.yaml ($marked) differ"; fails=$((fails + 1)); }
+done
+for a in "$root"/.claude/agents/*.md; do
+  n=$(basename "$a" .md)
+  grep -qs "\.claude/agents/$n\.md" "$root/.codex/agents/$n.toml" || { echo "FAIL $n sub-agent: .codex/agents/$n.toml missing"; fails=$((fails + 1)); }
+done
 
 if [ "$fails" -eq 0 ]; then echo "hooks: all checks pass"; else echo "hooks: $fails failure(s)"; exit 1; fi

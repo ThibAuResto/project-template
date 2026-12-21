@@ -12,10 +12,10 @@ bun "$root/tools/template/render.ts" check --template "$root"
 
 # Front matter of skills, agents and rules: strict YAML, 50-300 characters for a home-made skill description.
 bun "$root/template/test/check-headers.ts" "$root"
-mkdir -p "$work/hdr/.claude/skills/bad" "$work/hdr/.claude/skills/short" "$work/hdr/.claude/agents" "$work/hdr/.claude/rules"
+mkdir -p "$work/hdr/.agents/skills/bad" "$work/hdr/.agents/skills/short" "$work/hdr/.claude/agents" "$work/hdr/.claude/rules"
 echo '{"skills": {}}' > "$work/hdr/skills-lock.json"
-printf -- '---\nname: bad\ndescription: Does a thing: badly\n---\n' > "$work/hdr/.claude/skills/bad/SKILL.md"
-printf -- '---\nname: short\ndescription: "Too short."\n---\n' > "$work/hdr/.claude/skills/short/SKILL.md"
+printf -- '---\nname: bad\ndescription: Does a thing: badly\n---\n' > "$work/hdr/.agents/skills/bad/SKILL.md"
+printf -- '---\nname: short\ndescription: "Too short."\n---\n' > "$work/hdr/.agents/skills/short/SKILL.md"
 printf -- '---\nname: a\ndescription: Does a thing: badly\n---\n' > "$work/hdr/.claude/agents/a.md"
 printf -- '---\npaths: [\n---\n' > "$work/hdr/.claude/rules/r.md"
 if bun "$root/template/test/check-headers.ts" "$work/hdr" 2> "$work/hdr.err"; then echo "FAIL check-headers: invalid headers must fail"; exit 1; fi
@@ -75,12 +75,13 @@ for answers in all-on all-off; do
   if grep -rnE '\{\{[A-Z][A-Z0-9_]*\}\}' --exclude-dir=node_modules "$p" | grep -v "^$p/tools/template/"; then
     echo "FAIL $answers: placeholders left"; exit 1
   fi
+  [ "$(cat "$p/CLAUDE.md")" = "@AGENTS.md" ] || { echo "FAIL $answers: CLAUDE.md must only import AGENTS.md"; exit 1; }
   while IFS= read -r f; do
-    [ -e "$p/$f" ] || { echo "FAIL $answers: CLAUDE.md imports $f, which is missing"; exit 1; }
-  done < <(sed -n 's/^@\([^ ~][^ ]*\)$/\1/p' "$p/CLAUDE.md")  # imports: one path, no home ones
+    [ -e "$p/$f" ] || { echo "FAIL $answers: AGENTS.md imports $f, which is missing"; exit 1; }
+  done < <(sed -n 's/^@\([^ ~][^ ]*\)$/\1/p' "$p/AGENTS.md")  # imports: one path, no home ones
   if [ "$answers" = all-on ]; then
     for f in .claude/web.md .claude/privacy.md; do
-      grep -Fqx "@$f" "$p/CLAUDE.md" || { echo "FAIL all-on: CLAUDE.md lost the import of $f"; exit 1; }
+      grep -Fqx "@$f" "$p/AGENTS.md" || { echo "FAIL all-on: AGENTS.md lost the import of $f"; exit 1; }
     done
   fi
   jq -e --argjson own "$own" '$own - .permissions.deny == []' "$p/.claude/settings.json" > /dev/null \
