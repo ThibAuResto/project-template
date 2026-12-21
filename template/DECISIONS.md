@@ -161,6 +161,6 @@ Décidé par l'utilisateur, réglé ici plutôt que dans ThibAuResto/avusy#19 (f
 ## Licence du modèle (#155, jalon v5)
 Décidé par l'utilisateur le 2026-12-21, au passage du dépôt en public.
 
-- **MIT** : `LICENSE` à la racine, au nom de `ThibAuResto`, pour que le modèle puisse servir à d'autres. Il ne figure pas dans `template/manifest.yml` et ne part dans aucun projet ; `selftest.sh` le vérifie. Q10 ne change pas : la licence d'un projet reste « aucune » par défaut.
+- **MIT** : `LICENSE` à la racine, au nom de `ThibAuResto`, pour que le modèle puisse servir à d'autres. Il ne figure pas dans `template/manifest.yml` et ne part dans aucun projet rendu ; `selftest.sh` le vérifie. Q10 ne change pas : la licence d'un projet reste « aucune » par défaut.
 - **Exception pour les projets** : un projet rendu n'a pas à reprendre l'avis MIT, parce qu'il contient beaucoup de fichiers du modèle sans ce `LICENSE` et serait sinon en tort sans le savoir. Le texte de l'exception est dans le README, pas dans `LICENSE`, qui reste le texte MIT exact pour que GitHub le reconnaisse. Les skills tiers gardent leur licence et leur avis.
 - **Écarté** : Apache-2.0 ; aucune licence (personne n'aurait l'autorisation générale de réutiliser le modèle) ; MIT sans exception.
