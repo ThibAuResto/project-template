@@ -19,8 +19,7 @@
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
 #   Lockfiles : aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
 #   Présentations : aucun .pptx ni slides.pdf suivi ou nouveau (un deck se livre en HTML ; le PDF d'un document reste permis).
-#   Tests d'acceptation : aucun modifié, supprimé ni renommé depuis origin/main (en dernier : l'utilisateur
-#   peut accepter ce rouge, il ne doit pas cacher les autres vérifications).
+#   Tests d'acceptation : aucun modifié, supprimé ni renommé depuis origin/main.
 #   Supports : ces dossiers doivent être commités avant ; les sorties régénérées sont ensuite remises
 #   comme au dernier commit (pour livrer un support, génère-le avec son script et commite-le).
 # S'arrête à la première vérification en échec, avec son nom.
@@ -208,7 +207,8 @@ decks="$(git ls-files --cached --others --exclude-standard -- ':(icase)*.pptx' '
 [ -z "$decks" ] || fail "pptx ou PDF de présentation dans le dépôt : une présentation se livre en HTML (retire-le, skill presentation)"$'\n'"$decks"
 echo "aucun pptx ni PDF de présentation"
 
-# --- Tests d'acceptation (job « Tests d'acceptation ») : à garder en dernier ------------
+# --- Tests d'acceptation (job « Tests d'acceptation ») -----------------------------------
+# À garder en dernier : l'utilisateur peut accepter ce rouge, il ne doit pas cacher les autres vérifications.
 step "Tests d'acceptation"
 bash tools/ci/check-acceptance.sh "$base" || fail "Tests d'acceptation (toutes les autres vérifications passent)"
 

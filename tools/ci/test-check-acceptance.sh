@@ -14,9 +14,9 @@ for f in "$t/login.test.ts" "$t/été.test.ts" acceptance/root.test.ts apps/a/sr
 done
 git add -A; git commit -qm "chore: init"
 ko=0
-expect() {   # code attendu, fichier à nommer (ou vide), nom du cas ; remet ensuite la branche à neuf
+expect() {   # code attendu, fichier à nommer (ou vide), nom du cas, base (main par défaut) ; remet ensuite la branche à neuf
   local out rc=0
-  out="$(bash "$check" main 2>&1)" || rc=$?
+  out="$(bash "$check" "${4:-main}" 2>&1)" || rc=$?
   if [ "$rc" = "$1" ] && { [ -z "$2" ] || grep -qF -- "$2" <<<"$out"; }; then echo "ok   $3"
   else echo "FAIL $3 (code $rc, attendu $1 ; fichier attendu « $2 »)"; sed 's/^/     /' <<<"$out"; ko=1; fi
   fresh
@@ -41,6 +41,5 @@ echo x >> apps/a/src/a.ts; echo x >> apps/a/nonacceptance/x.ts; save; expect 0 "
 echo x >> "$t/login.test.ts"; cd apps/a/src; expect 1 "$t/login.test.ts" "lancé depuis un sous-dossier"; cd "$tmp"
 # main avance après le départ de la branche : son changement n'est pas celui de la branche
 git switch -q main; echo x >> "$t/login.test.ts"; save; git switch -q work; expect 0 "" "test modifié sur main, pas sur la branche"
-rc=0; bash "$check" inconnue > /dev/null 2>&1 || rc=$?
-if [ "$rc" = 2 ]; then echo "ok   base introuvable : erreur, pas un feu vert"; else echo "FAIL base introuvable (code $rc, attendu 2)"; ko=1; fi
+expect 2 inconnue "base introuvable : erreur, pas un feu vert" inconnue
 exit "$ko"

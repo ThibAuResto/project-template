@@ -121,9 +121,8 @@ jobs:
         run: bun install --cwd tools/commitlint --frozen-lockfile && bash .githooks/test.sh
 
   acceptance:
-    # Rouge si la PR modifie, supprime ou renomme un test d'acceptation. Volontairement absent de
-    # protect-main : l'auteur peut merger en connaissance de cause. Pas sur main, où un changement
-    # accepté resterait rouge.
+    # Rouge si la PR modifie, supprime ou renomme un test d'acceptation. Volontairement non
+    # obligatoire : l'auteur peut merger en connaissance de cause. Pas sur main : il y resterait rouge.
     name: Tests d'acceptation (inchangés)
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
