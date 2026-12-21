@@ -10,7 +10,7 @@ params:
   TRIAGE_OWNER: "@alice"
   REVIEWERS: "@alice @bob"
   LEGAL_NOTICE: Sample App n’est affilié à aucune marque citée.
-  LICENSE: Apache-2.0
+  LICENSE: MIT
 options:
   HAS_WEB_FRONT: true
   HAS_PERSONAL_DATA: true

@@ -119,6 +119,6 @@ Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `LICENSE` 
 
 ## Licence
 
-Le modèle est publié sous licence [MIT](LICENSE). Par exception, les fichiers du modèle rendus dans un projet peuvent y être utilisés, modifiés et distribués sans reprendre cet avis : `LICENSE` ne part pas dans les projets, et chacun choisit sa licence (paramètre `LICENSE`, aucune par défaut).
+Le modèle est publié sous licence [MIT](LICENSE). Par exception, les fichiers du modèle rendus dans un projet peuvent y être utilisés, modifiés et distribués sans reprendre cet avis, et chaque projet choisit sa licence.
 
 Les skills tiers ne sont pas couverts par cette licence ni par cette exception : chacun garde la sienne, dans son dossier, à conserver avec lui ([.claude/skills/SOURCES.md](.claude/skills/SOURCES.md)).

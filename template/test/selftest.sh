@@ -114,10 +114,8 @@ jq -e '.rules[] | select(.type == "pull_request") | .parameters.require_code_own
 sed 's/{{GITHUB_OWNER}}/ThibAuResto/' "$root/template/licenses/MIT" | cmp -s - "$root/LICENSE" \
   || { echo "FAIL LICENSE: must be template/licenses/MIT in the name of ThibAuResto"; exit 1; }
 if [ -e "$work/all-off/LICENSE" ]; then echo "FAIL all-off: LICENSE rendered with LICENSE: none"; exit 1; fi
-mkdir -p "$work/mit" && sed 's/^  LICENSE: none$/  LICENSE: MIT/' "$root/template/test/all-off.yml" > "$work/mit/.template-answers.yml"
-bun "$root/tools/template/render.ts" sync --template "$work/tpl" --project "$work/mit" > /dev/null
-sed 's/{{GITHUB_OWNER}}/example/' "$root/template/licenses/MIT" | cmp -s - "$work/mit/LICENSE" \
-  || { echo "FAIL mit: LICENSE must be MIT in the name of the project's owner"; exit 1; }
+sed 's/{{GITHUB_OWNER}}/example/' "$root/template/licenses/MIT" | cmp -s - "$work/all-on/LICENSE" \
+  || { echo "FAIL all-on: LICENSE must be MIT in the name of the project's owner"; exit 1; }
 echo "ok: licences"
 
 # Second sync with the same version: nothing to do.
