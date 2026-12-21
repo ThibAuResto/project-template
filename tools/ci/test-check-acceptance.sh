@@ -21,7 +21,7 @@ expect() {   # code attendu, fichier à nommer (ou vide), nom du cas ; remet ens
   else echo "FAIL $3 (code $rc, attendu $1 ; fichier attendu « $2 »)"; sed 's/^/     /' <<<"$out"; ko=1; fi
   fresh
 }
-fresh() { git add -A; git commit -q --allow-empty -m "chore: fin du cas"; git switch -q -C work main; }
+fresh() { git add -A "$tmp"; git commit -q --allow-empty -m "chore: fin du cas"; git switch -q -C work main; }
 save() { git add -A; git commit -qm "test: x"; }
 fresh
 
@@ -38,9 +38,7 @@ echo n > "$t/new.test.ts"; save; expect 0 "" "nouveau test"
 echo n > "$t/new.test.ts"; save; echo x >> "$t/new.test.ts"; save; expect 0 "" "test créé puis modifié dans la branche"
 cp "$t/login.test.ts" "$t/copy.test.ts"; save; expect 0 "" "copie d'un test"
 echo x >> apps/a/src/a.ts; echo x >> apps/a/nonacceptance/x.ts; save; expect 0 "" "fichiers hors d'un dossier acceptance/"
-( cd apps/a/src; echo x >> ../tests/acceptance/login.test.ts; bash "$check" main > /dev/null 2>&1 ) \
-  && { echo "FAIL lancé depuis un sous-dossier"; ko=1; } || echo "ok   lancé depuis un sous-dossier"
-fresh
+echo x >> "$t/login.test.ts"; cd apps/a/src; expect 1 "$t/login.test.ts" "lancé depuis un sous-dossier"; cd "$tmp"
 # main avance après le départ de la branche : son changement n'est pas celui de la branche
 git switch -q main; echo x >> "$t/login.test.ts"; save; git switch -q work; expect 0 "" "test modifié sur main, pas sur la branche"
 rc=0; bash "$check" inconnue > /dev/null 2>&1 || rc=$?
