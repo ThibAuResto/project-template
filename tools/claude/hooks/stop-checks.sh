@@ -5,7 +5,8 @@
 # Limits: 3 minutes in all (past that, Claude may stop: the slow part stays with the CI), and
 # 3 sends back in a row per session (then Claude may stop, as « 3 échecs de suite » of method.md).
 # Does nothing without a checks.d script, when the branch changes nothing against origin/main,
-# or when the tree has not changed since the checks last passed.
+# or on a tree already settled: green, over the time limit, or red after 3 tries (checking it
+# again would only give the same answer).
 set -u
 [ "${CLAUDE_CODE_REMOTE:-}" = true ] || exit 0
 budget=${STOP_CHECKS_BUDGET:-180}   # seconds; the hook timeout in .claude/settings.json is above it
@@ -30,7 +31,7 @@ state=$(git rev-parse --git-path "claude-stop-checks-${session:-default}") || ex
 # The tree: HEAD, the changes to tracked files and the content of untracked ones.
 tree=$({ git rev-parse HEAD; printf '%s\n' "$status"; git diff HEAD
   git ls-files -o --exclude-standard | git hash-object --stdin-paths; } 2>/dev/null | git hash-object --stdin)
-[ "$(sed -n 2p "$state" 2>/dev/null)" != "$tree" ] || exit 0   # green on this very tree
+[ "$(sed -n 2p "$state" 2>/dev/null)" != "$tree" ] || exit 0   # this tree is settled
 tries=$(sed -n 1p "$state" 2>/dev/null)
 [[ $tries =~ ^[0-9]+$ ]] || tries=0
 
@@ -43,10 +44,8 @@ for check in "${checks[@]}"; do
   timeout "$((left > 0 ? left : 1))" bash "$check" >"$log" 2>&1 </dev/null || rc=$?
   [ "$rc" -eq 0 ] && continue
   if [ "$rc" -eq 124 ]; then
-    rm -f "$state"
     printf '{"systemMessage":"Hook Stop : vérifications de checks.d arrêtées après %s s (%s) ; la CI les fera."}\n' "$budget" "${check##*/}"
   elif [ "$tries" -ge "$max" ]; then
-    rm -f "$state"
     printf '{"systemMessage":"Hook Stop : %s échoue encore après %s essais ; arrêt permis."}\n' "${check##*/}" "$max"
   else
     echo $((tries + 1)) >"$state"
@@ -58,7 +57,7 @@ MSG
     tail -n 40 "$log" >&2
     exit 2
   fi
-  exit 0
+  break
 done
 printf '0\n%s\n' "$tree" >"$state"
 exit 0

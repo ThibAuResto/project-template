@@ -276,7 +276,16 @@ accept 0 "folder whose name only ends in acceptance" Edit file_path "$repo/apps/
 nogit=$(mktemp -d); mkdir -p "$nogit/acceptance"; echo t >"$nogit/acceptance/a.test.ts"
 accept 2 "no git: an existing acceptance test counts as committed" Edit file_path "$nogit/acceptance/a.test.ts" "$nogit"
 accept 0 "no git: a new acceptance test" Write file_path "$nogit/acceptance/b.test.ts" "$nogit"
-rm -rf "$repo" "$nogit"
+# The repository's own path may hold an acceptance folder; the project may be opened in a subfolder.
+deep=$(mktemp -d)/acceptance/app
+mkdir -p "$deep/src" "$deep/apps/a/tests/acceptance"
+echo s >"$deep/src/a.ts"; echo t >"$deep/apps/a/tests/acceptance/t.test.ts"
+git -C "$deep" init -q -b main && git -C "$deep" add -A && git -C "$deep" -c user.name=t -c user.email=t@t commit -qm "test: base"
+accept 0 "repository inside a folder named acceptance: ordinary code" Edit file_path "$deep/src/a.ts" "$deep"
+accept 2 "repository inside a folder named acceptance: acceptance test" Edit file_path "$deep/apps/a/tests/acceptance/t.test.ts" "$deep"
+accept 2 "project opened in a subfolder of the repository" Edit file_path "$deep/apps/a/tests/acceptance/t.test.ts" "$deep/apps/a"
+accept 0 "new acceptance test in a new folder" Write file_path "$deep/apps/b/tests/acceptance/n.test.ts" "$deep"
+rm -rf "$repo" "$nogit" "${deep%/acceptance/app}"
 
 # --- stop-checks.sh: in a cloud session, red checks of checks.d send Claude back, 3 times at most
 repo=$(mktemp -d)
@@ -299,7 +308,9 @@ stops 2 "red check, 1st try"
 stops 2 "red check, 2nd try"
 stops 2 "red check, 3rd try"
 stops 0 "red check, stop allowed after 3 tries"
-stops 2 "counter starts again after the allowed stop"
+stops 0 "same tree after the allowed stop: not sent back again"
+echo z >>"$repo/change.txt"
+stops 2 "tree changed after the allowed stop: checked again"
 rm "$red"
 stops 0 "green check"
 touch "$red"
@@ -310,6 +321,7 @@ stops 2 "… 2nd try"
 stops 2 "… 3rd try"
 printf '#!/usr/bin/env bash\nsleep 5\n' >"$repo/tools/ci/checks.d/05-slow.sh"
 stops 0 "checks over the time limit: stop allowed" STOP_CHECKS_BUDGET=1
+stops 0 "same tree after the time limit: not run again"
 rm -f "$repo/tools/ci/checks.d/05-slow.sh" "$red"
 printf '#!/usr/bin/env bash\nexit 1\n' >"$repo/tools/ci/checks.d/10-app.sh"
 g add -A && g commit -m "chore: all" && g update-ref refs/remotes/origin/main HEAD
