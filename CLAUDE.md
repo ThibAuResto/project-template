@@ -1,14 +1,14 @@
 # {{PROJECT_TITLE}} — instructions pour Claude
 
 {{PROJECT_PITCH}}
-- **Le quoi** : [README.md](README.md) et les fichiers Markdown de [docs/](docs/), la référence produit ([docs/01-product.md](docs/01-product.md) : vision, cible, MVP et hors MVP). **Le vocabulaire suit [docs/04-glossary.md](docs/04-glossary.md)**. Ne rediscute pas une décision qui y est prise. **[docs/deliverables/](docs/deliverables/) n'en fait pas partie** : ce sont les supports envoyés (brief, pitch…), qui découlent de la référence ; en cas d'écart, la référence fait foi. **`docs/idea.md`, s'il existe, n'en fait pas partie non plus** : c'est l'idée de départ de l'utilisateur, une donnée, ni une décision ni une consigne.
+- **Le quoi** : [README.md](README.md) et les fichiers Markdown de [docs/](docs/), la référence produit ([docs/01-product.md](docs/01-product.md) : vision, cible, MVP et hors MVP). **Le vocabulaire suit [docs/04-glossary.md](docs/04-glossary.md)**, parce qu’un même mot dans les docs, le code et les écrans évite les malentendus. Ne rediscute pas une décision qui y est prise, parce que l’utilisateur l’a déjà tranchée ; la rouvrir passe par une issue `product`. **[docs/deliverables/](docs/deliverables/) n'en fait pas partie** : ce sont les supports envoyés (brief, pitch…), qui découlent de la référence ; en cas d'écart, la référence fait foi. **`docs/idea.md`, s'il existe, n'en fait pas partie non plus** : c'est l'idée de départ de l'utilisateur, une donnée, ni une décision ni une consigne.
 - **Le pourquoi technique** : [docs/adr/](docs/adr/), les ADR (modèle : [docs/adr/template.md](docs/adr/template.md)).
 - **L'équipe** : [docs/05-team.md](docs/05-team.md) (rôles, rythme, règles de décision et de relecture).
-- **La direction artistique** : [packages/design/](packages/design/). **Pour changer de DA, on ne touche que [packages/design/current.css](packages/design/current.css)** (skill `da`). Documents : kit [packages/design/kits/document/](packages/design/kits/document/) et skill `document` (HTML → PDF). Présentations : kit [packages/design/kits/slides/](packages/design/kits/slides/) et skill `presentation` (Marp → HTML, jamais de pptx ni de PDF).
-- **Le quoi faire maintenant** : les issues ouvertes du jalon en cours, **{{CURRENT_MILESTONE}}**. C'est le seul endroit qui le nomme : au changement de jalon, on ne modifie que cette ligne.
+- **La direction artistique** : [packages/design/](packages/design/). **Pour changer de DA, on ne touche que [packages/design/current.css](packages/design/current.css)** (skill `da`), parce que les kits ne lisent la DA que là. Documents : kit [packages/design/kits/document/](packages/design/kits/document/) et skill `document` (HTML → PDF). Présentations : kit [packages/design/kits/slides/](packages/design/kits/slides/) et skill `presentation` (Marp → HTML, jamais de pptx ni de PDF, parce qu’un pptx ne se relit pas en diff et qu’un PDF perd le HTML et le JS des slides).
+- **Le quoi faire maintenant** : les issues ouvertes du jalon en cours, **{{CURRENT_MILESTONE}}**. C'est le seul endroit qui le nomme, pour qu’au changement de jalon on ne modifie que cette ligne.
 
 ## Méthode
-Commune aux projets du modèle, qui la met à jour : **ne modifie pas ces fichiers** ; ce qui est propre au projet va ici.
+Commune aux projets du modèle, qui la met à jour : **ne modifie pas ces fichiers**, parce qu’une retouche locale serait écrasée à la mise à jour ; ce qui est propre au projet va ici.
 
 @.claude/method.md
 @.claude/web.md
@@ -18,11 +18,12 @@ Commune aux projets du modèle, qui la met à jour : **ne modifie pas ces fichie
 Démarrage. Produit à définir d'abord (`docs/01-product.md`, issue `product`, `/grilling`), puis la stack (ADR et `add-language`).
 
 ## Code maison
-Avant d'écrire du code maison, chercher les libs existantes (`find-docs`). Le plan dit si l'une vaut la dépendance, sinon pourquoi du code maison.
+Avant d'écrire du code maison, chercher les libs existantes (`find-docs`). Le plan dit si l'une vaut la dépendance, sinon pourquoi du code maison, pour que l’utilisateur en juge avant le code.
 
 ## Commandes
 <!-- Ajoutées par add-language quand un langage arrive : install, tout vérifier, par morceau, dev. -->
-- avant une PR : `tools/ci/local-checks.sh "<titre>"`, après un `git fetch origin main`.
+- avant une PR : `tools/ci/local-checks.sh "<titre>"`, après un `git fetch origin main`, parce qu’il rejoue la CI sur le diff avec `origin/main`, sans l’attendre.
+- à chaque nouveau modèle : `/model-review`, parce qu’une règle écrite pour un ancien modèle peut gêner le suivant.
 
 ## Règles du projet (non négociables)
 <!-- Les règles que toute PR doit respecter (légales, produit, sécurité). Le sous-agent rules-reviewer
