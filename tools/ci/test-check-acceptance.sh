@@ -18,7 +18,7 @@ expect() {   # code attendu, fichier à nommer (ou vide), nom du cas, base (main
   local out rc=0
   out="$(bash "$check" "${4:-main}" 2>&1)" || rc=$?
   if [ "$rc" = "$1" ] && { [ -z "$2" ] || grep -qF -- "$2" <<<"$out"; }; then echo "ok   $3"
-  else echo "FAIL $3 (code $rc, attendu $1 ; fichier attendu « $2 »)"; sed 's/^/     /' <<<"$out"; ko=1; fi
+  else echo "FAIL $3 (code $rc, attendu $1 ; fichier attendu « $2 »)"; printf '%s\n' "$out"; ko=1; fi
   fresh
 }
 fresh() { git add -A "$tmp"; git commit -q --allow-empty -m "chore: fin du cas"; git switch -q -C work main; }
