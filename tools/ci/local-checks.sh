@@ -184,13 +184,14 @@ fi
 
 # --- Secrets (gitleaks tourne en CI) --------------------------------------------------
 step "Secrets"
-if grep -qv '\.env\.example$' < <(git ls-files | grep -E '(^|/)\.env($|\.)'); then
+# core.quotePath=false : sinon git met un chemin accentué entre guillemets et le motif ne le reconnaît plus
+if grep -qv '\.env\.example$' < <(git -c core.quotePath=false ls-files | grep -E '(^|/)\.env($|\.)'); then
   fail "un fichier .env est suivi par git"
 fi
 echo "aucun .env suivi (gitleaks vérifiera l'historique en CI)"
 
 step "Lockfiles"
-if git ls-files --cached --others --exclude-standard | grep -E '(^|/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml)$'; then
+if git -c core.quotePath=false ls-files --cached --others --exclude-standard | grep -E '(^|/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml)$'; then
   fail "lockfile npm, yarn ou pnpm dans le dépôt : ce projet utilise bun (supprime-le, puis bun install)"
 fi
 echo "aucun lockfile étranger à bun"
