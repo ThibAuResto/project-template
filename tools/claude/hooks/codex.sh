@@ -199,8 +199,11 @@ check_command() { # check_command <command line> <folder it runs in>
       fi
     done <<<"$rules"
     if opens_shell "$cmd"; then block "« $cmd » ouvre un shell dont les commandes échapperaient aux gardes : lance chaque commande directement."; fi
-    # Codex turns a plain « apply_patch <<EOF » into its own tool, checked by check_patch; not inside a longer line.
-    if [[ $name =~ ^apply_?patch(\ |$) ]]; then block "apply_patch dans une commande : lance-le seul, pour que le changement soit vérifié."; fi
+    # A patch through the shell: checked like the tool when it is alone, else its folder is unknown.
+    if [[ $name =~ ^apply_?patch(\ |$) ]]; then
+      if [[ $1 =~ ^apply_?patch\ *\<\< && $(simple_commands <<<"$1") == "$cmd" ]]; then check_patch "$1" "$2"
+      else block "apply_patch dans une commande plus longue : lance-le seul, pour que le changement soit vérifié."; fi
+    fi
     check_reads "$cmd" "$2"
   done < <(printf '%s' "$1" | simple_commands)
 }
