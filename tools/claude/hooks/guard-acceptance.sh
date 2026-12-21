@@ -19,8 +19,7 @@ path=${path//\\//}
 root=${CLAUDE_PROJECT_DIR:-$PWD}
 root=${root//\\//}
 rel=${path#"$root"/}
-# Committed = in HEAD. Where git cannot answer (Windows side, where git is never used), an
-# existing file counts as committed.
+# Where git cannot answer (Windows side, where git is never used), an existing file counts as committed.
 if committed=$(git -C "$root" rev-parse -q --verify HEAD 2>/dev/null); then
   git -C "$root" cat-file -e "$committed:$rel" 2>/dev/null || exit 0
 else

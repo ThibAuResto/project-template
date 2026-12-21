@@ -263,11 +263,8 @@ echo t >"$repo/apps/a/tests/acceptance/login.test.ts"; echo n >"$repo/apps/a/tes
 g add -A && g commit -m "test: base"
 echo d >"$repo/apps/a/tests/acceptance/draft.test.ts"
 accept() { # accept <expected exit> <label> <tool> <path key> <path> [project dir]
-  local got
-  printf '{"tool_name":"%s","tool_input":{"%s":"%s","content":"x"}}' "$3" "$4" "$5" \
-    | CLAUDE_PROJECT_DIR=${6-$repo} bash "$hooks/guard-acceptance.sh" 2>/dev/null
-  got=$?
-  [ "$got" -eq "$1" ] || { echo "FAIL guard-acceptance.sh: $2 (exit $got, expected $1)"; fails=$((fails + 1)); }
+  CLAUDE_PROJECT_DIR=${6-$repo} check guard-acceptance.sh "$1" "$2" \
+    "$(printf '{"tool_name":"%s","tool_input":{"%s":"%s","content":"x"}}' "$3" "$4" "$5")"
 }
 accept 2 "Edit of a committed acceptance test" Edit file_path "$repo/apps/a/tests/acceptance/login.test.ts"
 accept 2 "Write over a committed acceptance test" Write file_path "$repo/apps/a/tests/acceptance/login.test.ts"
@@ -294,23 +291,26 @@ stops() { # stops <expected exit> <label> [env…]: CLAUDE_CODE_REMOTE=true unle
 echo x >"$repo/change.txt"
 stops 0 "no checks.d script"
 mkdir -p "$repo/tools/ci/checks.d"
-printf '#!/usr/bin/env bash\n[ ! -e "%s/red" ]\n' "$repo" >"$repo/tools/ci/checks.d/10-app.sh"
-touch "$repo/red"
+red="$repo.red"   # outside the tree: the check turns red without changing the tree
+printf '#!/usr/bin/env bash\n[ ! -e "%s" ]\n' "$red" >"$repo/tools/ci/checks.d/10-app.sh"
+touch "$red"
 stops 0 "local session" CLAUDE_CODE_REMOTE=
 stops 2 "red check, 1st try"
 stops 2 "red check, 2nd try"
 stops 2 "red check, 3rd try"
 stops 0 "red check, stop allowed after 3 tries"
 stops 2 "counter starts again after the allowed stop"
-rm "$repo/red"
+rm "$red"
 stops 0 "green check"
-touch "$repo/red"
-stops 2 "a green check resets the counter"
+touch "$red"
+stops 0 "tree unchanged since the green check: not run again"
+echo y >>"$repo/change.txt"
+stops 2 "tree changed: run again, counter reset by the green check"
 stops 2 "… 2nd try"
 stops 2 "… 3rd try"
 printf '#!/usr/bin/env bash\nsleep 5\n' >"$repo/tools/ci/checks.d/05-slow.sh"
 stops 0 "checks over the time limit: stop allowed" STOP_CHECKS_BUDGET=1
-rm -f "$repo/tools/ci/checks.d/05-slow.sh" "$repo/red"
+rm -f "$repo/tools/ci/checks.d/05-slow.sh" "$red"
 printf '#!/usr/bin/env bash\nexit 1\n' >"$repo/tools/ci/checks.d/10-app.sh"
 g add -A && g commit -m "chore: all" && g update-ref refs/remotes/origin/main HEAD
 stops 0 "red check, but the branch is origin/main: nothing to check"

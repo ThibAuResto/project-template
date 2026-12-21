@@ -15,4 +15,4 @@ Sans app (« Commandes » de `CLAUDE.md` ne dit pas comment la lancer), dis-le e
 4. Tente au moins un cas qui doit échouer : entrée invalide, droit manquant, ressource absente. L'app doit le refuser proprement (message clair, code d'erreur attendu, pas de plantage) ; si elle l'accepte ou plante, c'est un bug à corriger avant la PR.
 5. Arrête ce que tu as lancé, par son identifiant, et supprime le clone.
 
-Si l'app marche dans le dossier de travail mais pas dans le clone, il manque un fichier commité ou une commande dans « Commandes » de `CLAUDE.md` : corrige-le dans la PR.
+Si l'app marche dans le dossier de travail mais pas dans le clone, ajoute dans la PR le fichier ou la commande de « Commandes » qui manque.
