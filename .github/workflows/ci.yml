@@ -106,6 +106,14 @@ jobs:
         run: bash tools/claude/hooks/test.sh
       - name: Lockfiles (bun seulement, aucun lockfile npm, yarn ni pnpm suivi)
         run: "! git ls-files | grep -E '(^|/)(package-lock\\.json|npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml)$'"
+      - name: Présentations (HTML seulement, aucun .pptx ni slides.pdf suivi)
+        run: |
+          decks="$(git ls-files -- ':(icase)*.pptx' ':(icase,glob)**/slides.pdf')"
+          if [ -n "$decks" ]; then
+            printf '%s\n' "$decks"
+            echo "::error::pptx ou PDF de présentation suivi par git : une présentation se livre en HTML (skill presentation)."
+            exit 1
+          fi
       - name: "Hooks git (.githooks/ : message de commit, secrets indexés)"
         run: bun install --cwd tools/commitlint --frozen-lockfile && bash .githooks/test.sh
 
