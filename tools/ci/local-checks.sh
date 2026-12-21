@@ -210,6 +210,11 @@ echo "aucun pptx ni PDF de présentation"
 # --- Tests d'acceptation (job « Tests d'acceptation ») -----------------------------------
 # À garder en dernier : l'utilisateur peut accepter ce rouge, il ne doit pas cacher les autres vérifications.
 step "Tests d'acceptation"
-bash tools/ci/check-acceptance.sh "$base" || fail "Tests d'acceptation (toutes les autres vérifications passent)"
+rc=0; bash tools/ci/check-acceptance.sh "$base" || rc=$?
+case "$rc" in
+  0) ;;
+  1) fail "Tests d'acceptation (toutes les autres vérifications passent)" ;;
+  *) fail "contrôle des tests d'acceptation impossible : rien n'a été comparé" ;;
+esac
 
 printf '\nToutes les vérifications locales passent.\n'

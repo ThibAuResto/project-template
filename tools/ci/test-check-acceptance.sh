@@ -34,6 +34,9 @@ echo x >> "$t/été.test.ts"; save; expect 1 "$t/été.test.ts" "nom accentué, 
 echo x >> acceptance/root.test.ts; save; expect 1 acceptance/root.test.ts "dossier acceptance/ à la racine"
 echo x >> "$t/login.test.ts"; expect 1 "$t/login.test.ts" "modification non commitée"
 rm "$t/login.test.ts"; expect 1 "$t/login.test.ts" "suppression non commitée"
+echo x >> "$t/login.test.ts"; save; git show "main:$t/login.test.ts" > "$t/login.test.ts"
+expect 1 "$t/login.test.ts" "modification commitée, défaite sans commit"
+ln -sf été.test.ts "$t/login.test.ts"; save; expect 1 "$t/login.test.ts" "test remplacé par un lien"
 echo n > "$t/new.test.ts"; save; expect 0 "" "nouveau test"
 echo n > "$t/new.test.ts"; save; echo x >> "$t/new.test.ts"; save; expect 0 "" "test créé puis modifié dans la branche"
 cp "$t/login.test.ts" "$t/copy.test.ts"; save; expect 0 "" "copie d'un test"
@@ -42,4 +45,6 @@ echo x >> "$t/login.test.ts"; cd apps/a/src; expect 1 "$t/login.test.ts" "lancé
 # main avance après le départ de la branche : son changement n'est pas celui de la branche
 git switch -q main; echo x >> "$t/login.test.ts"; save; git switch -q work; expect 0 "" "test modifié sur main, pas sur la branche"
 expect 2 inconnue "base introuvable : erreur, pas un feu vert" inconnue
+rc=0; bash "$check" > /dev/null 2>&1 || rc=$?
+if [ "$rc" = 2 ]; then echo "ok   sans base : erreur"; else echo "FAIL sans base (code $rc, attendu 2)"; ko=1; fi
 exit "$ko"
