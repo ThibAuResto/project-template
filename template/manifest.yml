@@ -71,6 +71,7 @@ files:
   - { path: .claude/skills/bootstrap/, status: managed }
   - { path: .claude/skills/model-review/, status: managed }
   - { path: .claude/skills/recurring-bugs/, status: managed }
+  - { path: .claude/skills/verify/, status: managed }
   - { path: .claude/skills/find-docs/, status: managed }
 
   # --- Front web ---
@@ -104,6 +105,8 @@ files:
   - { path: tools/claude/hooks/lib.sh, status: managed }
   - { path: tools/claude/hooks/guard-secrets.sh, status: managed }
   - { path: tools/claude/hooks/session-start.sh, status: managed }
+  - { path: tools/claude/hooks/guard-acceptance.sh, status: managed }
+  - { path: tools/claude/hooks/stop-checks.sh, status: managed }
   - { path: tools/claude/hooks/test.sh, status: managed }
   - { path: tools/claude/patch-skills.sh, status: managed }
   - { path: tools/claude/skill-patches/, status: managed }

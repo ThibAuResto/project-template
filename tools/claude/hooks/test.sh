@@ -256,4 +256,71 @@ g switch -c claude/y main
 case $(issue_line) in *"aucune issue rattachée"*) ;; *) echo "FAIL session-start.sh: cloud branch without commits ($(issue_line))"; fails=$((fails + 1)) ;; esac
 rm -rf "$repo"
 
+# --- guard-acceptance.sh: an acceptance test in HEAD is refused to Claude's file tools
+repo=$(mktemp -d)
+g init -b main && mkdir -p "$repo/apps/a/tests/acceptance" "$repo/apps/a/src"
+echo t >"$repo/apps/a/tests/acceptance/login.test.ts"; echo n >"$repo/apps/a/tests/acceptance/n.ipynb"; echo s >"$repo/apps/a/src/a.ts"
+g add -A && g commit -m "test: base"
+echo d >"$repo/apps/a/tests/acceptance/draft.test.ts"
+accept() { # accept <expected exit> <label> <tool> <path key> <path> [project dir]
+  local got
+  printf '{"tool_name":"%s","tool_input":{"%s":"%s","content":"x"}}' "$3" "$4" "$5" \
+    | CLAUDE_PROJECT_DIR=${6-$repo} bash "$hooks/guard-acceptance.sh" 2>/dev/null
+  got=$?
+  [ "$got" -eq "$1" ] || { echo "FAIL guard-acceptance.sh: $2 (exit $got, expected $1)"; fails=$((fails + 1)); }
+}
+accept 2 "Edit of a committed acceptance test" Edit file_path "$repo/apps/a/tests/acceptance/login.test.ts"
+accept 2 "Write over a committed acceptance test" Write file_path "$repo/apps/a/tests/acceptance/login.test.ts"
+accept 2 "NotebookEdit of a committed acceptance notebook" NotebookEdit notebook_path "$repo/apps/a/tests/acceptance/n.ipynb"
+accept 0 "Write of a new acceptance test" Write file_path "$repo/apps/a/tests/acceptance/new.test.ts"
+accept 0 "Edit of an acceptance test not committed yet" Edit file_path "$repo/apps/a/tests/acceptance/draft.test.ts"
+accept 0 "Edit of committed code" Edit file_path "$repo/apps/a/src/a.ts"
+accept 0 "folder whose name only ends in acceptance" Edit file_path "$repo/apps/a/nonacceptance/x.ts"
+nogit=$(mktemp -d); mkdir -p "$nogit/acceptance"; echo t >"$nogit/acceptance/a.test.ts"
+accept 2 "no git: an existing acceptance test counts as committed" Edit file_path "$nogit/acceptance/a.test.ts" "$nogit"
+accept 0 "no git: a new acceptance test" Write file_path "$nogit/acceptance/b.test.ts" "$nogit"
+rm -rf "$repo" "$nogit"
+
+# --- stop-checks.sh: in a cloud session, red checks of checks.d send Claude back, 3 times at most
+repo=$(mktemp -d)
+g init -b main && g commit --allow-empty -m "chore: base" && g update-ref refs/remotes/origin/main HEAD
+stops() { # stops <expected exit> <label> [env…]: CLAUDE_CODE_REMOTE=true unless the env says otherwise
+  local got
+  (cd "$repo" && printf '{"session_id":"s-1","hook_event_name":"Stop"}' \
+    | env CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR="$repo" "${@:3}" bash "$hooks/stop-checks.sh" >/dev/null 2>&1)
+  got=$?
+  [ "$got" -eq "$1" ] || { echo "FAIL stop-checks.sh: $2 (exit $got, expected $1)"; fails=$((fails + 1)); }
+}
+echo x >"$repo/change.txt"
+stops 0 "no checks.d script"
+mkdir -p "$repo/tools/ci/checks.d"
+printf '#!/usr/bin/env bash\n[ ! -e "%s/red" ]\n' "$repo" >"$repo/tools/ci/checks.d/10-app.sh"
+touch "$repo/red"
+stops 0 "local session" CLAUDE_CODE_REMOTE=
+stops 2 "red check, 1st try"
+stops 2 "red check, 2nd try"
+stops 2 "red check, 3rd try"
+stops 0 "red check, stop allowed after 3 tries"
+stops 2 "counter starts again after the allowed stop"
+rm "$repo/red"
+stops 0 "green check"
+touch "$repo/red"
+stops 2 "a green check resets the counter"
+stops 2 "… 2nd try"
+stops 2 "… 3rd try"
+printf '#!/usr/bin/env bash\nsleep 5\n' >"$repo/tools/ci/checks.d/05-slow.sh"
+stops 0 "checks over the time limit: stop allowed" STOP_CHECKS_BUDGET=1
+rm -f "$repo/tools/ci/checks.d/05-slow.sh" "$repo/red"
+printf '#!/usr/bin/env bash\nexit 1\n' >"$repo/tools/ci/checks.d/10-app.sh"
+g add -A && g commit -m "chore: all" && g update-ref refs/remotes/origin/main HEAD
+stops 0 "red check, but the branch is origin/main: nothing to check"
+rm -rf "$repo"
+# Both hooks are wired, and the Stop hook's timeout leaves room for its own time limit.
+budget=$(sed -nE 's/^budget=\$\{STOP_CHECKS_BUDGET:-([0-9]+)\}.*/\1/p' "$dir/stop-checks.sh")
+jq -e --argjson b "${budget:-0}" '
+  ([.hooks.PreToolUse[] | select(.matcher | test("Write") and test("Edit")) | .hooks[].command | select(test("guard-acceptance\\.sh"))] | length == 1)
+  and ([.hooks.Stop[].hooks[] | select(.command | test("stop-checks\\.sh")) | .timeout > $b] == [true])' \
+  "$root/.claude/settings.json" >/dev/null \
+  || { echo "FAIL .claude/settings.json: guard-acceptance.sh or stop-checks.sh not wired, or Stop timeout not above $budget s"; fails=$((fails + 1)); }
+
 if [ "$fails" -eq 0 ]; then echo "hooks: all checks pass"; else echo "hooks: $fails failure(s)"; exit 1; fi
