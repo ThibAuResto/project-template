@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Codex hooks (.codex/hooks.json): gives Codex the guards and the method Claude Code has.
-#   codex.sh pre     PreToolUse (Bash, write_stdin, apply_patch): guard-secrets.sh, guard-acceptance.sh and
+#   codex.sh pre     PreToolUse (Bash, apply_patch): guard-secrets.sh, guard-acceptance.sh and
 #                    the deny rules of .claude/settings.json, the only list, for both tools
 #   codex.sh start   SessionStart: says the guards run, then the session's facts and the project's options
 #   codex.sh method  SessionStart: .claude/method.md, on its own because Codex cuts a hook's output at
@@ -115,6 +115,11 @@ check_command() { # check_command <command line> <folder it runs in>
         block "« $rule » est interdit par une règle deny de .claude/settings.json (method.md, « Gardes » et « Environnement »). Ne la contourne pas : si la tâche en a besoin, arrête-toi et demande."
       fi
     done <<<"$rules"
+    # Codex runs no hook for what is typed in a shell already open (write_stdin): none is opened. Same
+    # for a script on a shell's stdin (pipe, heredoc), which simple_commands does not read.
+    if [[ $cmd =~ ^([^ ]*/)?(ba|z|da|k|fi)?sh(\ [-+][^ ]*)*$ && $cmd != *' --version' ]]; then
+      block "« $cmd » ouvre un shell dont les commandes échapperaient aux gardes : lance chaque commande directement."
+    fi
     # Read rules: the usual commands that show a file. The sandbox (.codex/config.toml) stops the others.
     case $cmd in "cat "* | "head "* | "tail "* | "less "* | "more "* | "sed "*) ;; *) continue ;; esac
     read -ra words <<<"$cmd"
@@ -143,7 +148,6 @@ case ${1:-} in
     json=$(cat)
     cwd=$(hook_string "$json" cwd)
     text=$(hook_string "$json" command)
-    [ -n "$text" ] || text=$(hook_string "$json" chars)
     [ -n "$text" ] || exit 0
     if [ "$(hook_string "$json" tool_name)" = apply_patch ]; then
       check_patch "$text" "${cwd:-$root}"

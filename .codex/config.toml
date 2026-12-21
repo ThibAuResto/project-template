@@ -13,5 +13,18 @@ glob_scan_max_depth = 8
 
 [permissions.project.filesystem.":workspace_roots"]
 "**/.env" = "deny"
-"**/.env.*" = "deny"
-"**/.env.example" = "read"
+# Codex refuse une exception (« read ») sur un motif : ces deux-là couvrent .env.* sauf .env.ex* (.env.example).
+"**/.env.[!e]*" = "deny"
+"**/.env.e[!x]*" = "deny"
+
+# Pour les sous-agents (.codex/agents/) : lecture seule, avec le même .env illisible.
+[permissions.project-read]
+extends = ":read-only"
+
+[permissions.project-read.filesystem]
+glob_scan_max_depth = 8
+
+[permissions.project-read.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.[!e]*" = "deny"
+"**/.env.e[!x]*" = "deny"

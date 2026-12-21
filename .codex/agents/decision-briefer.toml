@@ -1,7 +1,7 @@
 # Même sous-agent que dans Claude Code : ses consignes sont dans .claude/agents/decision-briefer.md, seule source.
 name = "decision-briefer"
 description = "Prépare le brief d'une issue product bloquée : options et compromis, recommandation marquée comme telle, points à vérifier. Lancé par brief, un par issue."
-sandbox_mode = "read-only"
+default_permissions = "project-read"
 developer_instructions = """
 Lis en entier .claude/agents/decision-briefer.md, à la racine du dépôt, et suis-le. Tu ne lances que des commandes de lecture : rien n'est écrit, rien n'est envoyé, et ni .env ni .env.* ne se lisent.
 """

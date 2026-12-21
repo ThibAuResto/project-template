@@ -351,17 +351,19 @@ cp -R "$dir" "$repo/tools/claude/hooks"; cp "$dir/../../secrets/patterns.txt" "$
 jq '.permissions.deny += ["Edit(/.claude/method.md)"]' "$root/.claude/settings.json" >"$repo/.claude/settings.json"
 echo t >"$repo/tests/acceptance/a.test.ts"; echo s >"$repo/src/a.ts"
 g init -b main && g add -A && g commit -m "test: base"
-codex() { # codex <expected exit> <label> <tool> <text, not escaped> [cwd]
-  local got key=command
-  [ "$3" != write_stdin ] || key=chars
-  jq -cn --arg t "$3" --arg k "$key" --arg v "$4" --arg c "${5:-$repo}" \
-    '{session_id: "s", cwd: $c, hook_event_name: "PreToolUse", tool_name: $t, tool_input: {($k): $v}, tool_use_id: "c"}' \
-    | (cd "$repo" && bash tools/claude/hooks/codex.sh pre >/dev/null 2>"$repo/.err")
+codex_one() { # codex_one <expected exit> <label> <tool> <text, not escaped> [cwd]: prints a FAIL line
+  local got err
+  err=$(jq -cn --arg t "$3" --arg v "$4" --arg c "${5:-$repo}" \
+    '{session_id: "s", cwd: $c, hook_event_name: "PreToolUse", tool_name: $t, tool_input: {command: $v}, tool_use_id: "c"}' \
+    | (cd "$repo" && bash tools/claude/hooks/codex.sh pre 2>&1 >/dev/null))
   got=$?
-  [ "$got" -eq "$1" ] || { echo "FAIL codex.sh: $2 (exit $got, expected $1)"; fails=$((fails + 1)); }
+  [ "$got" -eq "$1" ] || echo "FAIL codex.sh: $2 (exit $got, expected $1)"
   # Codex lets the call through when a hook exits 2 without a reason
-  [ "$1" -ne 2 ] || [ -s "$repo/.err" ] || { echo "FAIL codex.sh: $2 (blocked without a reason)"; fails=$((fails + 1)); }
+  [ "$1" -ne 2 ] || [ -n "$err" ] || echo "FAIL codex.sh: $2 (blocked without a reason)"
 }
+# Four at a time: these cases are independent, and one by one they take most of this script's time.
+codex_n=0; codex_log=$(mktemp)
+codex() { codex_one "$@" >>"$codex_log" & codex_n=$((codex_n + 1)); [ $((codex_n % 4)) -ne 0 ] || wait; }
 while IFS= read -r cmd; do codex 2 "denied: $cmd" Bash "$cmd"; done <<'CMDS'
 npm ci
 npm
@@ -409,11 +411,15 @@ echo it\'s; npm ci
 cat .env
 head -n 1 src/../.env.local
 sed -n 1p ./.env
+bash
+bash --norc -i
+/bin/zsh
+echo "git stash" | sh
 CMDS
 codex 2 "denied on a second line" Bash $'ls\ngit stash'
 codex 2 "denied after a line continuation" Bash $'git \\\n  stash'
 codex 2 "denied after a heredoc" Bash $'cat >x <<\'E\'\nhello\nE\nnpm ci'
-codex 2 "denied command typed in a running shell" write_stdin $'git stash\n'
+codex 2 "script on a shell's stdin" Bash $'bash <<\'E\'\ngit stash\nE'
 codex 2 "secret in a command" Bash "echo $key"
 while IFS= read -r cmd; do codex 0 "allowed: $cmd" Bash "$cmd"; done <<'CMDS'
 git status
@@ -430,6 +436,9 @@ echo npm ci
 ls # npm ci; git stash
 cat .env.example
 cat src/a.ts
+bash tools/ci/x.sh
+bash -c "ls"
+bash --version
 CMDS
 codex 0 "heredoc text naming a denied command" Bash $'cat >x.md <<\'E\'\nnpm ci\ngit stash\nE\nls'
 codex 0 "commit message in a heredoc" Bash $'git commit -m "$(cat <<\'E\'\nnpm ci\n(it\'s)\nE\n)"'
@@ -446,8 +455,13 @@ codex 2 "patch of a nested .env.local" apply_patch "$(patch $'*** Add File: src/
 codex 0 "patch of .env.example" apply_patch "$(patch $'*** Add File: .env.example\n+A=')"
 codex 2 "patch of a file that comes from the template" apply_patch "$(patch "*** Update File: $repo/.claude/method.md"$'\n@@\n-a\n+b')"
 codex 0 "patch of a file of the same name elsewhere" apply_patch "$(patch $'*** Add File: docs/.claude/method.md\n+b')"
+wait   # the cases above read the settings file changed here
 echo '{}' >"$repo/.claude/settings.json"
 codex 2 "no deny rule can be read: refuse rather than let everything through" Bash "ls"
+wait
+cat "$codex_log"
+fails=$((fails + $(grep -c '^FAIL' "$codex_log")))
+rm -f "$codex_log"
 rm -rf "$repo"
 # What Codex gets at the start: proof that the guards run, and the method (it follows no @ import).
 # Codex cuts a hook's output at about 10,000 bytes.
@@ -459,7 +473,7 @@ for event in start method; do
   grep -q "^$want" <<<"$out" || { echo "FAIL codex.sh $event: « $want » missing"; fails=$((fails + 1)); }
 done
 # Wired for every tool that runs a command or writes, and refusing when the script cannot run.
-jq -e '([.hooks.PreToolUse[] | select(.matcher == "^(Bash|write_stdin|apply_patch)$") | .hooks[].command | select(test("codex\\.sh\" pre \\|\\| exit 2$"))] | length == 1)
+jq -e '([.hooks.PreToolUse[] | select(.matcher == "^(Bash|apply_patch)$") | .hooks[].command | select(test("codex\\.sh\" pre \\|\\| exit 2$"))] | length == 1)
   and ([.hooks.SessionStart[].hooks[].command | capture("codex\\.sh\" (?<e>[a-z]+)$").e] == ["start", "method"])' "$root/.codex/hooks.json" >/dev/null \
   || { echo "FAIL .codex/hooks.json: codex.sh not wired"; fails=$((fails + 1)); }
 # One source for both tools: skills in .agents/skills with a link, user-only ones marked for Codex too, sub-agents.

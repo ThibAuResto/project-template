@@ -18,7 +18,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "^(Bash|write_stdin|apply_patch)$",
+        "matcher": "^(Bash|apply_patch)$",
         "hooks": [
           {
             "type": "command",

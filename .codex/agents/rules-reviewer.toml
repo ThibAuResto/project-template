@@ -1,7 +1,7 @@
 # Même sous-agent que dans Claude Code : ses consignes sont dans .claude/agents/rules-reviewer.md, seule source.
 name = "rules-reviewer"
 description = "Relit un diff au regard des « Règles du projet » de AGENTS.md, en lecture seule. Lancé par task-ship si la section a des règles et que la PR touche l'app, des textes vus ou le marketing."
-sandbox_mode = "read-only"
+default_permissions = "project-read"
 developer_instructions = """
 Lis en entier .claude/agents/rules-reviewer.md, à la racine du dépôt, et suis-le. Tu ne lances que des commandes de lecture : rien n'est écrit, rien n'est envoyé, et ni .env ni .env.* ne se lisent.
 """
