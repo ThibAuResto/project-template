@@ -27,6 +27,10 @@
 /.github/               {{REVIEWERS}}
 /.claude/               {{REVIEWERS}}
 /.devcontainer/         {{REVIEWERS}}
+/.githooks/             {{REVIEWERS}}
+/.gitleaks.toml         {{REVIEWERS}}
 /tools/ci/              {{REVIEWERS}}
 /tools/claude/hooks/    {{REVIEWERS}}
+/tools/secrets/         {{REVIEWERS}}
+/tools/template/        {{REVIEWERS}}
 /docs/07-privacy.md     {{REVIEWERS}}

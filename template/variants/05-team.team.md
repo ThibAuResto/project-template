@@ -44,7 +44,7 @@ L'outillage Claude (`/task-start`, `/task-ship`, skills) est facultatif : chacun
 
 - textes sans décision (`README.md`, `docs/deliverables/`) : pas de relecture humaine une fois la CI verte ;
 - changement ordinaire, `docs/` et ADR compris : un relecteur, de préférence le responsable du domaine touché ;
-- chemins risqués (garde-fous de `.claude/` et `tools/`, CI, dev container, données personnelles) : deux relecteurs dès trois membres, l'autre membre à deux.
+- chemins risqués (garde-fous de `.claude/` et `tools/`, hooks git, détection des secrets, CI, ruleset, dev container, données personnelles) : deux relecteurs dès trois membres, l'autre membre à deux.
 
 GitHub refuse le merge sans l'approbation d'un propriétaire du fichier (« Require review from Code Owners » de `protect-main`) sur un dépôt public, ou privé avec un plan payant ; ailleurs, la règle tient par la relecture. C'est l'auteur qui fusionne sa PR.
 
