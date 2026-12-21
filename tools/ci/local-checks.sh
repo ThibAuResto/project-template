@@ -17,7 +17,7 @@
 #   téléchargé et vérifié (base de Trivy : ~2 Go au premier lancement) ; ailleurs hors dev container, étape sautée.
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
 #   Lockfiles : aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
-#   Présentations : aucun .pptx ni slides.pdf suivi (un deck se livre en HTML ; le PDF d'un document reste permis).
+#   Présentations : aucun .pptx ni slides.pdf suivi ou nouveau (un deck se livre en HTML ; le PDF d'un document reste permis).
 #   Supports : ces dossiers doivent être commités avant ; les sorties régénérées sont ensuite remises
 #   comme au dernier commit (pour livrer un support, génère-le avec son script et commite-le).
 # S'arrête à la première vérification en échec, avec son nom.
@@ -197,8 +197,8 @@ echo "aucun lockfile étranger à bun"
 
 step "Présentations"
 # chemins filtrés par git, pas par grep : git ls-files met un nom accentué entre guillemets et le code
-decks="$(git ls-files -- ':(icase)*.pptx' ':(icase,glob)**/slides.pdf')"
-[ -z "$decks" ] || fail "pptx ou PDF de présentation suivi par git, une présentation se livre en HTML (git rm --cached <fichier>, puis skill presentation) :"$'\n'"$decks"
-echo "aucun pptx ni PDF de présentation suivi"
+decks="$(git ls-files --cached --others --exclude-standard -- ':(icase)*.pptx' ':(icase,glob)**/slides.pdf')"
+[ -z "$decks" ] || fail "pptx ou PDF de présentation dans le dépôt : une présentation se livre en HTML (retire-le, skill presentation)"$'\n'"$decks"
+echo "aucun pptx ni PDF de présentation"
 
 printf '\nToutes les vérifications locales passent.\n'
