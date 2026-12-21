@@ -200,11 +200,21 @@ if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example) Read(.env) Read(.e
   fails=$((fails + 1))
 fi
 
+# --- .claude/settings.json: deny rules for what loses work or skips review (« Gardes » of method.md)
+guards=("Bash(git * --output*)" "Bash(git stash *)" "Bash(git checkout .)" "Bash(git checkout *-- *)"
+  "Bash(git checkout * .)" "Bash(git checkout -f*)" "Bash(git switch -f*)" "Bash(git switch --discard-changes*)"
+  "Bash(git restore *)" "Bash(git clean *)" "Bash(git reset *--hard*)"
+  "Bash(git push --force *)" "Bash(git push * --force)" "Bash(git push * --force *)"
+  "Bash(git push -f *)" "Bash(git push * -f)" "Bash(git push * -f *)" "Bash(git push * +*)" "Bash(git push +*)" "Bash(git push -f*)"
+  "Bash(gh pr merge *)" "Bash(gh api *pulls/*/merge*)" "Bash(gh api *auto_merge*)" "Bash(gh api *repos/*/merges*)"
+  "Bash(gh api graphql *mergePullRequest*)" "Bash(gh api graphql *AutoMerge*)")
+while IFS= read -r rule; do
+  echo "FAIL .claude/settings.json: deny rule missing: $rule"; fails=$((fails + 1))
+done < <(jq -r '$ARGS.positional - (.permissions.deny // []) | .[]' "$root/.claude/settings.json" --args "${guards[@]}")
+
 # --- .claude/settings.json: the shipped allow rules are read-only commands of the repo (so none overlaps a deny rule, none writes to GitHub or git history)
 jq -e '.permissions.allow | length > 0' "$root/.claude/settings.json" >/dev/null \
   || { echo "FAIL .claude/settings.json: no allow rules, or the file is not valid JSON"; fails=$((fails + 1)); }
-jq -e '.permissions.deny | index("Bash(git * --output*)")' "$root/.claude/settings.json" >/dev/null \
-  || { echo "FAIL .claude/settings.json: deny rule on git --output is missing (git diff/show/log would write a file)"; fails=$((fails + 1)); }
 while IFS= read -r rule; do
   case $rule in
     "Bash(git fetch origin main)" | "Bash(git fetch --prune)" | "Bash(git branch -vv)" \
