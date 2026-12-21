@@ -15,5 +15,5 @@ Vient du modèle et se met à jour avec lui : ne le modifie pas dans un projet. 
 
 ## Gardes
 - Les mêmes interdits qu’avec Claude Code, lus dans `.claude/settings.json` par `tools/claude/hooks/codex.sh`. Un refus se respecte : ne le contourne pas par une autre commande, un script ou un sous-agent.
-- Le bac à sable met `.git` en lecture seule et coupe le réseau : demande l’accord pour `git commit`, `git push`, `git fetch` et `gh`, sans changer de bac à sable ni de réglage.
+- Le bac à sable met `.git`, `.agents`, `.codex`, `.claude`, `tools/claude` et `tools/secrets` en lecture seule et coupe le réseau : une tâche qui doit modifier un de ces dossiers demande l’accord ; demande-le aussi pour `git commit`, `git push`, `git fetch` et `gh`, sans changer de bac à sable ni de réglage.
 - `.env` ne se lit pas ; `.env.example` si. Le bac à sable le cache aussi aux programmes : copier `.env` (`$verify`) ou lancer une app qui le charge y échoue, sans que l’app soit en cause. Demande l’accord pour lancer cette commande-là hors du bac à sable, sans jamais afficher le contenu.

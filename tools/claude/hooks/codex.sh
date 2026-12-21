@@ -199,6 +199,8 @@ check_command() { # check_command <command line> <folder it runs in>
       fi
     done <<<"$rules"
     if opens_shell "$cmd"; then block "« $cmd » ouvre un shell dont les commandes échapperaient aux gardes : lance chaque commande directement."; fi
+    # Codex turns a plain « apply_patch <<EOF » into its own tool, checked by check_patch; not inside a longer line.
+    if [[ $name =~ ^apply_?patch(\ |$) ]]; then block "apply_patch dans une commande : lance-le seul, pour que le changement soit vérifié."; fi
     check_reads "$cmd" "$2"
   done < <(printf '%s' "$1" | simple_commands)
 }

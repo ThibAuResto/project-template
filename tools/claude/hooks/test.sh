@@ -209,6 +209,12 @@ for glob in '**/.env' '**/.env.[!e]*' '**/.env.e[!x]*'; do
     || { echo "FAIL .codex/config.toml: $glob is not denied"; fails=$((fails + 1)); }
 done
 
+# The hooks run outside that sandbox: what they run and read cannot be written from inside.
+for folder in tools/claude tools/secrets .claude; do
+  grep -qxF "\"$folder\" = \"read\"" "$root/.codex/config.toml" \
+    || { echo "FAIL .codex/config.toml: $folder is not read-only"; fails=$((fails + 1)); }
+done
+
 # --- .claude/settings.json: deny rules for what loses work or skips review (« Gardes » of method.md),
 # for package managers other than bun and for the PowerShell tool (« Environnement » of method.md)
 guards=("Bash(npm *)" "Bash(npx *)" "Bash(yarn *)" "Bash(pnpm *)" "PowerShell"
@@ -454,6 +460,7 @@ codex 2 "denied after ((…<<…))" Bash $'((x=1<<2))\ngit stash'
 codex 2 "script on a shell's stdin, with a redirection" Bash $'bash 2>&1 <<\'E\'\ngit stash\nE'
 codex 2 "heredoc never closed" Bash $'cat <<E\nx'
 codex 0 "ordinary patch through the shell" Bash $'apply_patch <<\'E\'\n*** Begin Patch\n*** Add File: b.ts\n+A=1\n*** End Patch\nE'
+codex 2 "patch inside a longer command" Bash $'true; apply_patch <<\'E\'\n*** Begin Patch\n*** Add File: .env\n+A=1\n*** End Patch\nE'
 codex 2 "denied after a heredoc" Bash $'cat >x <<\'E\'\nhello\nE\nnpm ci'
 codex 2 "script on a shell's stdin" Bash $'bash <<\'E\'\ngit stash\nE'
 codex 2 "secret in a command" Bash "echo $key"

@@ -12,6 +12,11 @@ extends = ":workspace"
 glob_scan_max_depth = 8
 
 [permissions.project.filesystem.":workspace_roots"]
+# Codex lance les hooks hors du bac à sable : ce qu'ils exécutent et lisent ne s'y modifie pas, sinon un
+# programme lancé dedans (une dépendance piégée) en sortirait en les réécrivant.
+"tools/claude" = "read"
+"tools/secrets" = "read"
+".claude" = "read"
 "**/.env" = "deny"
 # Codex refuse une exception (« read ») sur un motif : ces deux-là couvrent .env.* sauf .env.ex* (.env.example).
 "**/.env.[!e]*" = "deny"
