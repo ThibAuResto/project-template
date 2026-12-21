@@ -360,6 +360,7 @@ printf -- '---\nname: writer\ntools: Read, Bash\n---\n' >"$repo/.claude/agents/w
 printf -- '---\nname: any\n---\n' >"$repo/.claude/agents/any.md"
 echo t >"$repo/tests/acceptance/a.test.ts"; echo s >"$repo/src/a.ts"
 g init -b main && g add -A && g commit -m "test: base"
+echo A=1 >"$repo/.env"   # patterns such as .env* are read against the files there
 codex_one() { # codex_one <expected exit> <label> <tool> <text, not escaped> [cwd] [sub-agent]: prints a FAIL line
   local got err
   err=$(jq -cn --arg t "$3" --arg v "$4" --arg c "${5:-$repo}" --arg a "${6:-}" \
@@ -424,9 +425,35 @@ bash
 bash --norc -i
 /bin/zsh
 echo "git stash" | sh
+git checkout . 2>&1
+git checkout . 2>/dev/null
+git checkout . > "my log"
+>/dev/null git stash
+NODE_OPTIONS="--a --b" npm ci
+MSG='a b' git stash
+A=$(date +%s) npm ci
+timeout -k 5 60 npm ci
+env -i A=1 npm ci
+/usr/bin/env npm ci
+/usr/bin/git stash
+echo $'it\'s'; npm ci
+bash <<<"git stash"
+bash -s -- x
+bash -o pipefail
+bash 2>/dev/null
+env -i bash
+cat <.env
+cat .env*
+cat .e?v
+cat "unclosed
 CMDS
 codex 2 "denied on a second line" Bash $'ls\ngit stash'
 codex 2 "denied after a line continuation" Bash $'git \\\n  stash'
+codex 2 "denied after an arithmetic shift" Bash $'echo $((1<<2))\ngit stash'
+codex 2 "denied after ((…<<…))" Bash $'((x=1<<2))\ngit stash'
+codex 2 "script on a shell's stdin, with a redirection" Bash $'bash 2>&1 <<\'E\'\ngit stash\nE'
+codex 2 "heredoc never closed" Bash $'cat <<E\nx'
+codex 0 "ordinary patch through the shell" Bash $'apply_patch <<\'E\'\n*** Begin Patch\n*** Add File: b.ts\n+A=1\n*** End Patch\nE'
 codex 2 "denied after a heredoc" Bash $'cat >x <<\'E\'\nhello\nE\nnpm ci'
 codex 2 "script on a shell's stdin" Bash $'bash <<\'E\'\ngit stash\nE'
 codex 2 "secret in a command" Bash "echo $key"
@@ -448,6 +475,13 @@ cat src/a.ts
 bash tools/ci/x.sh
 bash -c "ls"
 bash --version
+bash -euo pipefail -c "ls" 2>&1
+bash tools/ci/x.sh 2>&1 >/dev/null
+echo $((1 << 2)) $(( (3+1) * 2 ))
+A="x y" ls
+grep -n "=>" src/a.ts
+echo "it's 5 > 3"
+cat *.ts
 CMDS
 codex 0 "heredoc text naming a denied command" Bash $'cat >x.md <<\'E\'\nnpm ci\ngit stash\nE\nls'
 codex 0 "commit message in a heredoc" Bash $'git commit -m "$(cat <<\'E\'\nnpm ci\n(it\'s)\nE\n)"'
@@ -465,6 +499,9 @@ codex 0 "patch of .env.example" apply_patch "$(patch $'*** Add File: .env.exampl
 codex 2 "patch of a file that comes from the template" apply_patch "$(patch "*** Update File: $repo/.claude/method.md"$'\n@@\n-a\n+b')"
 codex 0 "patch of a file of the same name elsewhere" apply_patch "$(patch $'*** Add File: docs/.claude/method.md\n+b')"
 codex 0 "read-only sub-agent reading" Bash "cat src/a.ts | grep -n s" "" reader
+codex 0 "read-only sub-agent searching for an arrow" Bash 'grep -n "=>" src/a.ts 2>/dev/null | rg --pretty x' "" reader
+codex 2 "read-only sub-agent running a program through rg" Bash "rg --hostname-bin ./x foo" "" reader
+codex 2 "read-only sub-agent running a preprocessor through rg" Bash "rg --pre=./x foo" "" reader
 codex 2 "read-only sub-agent running a command" Bash "ls; python3 x.py" "" reader
 codex 2 "read-only sub-agent writing through a redirection" Bash "cat src/a.ts > b" "" reader
 codex 2 "read-only sub-agent patching" apply_patch "$(patch $'*** Add File: b.ts\n+x')" "" reader

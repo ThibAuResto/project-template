@@ -103,7 +103,7 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 
 ## Claude Code et Codex
 
-Un projet s'ouvre avec l'un ou l'autre, avec la même méthode, les mêmes skills et les mêmes gardes. **Codex est expérimental** : le chargement et les gardes sont vérifiés avec sa CLI et un faux modèle, pas encore avec un vrai (il faut un abonnement). Les autres agents ne reçoivent que `AGENTS.md`, les skills de `.agents/skills/`, les hooks git et la CI.
+Un projet s'ouvre avec l'un ou l'autre, avec la même méthode, les mêmes skills et les mêmes gardes. **Codex est expérimental** : le chargement et les gardes sont vérifiés avec sa CLI et un faux modèle, pas encore avec un vrai (il faut un abonnement). Les autres agents ne reçoivent que `AGENTS.md`, les skills de `.agents/skills/`, les hooks git et la CI : aucune garde ne tourne avant leurs commandes.
 
 | | Claude Code | Codex |
 |---|---|---|
