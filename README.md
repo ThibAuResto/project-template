@@ -115,4 +115,10 @@ Avant de taguer une version, merger les PR Dependabot ouvertes. Ce que Dependabo
 
 Le `CLAUDE.md` de ce dépôt est le seed des projets : ses `{{…}}` y restent. Les instructions propres au modèle (jalon en cours, commandes, limites connues) sont dans [.claude/rules/template-repo.md](.claude/rules/template-repo.md), que Claude Code charge au démarrage et que le manifeste ne liste pas : elles ne partent dans aucun projet.
 
-Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`, `.claude/rules/template-repo.md`, `docs/adr/0003-promotion-by-tag.md`.
+Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `LICENSE` (celui d'un projet vient de `template/licenses/`), `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`, `.claude/rules/template-repo.md`, `docs/adr/0003-promotion-by-tag.md`.
+
+## Licence
+
+Le modèle est publié sous licence [MIT](LICENSE). Par exception, les fichiers du modèle rendus dans un projet peuvent y être utilisés, modifiés et distribués sans reprendre cet avis, et chaque projet choisit sa licence.
+
+Les skills tiers ne sont pas couverts par cette licence ni par cette exception : chacun garde la sienne, dans son dossier, à conserver avec lui ([.claude/skills/SOURCES.md](.claude/skills/SOURCES.md)).

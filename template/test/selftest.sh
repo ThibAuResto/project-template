@@ -110,6 +110,14 @@ grep -qE '^/\.github/ +@alice @bob$' "$work/all-on/.github/CODEOWNERS" || { echo
 jq -e '.rules[] | select(.type == "pull_request") | .parameters.require_code_owner_review' "$root/tools/template/protect-main.json" > /dev/null \
   || { echo "FAIL: protect-main.json does not require code owners' review"; exit 1; }
 
+# LICENSE: the template's own is MIT and never leaves it; a project gets none, or the chosen one in its owner's name.
+sed 's/{{GITHUB_OWNER}}/ThibAuResto/' "$root/template/licenses/MIT" | cmp -s - "$root/LICENSE" \
+  || { echo "FAIL LICENSE: must be template/licenses/MIT in the name of ThibAuResto"; exit 1; }
+if [ -e "$work/all-off/LICENSE" ]; then echo "FAIL all-off: LICENSE rendered with LICENSE: none"; exit 1; fi
+sed 's/{{GITHUB_OWNER}}/example/' "$root/template/licenses/MIT" | cmp -s - "$work/all-on/LICENSE" \
+  || { echo "FAIL all-on: LICENSE must be MIT in the name of the project's owner"; exit 1; }
+echo "ok: licences"
+
 # Second sync with the same version: nothing to do.
 bun "$root/tools/template/render.ts" sync --template "$work/tpl" --project "$work/all-on" --base "$work/tpl" | grep -v '^rendered ' && { echo "FAIL: second sync is not a no-op"; exit 1; }
 echo "template self-test ok"
