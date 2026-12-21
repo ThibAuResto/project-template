@@ -10,6 +10,7 @@ Ces instructions ne valent que pour le dépôt du modèle. Ce fichier ne figure 
 ## Commandes
 - Avant une PR : `tools/ci/local-checks.sh "<titre>"` après un `git fetch origin main`, puis `template/test/selftest.sh` (rendu toutes options puis aucune, hooks, commitlint ; workflow `Modèle` en CI).
 - Un fichier ajouté au modèle n'arrive dans les projets que s'il est listé dans `template/manifest.yml`.
+- Un changement de `.claude/settings.json` se recopie dans `template/variants/settings.json`, ce que les projets reçoivent (le même fichier, plus les `deny` sur `method.md`, `web.md` et `privacy.md`) : sinon `selftest.sh` échoue.
 
 ## Limites connues
 - En session cloud, le proxy bloque les réglages du dépôt, les alertes Dependabot (`vulnerability-alerts`, 403), les rulesets (`protect-main`) et la création de tags : ces étapes se font dans l'interface web de GitHub. GraphQL y est refusé aussi (`gh issue list`, `gh pr`) : passer par `gh api repos/ThibAuResto/project-template/…` (REST).

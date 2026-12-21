@@ -15,6 +15,9 @@
     "deny": [
       "Bash(npm *)",
       "Bash(npx *)",
+      "Bash(yarn *)",
+      "Bash(pnpm *)",
+      "PowerShell",
       "Bash(git * --output*)",
       "Bash(git stash *)",
       "Bash(git checkout .)",

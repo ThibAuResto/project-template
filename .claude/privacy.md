@@ -1,6 +1,6 @@
 # Données personnelles (option du modèle : HAS_PERSONAL_DATA)
 
-Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modifie pas dans le projet**, parce qu’une retouche locale serait écrasée à la mise à jour ; un changement se demande au modèle par une issue. Chaque règle dit sa raison, pour que `/model-review` juge si elle sert encore. Il n'existe que si le projet traite des données personnelles ; `CLAUDE.md` l'importe.
+Ce fichier vient du modèle de projet et se met à jour avec lui : **ne le modifie pas dans le projet** (une règle `deny` de `.claude/settings.json` le refuse), parce qu’une retouche locale serait écrasée à la mise à jour ; un changement se demande au modèle par une issue. Chaque règle dit sa raison, pour que `/model-review` juge si elle sert encore. Il n'existe que si le projet traite des données personnelles ; `CLAUDE.md` l'importe.
 
 ## Règles
 - **RGPD par défaut** : minimisation des données, base légale ou consentement explicite et séparé quand il le faut, droit d'accès, de rectification et de suppression, durée de conservation définie pour chaque donnée (sauvegardes et journaux compris), parce que c’est la loi et que ce qu’on ne stocke pas ne peut ni fuir ni être réclamé.
