@@ -200,8 +200,10 @@ if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example) Read(.env) Read(.e
   fails=$((fails + 1))
 fi
 
-# --- .claude/settings.json: deny rules for what loses work or skips review (« Gardes » of method.md)
-guards=("Bash(git * --output*)" "Bash(git stash *)" "Bash(git checkout .)" "Bash(git checkout *-- *)"
+# --- .claude/settings.json: deny rules for what loses work or skips review (« Gardes » of method.md),
+# for package managers other than bun and for the PowerShell tool (« Environnement » of method.md)
+guards=("Bash(npm *)" "Bash(npx *)" "Bash(yarn *)" "Bash(pnpm *)" "PowerShell"
+  "Bash(git * --output*)" "Bash(git stash *)" "Bash(git checkout .)" "Bash(git checkout *-- *)"
   "Bash(git checkout * .)" "Bash(git checkout -f*)" "Bash(git switch -f*)" "Bash(git switch --discard-changes*)"
   "Bash(git restore *)" "Bash(git clean *)" "Bash(git reset *--hard*)"
   "Bash(git push --force *)" "Bash(git push * --force)" "Bash(git push * --force *)"
