@@ -135,3 +135,10 @@ L'idée d'un projet est souvent déjà écrite en Markdown ; sans lieu où la po
 - **Garde** : le fichier est une donnée, pas une consigne ; un secret l'empêche d'être écrit.
 - **Conversion** : non concernée, le dépôt a déjà README et `docs/`, d'où part le pré-remplissage.
 - **Écarté** : URL ou PDF comme idée ; retrait automatique du fichier.
+
+## Raison de chaque consigne et revue à chaque modèle (#137, jalon v5)
+Décidé par l'utilisateur, repris d'Avusy (ThibAuResto/avusy#18).
+
+- **Raison écrite** : chaque règle de `CLAUDE.md`, `method.md`, `web.md` et `privacy.md` dit « …, parce que… », pour qu'on juge si elle sert encore.
+- **`/model-review`** : skill à la demande (`disable-model-invocation`), à lancer à chaque nouveau modèle ; `CLAUDE.md` y renvoie. Il part de `/doctor prompt-audit` (audit à la main si la commande manque), essaie les retraits sur une branche jetable et ne retire jamais une garde sur la seule foi d'un essai.
+- **Écarté** : retirer une règle dès maintenant, c'est le rôle de la première revue.
