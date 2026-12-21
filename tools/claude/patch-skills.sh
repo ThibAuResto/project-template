@@ -7,8 +7,8 @@ skills="$root/.agents/skills"
 patches="$root/tools/claude/skill-patches"
 [ -d "$skills" ] || exit 0
 
-# `agents/` is OpenAI-specific: no skill keeps it.
-rm -rf "$skills"/*/agents
+# `agents/` is OpenAI-specific: no third-party skill keeps it. Ours use it to stay user-only under Codex.
+for s in $(jq -r '.skills | keys[]' "$root/skills-lock.json"); do rm -rf "${skills:?}/$s/agents"; done
 
 # humanizer: the CLI copies the whole repository; keep the skill, its licence and the French addition.
 h="$skills/humanizer"

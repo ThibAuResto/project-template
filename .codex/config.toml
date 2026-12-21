@@ -1,0 +1,17 @@
+# Réglages Codex du projet, lus quand l'utilisateur a approuvé le dossier. Codex y ajoute les hooks
+# (.codex/hooks.json) et les sous-agents (.codex/agents/).
+# Bac à sable : celui de Codex par défaut (écriture dans le projet, .git et .codex en lecture seule, pas de
+# réseau), plus .env illisible, comme les règles deny Read de .claude/settings.json.
+# Limite : « --sandbox … » sur la ligne de commande remplace ce profil ; le hook refuse encore « cat .env ».
+default_permissions = "project"
+
+[permissions.project]
+extends = ":workspace"
+
+[permissions.project.filesystem]
+glob_scan_max_depth = 8
+
+[permissions.project.filesystem.":workspace_roots"]
+"**/.env" = "deny"
+"**/.env.*" = "deny"
+"**/.env.example" = "read"

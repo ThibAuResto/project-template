@@ -1,0 +1,3 @@
+# Codex: same as `disable-model-invocation: true` in SKILL.md, only the user starts this skill ($name).
+policy:
+  allow_implicit_invocation: false

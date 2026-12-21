@@ -1,6 +1,6 @@
 # Modèle de projet
 
-Point de départ des projets de l'équipe : la méthode de travail avec Claude Code (une issue = une branche = une PR, plan d'abord, `/idea` pour le hors-sujet), les skills et sous-agents, les hooks, la CI générique et ses vérifications de sécurité, le dev container, la direction artistique et les kits de documents et de présentations. **Aucun langage n'est livré** : chacun arrive avec le skill `add-language`, une fois la stack décidée.
+Point de départ des projets de l'équipe : la méthode de travail avec Claude Code ou Codex (une issue = une branche = une PR, plan d'abord, `/idea` pour le hors-sujet), les skills et sous-agents, les hooks, la CI générique et ses vérifications de sécurité, le dev container, la direction artistique et les kits de documents et de présentations. **Aucun langage n'est livré** : chacun arrive avec le skill `add-language`, une fois la stack décidée.
 
 Le modèle se **suit** : un projet garde sa version (`.template-version`) et peut se mettre à jour plus tard, fichier par fichier, sans perdre ses modifications.
 
@@ -9,12 +9,12 @@ Le modèle se **suit** : un projet garde sa version (`.template-version`) et peu
 1. Installer le skill `bootstrap` une fois sur son poste (il vit dans ce dépôt) :
    ```sh
    git clone https://github.com/<owner>/<ce-dépôt>.git /tmp/project-template
-   mkdir -p ~/.claude/skills && cp -r /tmp/project-template/.claude/skills/bootstrap ~/.claude/skills/
+   mkdir -p ~/.claude/skills && cp -r /tmp/project-template/.agents/skills/bootstrap ~/.claude/skills/
    ```
 2. Créer le dépôt GitHub du projet (privé, vide, sans README), le cloner, l'ouvrir avec Claude Code.
 3. Dire : « /bootstrap nouveau projet depuis le modèle `<owner>/<ce-dépôt>` ». Le skill pose toutes les questions en un tableau, rend le modèle, pousse le premier commit sur `main` et configure le dépôt (`tools/template/setup-repo.sh`).
 
-Le même skill **convertit** un projet existant (« /bootstrap passe ce dépôt au modèle ») et **met à jour** un projet (« /bootstrap mets à jour depuis le modèle ») : voir [.claude/skills/bootstrap/SKILL.md](.claude/skills/bootstrap/SKILL.md). Un projet rendu avant #108 doit, en recevant `promote.yml`, adapter son `deploy.yml` (fichier du projet) et ses Environments GitHub ou secrets : `dev`, `recette` et `production` deviennent `intg`, `qlt` et `prod` (ADR 0003).
+Le même skill **convertit** un projet existant (« /bootstrap passe ce dépôt au modèle ») et **met à jour** un projet (« /bootstrap mets à jour depuis le modèle ») : voir [.agents/skills/bootstrap/SKILL.md](.agents/skills/bootstrap/SKILL.md). Un projet rendu avant #108 doit, en recevant `promote.yml`, adapter son `deploy.yml` (fichier du projet) et ses Environments GitHub ou secrets : `dev`, `recette` et `production` deviennent `intg`, `qlt` et `prod` (ADR 0003).
 
 ## Démarrer un projet en session cloud
 
@@ -37,7 +37,7 @@ Rien à installer : la session attache elle-même le modèle. Marche à suivre c
 
 **Ensuite** :
 
-- Ouvrir une **nouvelle session** sur le projet : celle du bootstrap n'a chargé ni le `CLAUDE.md`, ni la méthode, ni les skills et les hooks du projet. Le produit passe avant la stack. Une idée déjà écrite en Markdown se donne à `/bootstrap` (fichier joint, chemin ou texte collé, sinon il la demande) : elle est enregistrée en `docs/idea.md`, et `/grilling` part de ce fichier si le premier message le cite (voir ci-dessous), comme d'un point de départ dont chaque point est confirmé par une question. Premier message : `/task-start Définir le produit : cible, problème, MVP et hors MVP dans docs/01-product.md` (avec une idée fournie : `/task-start Définir le produit à partir de docs/idea.md : …`). Dans #38, c'est une issue `product` de ce type, menée avec `/grilling`, qui a marché ; cette commande précise n'y a pas été tapée telle quelle.
+- Ouvrir une **nouvelle session** sur le projet : celle du bootstrap n'a chargé ni l'`AGENTS.md`, ni la méthode, ni les skills et les hooks du projet. Le produit passe avant la stack. Une idée déjà écrite en Markdown se donne à `/bootstrap` (fichier joint, chemin ou texte collé, sinon il la demande) : elle est enregistrée en `docs/idea.md`, et `/grilling` part de ce fichier si le premier message le cite (voir ci-dessous), comme d'un point de départ dont chaque point est confirmé par une question. Premier message : `/task-start Définir le produit : cible, problème, MVP et hors MVP dans docs/01-product.md` (avec une idée fournie : `/task-start Définir le produit à partir de docs/idea.md : …`). Dans #38, c'est une issue `product` de ce type, menée avec `/grilling`, qui a marché ; cette commande précise n'y a pas été tapée telle quelle.
 - À la création de chaque conteneur de session (pas à la reprise d'une session), le script d'installation de l'environnement `project-template` active les hooks git, installe commitlint et les plugins dans **chaque** dépôt issu du modèle (voir ci-dessous). shellcheck, actionlint et Trivy ne s'y installent pas : en session cloud, `tools/ci/local-checks.sh` les télécharge à la version épinglée au premier lancement. Vérifié en lançant le script dans une session déjà ouverte, sur le modèle et sur un projet rendu ; **non vérifié dans une nouvelle session** sur un projet (état au 2026-12-15).
 
 ### Script d'installation de l'environnement cloud
@@ -101,6 +101,23 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 | `HAS_PERSONAL_DATA` | `.claude/privacy.md`, `gdpr-data-handling`, `docs/07-privacy.md` |
 | `HAS_TEAM` | `docs/05-team.md` version équipe (sinon version solo), synthèse hebdo (`tools/claude/weekly-summary.md`), `.github/CODEOWNERS` (relecture selon le risque) |
 
+## Claude Code et Codex
+
+Un projet s'ouvre avec l'un ou l'autre, avec la même méthode, les mêmes skills et les mêmes gardes. **Codex est expérimental** : le chargement et les gardes sont vérifiés avec sa CLI et un faux modèle, pas encore avec un vrai (il faut un abonnement). Les autres agents ne reçoivent que `AGENTS.md`, les skills de `.agents/skills/`, les hooks git et la CI.
+
+| | Claude Code | Codex |
+|---|---|---|
+| Instructions | `CLAUDE.md`, qui importe `AGENTS.md` et la méthode | `AGENTS.md`, et la méthode donnée par un hook au début de session |
+| Skills (`.agents/skills/`) | `/nom`, par un lien dans `.claude/skills/` | `$nom` |
+| Commandes et fichiers interdits | règles `deny` de `.claude/settings.json` | les mêmes règles, lues par un hook (`tools/claude/hooks/codex.sh`) |
+| Secrets, tests d'acceptation | hooks | les mêmes scripts |
+| Lecture de `.env` | règles `deny` | bac à sable (`.codex/config.toml`) et hook |
+| Sous-agents `rules-reviewer`, `decision-briefer` | `.claude/agents/` | `.codex/agents/`, qui y renvoient |
+| Relectures avant la PR | `/simplify`, `/code-review`, `/security-review` | faites par Codex lui-même, et dites dans la PR |
+| Suivi de la PR, plugins (`impeccable`, `security-guidance`…), hook de fin de tour en session cloud, `modern-web-guidance` sans demande | oui | non |
+
+**À faire une fois par machine avec Codex** : ouvrir `codex` dans le projet, approuver le dossier, puis ses hooks (`/hooks`). Tant qu'ils ne le sont pas, Codex les ignore sans le dire ; `AGENTS.md` lui demande alors de s'arrêter, mais rien ne l'y oblige : le vrai filet reste la CI et le ruleset. Ne pas lancer Codex avec `--sandbox` : l'option remplace le bac à sable du projet.
+
 ## Comment ça marche
 
 - [template/manifest.yml](template/manifest.yml) liste ce qui est copié et comment c'est suivi : `managed` (mis à jour tant que le projet ne l'a pas modifié ; sinon conflit montré en diff), `seed` (écrit une fois, au projet ensuite). Ce qui n'y est pas n'est jamais touché.
@@ -113,7 +130,7 @@ Même méthode que dans les projets : issue, branche, PR vers `main`, squash. Av
 
 Avant de taguer une version, merger les PR Dependabot ouvertes. Ce que Dependabot ne suit pas (shellcheck, actionlint, Trivy, la majeure de node, zizmor, semgrep, gitleaks, git-cliff, les CLI en `bunx <paquet>@<version>`, les skills et plugins de `.claude/skills/SOURCES.md`) se monte au besoin seulement (faille, bug, fonction attendue), avec une version publiée depuis au moins 7 jours (comme son `cooldown`). shellcheck, actionlint et Trivy : version et sommes SHA-256 dans le seul `.devcontainer/Dockerfile`, que la CI lit (`tools/ci/install-tool.sh`).
 
-Le `CLAUDE.md` de ce dépôt est le seed des projets : ses `{{…}}` y restent. Les instructions propres au modèle (jalon en cours, commandes, limites connues) sont dans [.claude/rules/template-repo.md](.claude/rules/template-repo.md), que Claude Code charge au démarrage et que le manifeste ne liste pas : elles ne partent dans aucun projet.
+L'`AGENTS.md` de ce dépôt est le seed des projets (`CLAUDE.md` l'importe) : ses `{{…}}` y restent. Les instructions propres au modèle (jalon en cours, commandes, limites connues) sont dans [.claude/rules/template-repo.md](.claude/rules/template-repo.md), que Claude Code charge au démarrage et que le manifeste ne liste pas : elles ne partent dans aucun projet.
 
 Ce qui reste propre à ce dépôt et n'est jamais copié : ce README, `LICENSE` (celui d'un projet vient de `template/licenses/`), `template/` (manifeste, variantes, licences, auto-test), `.github/workflows/template.yml`, `.claude/rules/template-repo.md`, `docs/adr/0003-promotion-by-tag.md`.
 
