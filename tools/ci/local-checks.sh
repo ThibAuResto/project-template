@@ -40,7 +40,8 @@ if ! git fetch -q origin main 2>/dev/null; then
   echo "AVERTISSEMENT : git fetch impossible ici ; origin/main local utilisé ($(git log -1 --format=%cr origin/main))."
 fi
 
-changed="$(git diff --name-only "$base"...HEAD; git diff --name-only HEAD; git ls-files --others --exclude-standard)"
+names() { git -c core.quotePath=false "$@"; }   # un chemin accentué tel quel, sans guillemets : les motifs le reconnaissent
+changed="$(names diff --name-only "$base"...HEAD; names diff --name-only HEAD; names ls-files --others --exclude-standard)"
 touches() { grep -qE "$1" <<<"$changed"; }
 
 # --- 1. Commits conventionnels et titre de PR ------------------------------------
@@ -184,14 +185,13 @@ fi
 
 # --- Secrets (gitleaks tourne en CI) --------------------------------------------------
 step "Secrets"
-# core.quotePath=false : sinon git met un chemin accentué entre guillemets et le motif ne le reconnaît plus
-if grep -qv '\.env\.example$' < <(git -c core.quotePath=false ls-files | grep -E '(^|/)\.env($|\.)'); then
+if grep -qv '\.env\.example$' < <(names ls-files | grep -E '(^|/)\.env($|\.)'); then
   fail "un fichier .env est suivi par git"
 fi
 echo "aucun .env suivi (gitleaks vérifiera l'historique en CI)"
 
 step "Lockfiles"
-if git -c core.quotePath=false ls-files --cached --others --exclude-standard | grep -E '(^|/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml)$'; then
+if names ls-files --cached --others --exclude-standard | grep -E '(^|/)(package-lock\.json|npm-shrinkwrap\.json|yarn\.lock|pnpm-lock\.yaml)$'; then
   fail "lockfile npm, yarn ou pnpm dans le dépôt : ce projet utilise bun (supprime-le, puis bun install)"
 fi
 echo "aucun lockfile étranger à bun"
