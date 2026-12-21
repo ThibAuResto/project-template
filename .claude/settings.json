@@ -97,11 +97,31 @@
         ]
       },
       {
+        "matcher": "Write|Edit|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/claude/hooks/guard-acceptance.sh\""
+          }
+        ]
+      },
+      {
         "matcher": "Bash",
         "hooks": [
           {
             "type": "command",
             "command": "f=\"$CLAUDE_PROJECT_DIR/tools/claude/hooks/allow-web-guidance.sh\"; [ ! -f \"$f\" ] || bash \"$f\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/tools/claude/hooks/stop-checks.sh\"",
+            "timeout": 200
           }
         ]
       }
