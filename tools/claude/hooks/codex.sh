@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Codex hooks (.codex/hooks.json): gives Codex the guards and the method Claude Code has.
 #   codex.sh pre     PreToolUse (Bash, apply_patch): guard-secrets.sh, guard-acceptance.sh and
-#                    the deny rules of .claude/settings.json, the only list, for both tools
+#                    the deny rules of .claude/settings.json, the only list, for both tools;
+#                    a sub-agent without a shell in Claude Code can only read
 #   codex.sh start   SessionStart: says the guards run, then the session's facts and the project's options
 #   codex.sh method  SessionStart: .claude/method.md, on its own because Codex cuts a hook's output at
 #                    about 10,000 bytes (test.sh checks the size)
@@ -131,6 +132,16 @@ check_command() { # check_command <command line> <folder it runs in>
   done < <(printf '%s' "$1" | simple_commands)
 }
 
+# check_read_only <command line>: for a sub-agent that has no shell in Claude Code.
+check_read_only() {
+  local cmd
+  while IFS= read -r cmd; do
+    if [[ ! $cmd =~ ^(cat|head|tail|ls|wc|nl|grep|rg)(\ |$) || $cmd == *'>'* || $cmd == *--pre* ]]; then
+      block "« $cmd » : ce sous-agent est en lecture seule (cat, head, tail, ls, wc, nl, grep, rg, sans redirection)."
+    fi
+  done < <(printf '%s' "$1" | simple_commands)
+}
+
 check_patch() { # check_patch <patch> <folder its paths start from>
   local path
   # Only the lines added: a secret already in a file can still be removed.
@@ -149,11 +160,17 @@ case ${1:-} in
     cwd=$(hook_string "$json" cwd)
     text=$(hook_string "$json" command)
     [ -n "$text" ] || exit 0
+    # The sub-agents of .claude/agents/ whose tools hold no Bash; the name comes from Codex.
+    agent=$root/.claude/agents/$(hook_string "$json" agent_type | tr -cd 'A-Za-z0-9_-').md
+    read_only=false
+    if [ -f "$agent" ] && ! grep -qE '^tools:.*(Bash|Write|Edit)' "$agent"; then read_only=true; fi
     if [ "$(hook_string "$json" tool_name)" = apply_patch ]; then
+      [ "$read_only" = false ] || block "ce sous-agent est en lecture seule."
       check_patch "$text" "${cwd:-$root}"
     else
       printf '%s' "$text" | bash "$here/guard-secrets.sh" || exit 2
       check_command "$text" "${cwd:-$root}"
+      [ "$read_only" = false ] || check_read_only "$text"
     fi
     ;;
   start)

@@ -5,7 +5,7 @@ Vient du modèle et se met à jour avec lui : ne le modifie pas dans un projet. 
 ## Ce qui change de nom
 - `/nom` d’un skill s’écrit `$nom` : `/task-start 12` devient `$task-start 12`. Les skills sont dans `.agents/skills/`. Lis la description d’un skill en tête de son `SKILL.md`, parce que ta liste peut n’en donner que le nom. Ceux qui portent `disable-model-invocation` ne se lancent qu’à la demande de l’utilisateur, sauf l’enchaînement que décrit `method.md`.
 - « Sans l’outil Skill » : lis le `SKILL.md` et suis-le.
-- Les sous-agents `rules-reviewer` et `decision-briefer` sont dans `.codex/agents/`.
+- Les sous-agents `rules-reviewer` et `decision-briefer` sont dans `.codex/agents/`, en lecture seule comme dans Claude Code.
 - `.claude/rules/*.md` : lis celles sans `paths:` au départ, et les autres avant de toucher un fichier que leurs `paths:` couvrent, parce que rien ne les charge pour toi.
 
 ## Ce que Codex n’a pas

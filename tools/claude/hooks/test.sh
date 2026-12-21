@@ -346,15 +346,17 @@ jq -e --argjson b "${budget:-0}" '
 
 # --- codex.sh: the same guards under Codex (.codex/hooks.json), from the deny rules of .claude/settings.json
 repo=$(mktemp -d)
-mkdir -p "$repo/tools/claude" "$repo/tools/secrets" "$repo/.claude" "$repo/.agents" "$repo/tests/acceptance" "$repo/src"
+mkdir -p "$repo/tools/claude" "$repo/tools/secrets" "$repo/.claude/agents" "$repo/.agents" "$repo/tests/acceptance" "$repo/src"
 cp -R "$dir" "$repo/tools/claude/hooks"; cp "$dir/../../secrets/patterns.txt" "$repo/tools/secrets/"
 jq '.permissions.deny += ["Edit(/.claude/method.md)"]' "$root/.claude/settings.json" >"$repo/.claude/settings.json"
+printf -- '---\nname: reader\ntools: Read, Grep\n---\n' >"$repo/.claude/agents/reader.md"
+printf -- '---\nname: writer\ntools: Read, Bash\n---\n' >"$repo/.claude/agents/writer.md"
 echo t >"$repo/tests/acceptance/a.test.ts"; echo s >"$repo/src/a.ts"
 g init -b main && g add -A && g commit -m "test: base"
-codex_one() { # codex_one <expected exit> <label> <tool> <text, not escaped> [cwd]: prints a FAIL line
+codex_one() { # codex_one <expected exit> <label> <tool> <text, not escaped> [cwd] [sub-agent]: prints a FAIL line
   local got err
-  err=$(jq -cn --arg t "$3" --arg v "$4" --arg c "${5:-$repo}" \
-    '{session_id: "s", cwd: $c, hook_event_name: "PreToolUse", tool_name: $t, tool_input: {command: $v}, tool_use_id: "c"}' \
+  err=$(jq -cn --arg t "$3" --arg v "$4" --arg c "${5:-$repo}" --arg a "${6:-}" \
+    '{session_id: "s", agent_type: (if $a == "" then null else $a end), cwd: $c, hook_event_name: "PreToolUse", tool_name: $t, tool_input: {command: $v}, tool_use_id: "c"}' \
     | (cd "$repo" && bash tools/claude/hooks/codex.sh pre 2>&1 >/dev/null))
   got=$?
   [ "$got" -eq "$1" ] || echo "FAIL codex.sh: $2 (exit $got, expected $1)"
@@ -455,6 +457,12 @@ codex 2 "patch of a nested .env.local" apply_patch "$(patch $'*** Add File: src/
 codex 0 "patch of .env.example" apply_patch "$(patch $'*** Add File: .env.example\n+A=')"
 codex 2 "patch of a file that comes from the template" apply_patch "$(patch "*** Update File: $repo/.claude/method.md"$'\n@@\n-a\n+b')"
 codex 0 "patch of a file of the same name elsewhere" apply_patch "$(patch $'*** Add File: docs/.claude/method.md\n+b')"
+codex 0 "read-only sub-agent reading" Bash "cat src/a.ts | grep -n s" "" reader
+codex 2 "read-only sub-agent running a command" Bash "ls; python3 x.py" "" reader
+codex 2 "read-only sub-agent writing through a redirection" Bash "cat src/a.ts > b" "" reader
+codex 2 "read-only sub-agent patching" apply_patch "$(patch $'*** Add File: b.ts\n+x')" "" reader
+codex 0 "sub-agent with a shell" Bash "python3 x.py" "" writer
+codex 0 "sub-agent of Codex itself" Bash "python3 x.py" "" worker
 wait   # the cases above read the settings file changed here
 echo '{}' >"$repo/.claude/settings.json"
 codex 2 "no deny rule can be read: refuse rather than let everything through" Bash "ls"
