@@ -36,7 +36,7 @@ files:
   # --- Claude Code : méthode, réglages, agents ---
   - { path: CLAUDE.md, status: seed }
   - { path: .claude/method.md, status: managed }
-  - { path: .claude/settings.json, status: managed }
+  - { path: .claude/settings.json, status: managed, from: template/variants/settings.json }
   - { path: .claude/agents/rules-reviewer.md, status: managed }
   - { path: .claude/agents/decision-briefer.md, status: managed }
   - { path: .claude/rules/dockerfile.md, status: managed }

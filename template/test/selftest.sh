@@ -30,6 +30,13 @@ for v in "web:gdpr-data-handling" "data:emil-design-eng" "base:gdpr-data-handlin
     || { echo "FAIL skills-lock.${v%%:*}.json: differs from skills-lock.json minus ${v#*:}"; exit 1; }
 done
 
+# settings.json: a project gets the template's file plus deny rules on the files that come from the template
+# (the template must edit them; a project must not, an update would overwrite its change).
+own='["Edit(/.claude/method.md)", "Edit(/.claude/web.md)", "Edit(/.claude/privacy.md)"]'
+jq -S --argjson own "$own" '.permissions.deny += $own' "$root/.claude/settings.json" > "$work/settings.expected"
+jq -S . "$root/template/variants/settings.json" | diff -q - "$work/settings.expected" > /dev/null \
+  || { echo "FAIL template/variants/settings.json: must be .claude/settings.json plus $own, which the template itself must not deny"; exit 1; }
+
 # require-check.sh against a fake gh: protect-main.json as the live ruleset, next to decoys.
 mkdir -p "$work/bin" && jq '. + {id: 7, source: "o/r"}' "$root/tools/template/protect-main.json" > "$work/ruleset.json"
 echo '[{"id": 9, "name": "protect-main", "source_type": "Organization"}, {"id": 8, "name": "other", "source_type": "Repository"}]' > "$work/decoys.json"
@@ -76,6 +83,8 @@ for answers in all-on all-off; do
       grep -Fqx "@$f" "$p/CLAUDE.md" || { echo "FAIL all-on: CLAUDE.md lost the import of $f"; exit 1; }
     done
   fi
+  jq -e --argjson own "$own" '$own - .permissions.deny == []' "$p/.claude/settings.json" > /dev/null \
+    || { echo "FAIL $answers: .claude/settings.json lets Claude edit the files that come from the template"; exit 1; }
   if [ -e "$p/.claude/rules/template-repo.md" ]; then echo "FAIL $answers: template-only instructions leaked"; exit 1; fi
   (
     cd "$p"
