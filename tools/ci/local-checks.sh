@@ -5,7 +5,8 @@
 #   1. commitlint sur les commits de la branche (origin/main..HEAD) et sur le titre prévu
 #      (même config que la CI : tools/commitlint/) ;
 #   2. shellcheck sur tous les scripts suivis (version du Dockerfile, comme la CI), puis les
-#      tests du calcul de version de Promote (tools/ci/test-next-version.sh), des hooks Claude Code
+#      tests du calcul de version de Promote (tools/ci/test-next-version.sh), du contrôle des tests
+#      d'acceptation (tools/ci/test-check-acceptance.sh), des hooks Claude Code
 #      (tools/claude/hooks/test.sh) et des hooks git (.githooks/test.sh) ;
 #   3. si docs/deliverables/, packages/design/ ou ce script changent : régénération de tous les
 #      supports, comme le job « Supports » (un deck weekly-* seulement si son dossier change), et da.css à jour ;
@@ -18,6 +19,7 @@
 #   Secrets : gitleaks ne tourne qu'en CI ; ce script cherche seulement un .env suivi.
 #   Lockfiles : aucun lockfile npm, yarn ou pnpm suivi ou nouveau (bun seulement).
 #   Présentations : aucun .pptx ni slides.pdf suivi ou nouveau (un deck se livre en HTML ; le PDF d'un document reste permis).
+#   Tests d'acceptation : aucun modifié, supprimé ni renommé depuis origin/main.
 #   Supports : ces dossiers doivent être commités avant ; les sorties régénérées sont ensuite remises
 #   comme au dernier commit (pour livrer un support, génère-le avec son script et commite-le).
 # S'arrête à la première vérification en échec, avec son nom.
@@ -81,6 +83,9 @@ echo "ok"
 
 step "Calcul de version de Promote"
 bash tools/ci/test-next-version.sh >/dev/null || fail "Calcul de version de Promote (tools/ci/test-next-version.sh)"
+
+step "Contrôle des tests d'acceptation"
+bash tools/ci/test-check-acceptance.sh || fail "Contrôle des tests d'acceptation (tools/ci/test-check-acceptance.sh)"
 
 # --- 2 bis. tests des hooks Claude Code (même étape que le job « Outillage ») --------
 step "Hooks Claude Code"
@@ -201,5 +206,15 @@ step "Présentations"
 decks="$(git ls-files --cached --others --exclude-standard -- ':(icase)*.pptx' ':(icase,glob)**/slides.pdf')"
 [ -z "$decks" ] || fail "pptx ou PDF de présentation dans le dépôt : une présentation se livre en HTML (retire-le, skill presentation)"$'\n'"$decks"
 echo "aucun pptx ni PDF de présentation"
+
+# --- Tests d'acceptation (job « Tests d'acceptation ») -----------------------------------
+# À garder en dernier : l'utilisateur peut accepter ce rouge, il ne doit pas cacher les autres vérifications.
+step "Tests d'acceptation"
+rc=0; bash tools/ci/check-acceptance.sh "$base" || rc=$?
+case "$rc" in
+  0) ;;
+  1) fail "Tests d'acceptation (toutes les autres vérifications passent)" ;;
+  *) fail "contrôle des tests d'acceptation impossible : rien n'a été comparé" ;;
+esac
 
 printf '\nToutes les vérifications locales passent.\n'

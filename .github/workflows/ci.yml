@@ -102,6 +102,8 @@ jobs:
         run: uvx "zizmor@${ZIZMOR_VERSION}" .github/workflows
       - name: Calcul de version de Promote (git-cliff, cliff.toml)
         run: bash tools/ci/test-next-version.sh
+      - name: Contrôle des tests d'acceptation (son test)
+        run: bash tools/ci/test-check-acceptance.sh
       - name: Hooks Claude Code (garde des secrets, session-start)
         run: bash tools/claude/hooks/test.sh
       - name: Lockfiles (bun seulement, aucun lockfile npm, yarn ni pnpm suivi)
@@ -117,6 +119,22 @@ jobs:
           fi
       - name: "Hooks git (.githooks/ : message de commit, secrets indexés)"
         run: bun install --cwd tools/commitlint --frozen-lockfile && bash .githooks/test.sh
+
+  acceptance:
+    # Rouge si la PR modifie, supprime ou renomme un test d'acceptation. Volontairement non
+    # obligatoire : l'auteur peut merger en connaissance de cause. Pas sur main : il y resterait rouge.
+    name: Tests d'acceptation (inchangés)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false   # aucun job ne pousse
+          fetch-depth: 2   # HEAD^ : base de la PR (commit de fusion)
+      - name: Aucun test d'acceptation modifié, supprimé ni renommé
+        run: bash tools/ci/check-acceptance.sh HEAD^
 
   supports:
     # Documents (HTML → PDF) et présentations (Marp → HTML) : ils se génèrent sans page qui

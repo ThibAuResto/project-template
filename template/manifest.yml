@@ -117,6 +117,8 @@ files:
   - { path: tools/ci/install-tool.sh, status: managed }
   - { path: tools/ci/next-version.sh, status: managed }
   - { path: tools/ci/test-next-version.sh, status: managed }
+  - { path: tools/ci/check-acceptance.sh, status: managed }
+  - { path: tools/ci/test-check-acceptance.sh, status: managed }
   - { path: tools/ci/checks.d/README.md, status: seed }
   - { path: tools/template/render.ts, status: managed, raw: true }
   - { path: tools/template/render.test.ts, status: managed, raw: true }
