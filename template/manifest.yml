@@ -70,6 +70,7 @@ files:
   - { path: .claude/skills/add-language/, status: managed }
   - { path: .claude/skills/bootstrap/, status: managed }
   - { path: .claude/skills/model-review/, status: managed }
+  - { path: .claude/skills/recurring-bugs/, status: managed }
   - { path: .claude/skills/find-docs/, status: managed }
 
   # --- Front web ---
