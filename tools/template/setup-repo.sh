@@ -5,7 +5,7 @@
 #
 # Squash merge only (PR title as the commit), branches deleted on merge, labels, first milestone,
 # Dependabot alerts and security updates, ruleset protect-main (tools/template/protect-main.json).
-# With a .github/CODEOWNERS (option HAS_TEAM), protect-main also requires a code owner's review.
+# protect-main requires a code owner's review: without .github/CODEOWNERS (option HAS_TEAM), no file has one.
 # --template also ticks "Template repository" and requires the template's own check, « Modèle (rendu et vérifications) ».
 # Idempotent: what already exists is left as is, except the template's labels, reset to its name,
 # color and description. GitHub's other default labels (duplicate, wontfix…) are kept.
@@ -18,8 +18,6 @@ milestone=${2:?usage: setup-repo.sh <owner>/<repo> "<milestone>" [--template]}
 is_template=false
 [ "${3:-}" = "--template" ] && is_template=true
 here=$(cd "$(dirname "$0")" && pwd)
-codeowners=false
-[ -f "$here/../../.github/CODEOWNERS" ] && codeowners=true
 
 failed=()
 manual() { # the steps GitHub refused, to do in the web interface
@@ -31,7 +29,6 @@ manual() { # the steps GitHub refused, to do in the web interface
       fixes) printf '  - Settings > Advanced Security : « Dependabot security updates » activé.\n' ;;
       label*) printf '  - Issues > Labels : %s.\n' "${step#label }" ;;
       milestone) printf '  - Issues > Milestones : « %s ».\n' "$milestone" ;;
-      codeowners) printf '  - Rules > Rulesets > protect-main > Require a pull request before merging :\n    « Require review from Code Owners » coché (.github/CODEOWNERS).\n' ;;
       ruleset) printf '  - Après le premier passage de la CI sur main (GitHub ne propose une vérification obligatoire\n    qu'\''après avoir vu son job) : Rules > Rulesets > New branch ruleset > Import, avec le\n    tools/template/protect-main.json de ce dépôt.\n    %s\n' "$($is_template && echo 'Puis y ajouter la vérification « Modèle (rendu et vérifications) ».' || echo 'Sans y ajouter « Modèle (rendu et vérifications) », qui n'\''existe que dans le dépôt du modèle.')" ;;
     esac
   done
@@ -78,33 +75,11 @@ call "jalon $milestone" milestone -X POST "repos/$repo/milestones" -f title="$mi
 
 if grep -qx protect-main <<< "$(gh api "repos/$repo/rulesets" --jq '.[].name' 2>/dev/null)"; then
   echo "déjà là : ruleset protect-main"
-  if $codeowners; then # a project that turned HAS_TEAM on after its ruleset: same flag, in place
-    if id=$(gh api "repos/$repo/rulesets?includes_parents=false&per_page=100" \
-        --jq '[.[] | select(.source_type == "Repository" and .name == "protect-main") | .id] | first // empty' 2>/dev/null) \
-      && [ -n "$id" ] && command -v jq > /dev/null && live=$(gh api "repos/$repo/rulesets/$id" 2>/dev/null) \
-      && jq -e 'any(.rules[]; .type == "pull_request")' <<< "$live" > /dev/null; then
-      if jq -e 'any(.rules[]; .type == "pull_request" and .parameters.require_code_owner_review)' <<< "$live" > /dev/null; then
-        echo "déjà là : relecture par les propriétaires (CODEOWNERS)"
-      else # only the fields the PUT accepts, as tools/template/require-check.sh
-        call "relecture par les propriétaires (CODEOWNERS)" codeowners -X PUT "repos/$repo/rulesets/$id" --input <(jq \
-          'with_entries(select(.key | IN("name", "target", "enforcement", "bypass_actors", "conditions", "rules")))
-          | .rules |= map(if .type == "pull_request" then .parameters.require_code_owner_review = true else . end)' <<< "$live")
-      fi
-    else
-      echo "refusé : lecture de protect-main pour CODEOWNERS" >&2; failed+=(codeowners)
-    fi
-  fi
 else
   ruleset=$(cat "$here/protect-main.json")
-  if $codeowners; then
-    ruleset=${ruleset/'"require_code_owner_review": false'/'"require_code_owner_review": true'}
-    [[ $ruleset == *'"require_code_owner_review": true'* ]] || { echo "protect-main.json a changé : CODEOWNERS non requis" >&2; exit 1; }
-  fi
   $is_template && ruleset=${ruleset/'{ "context": "Secrets (gitleaks)" }'/'{ "context": "Secrets (gitleaks)" }, { "context": "Modèle (rendu et vérifications)" }'}
   if $is_template && [[ $ruleset != *Modèle* ]]; then echo "protect-main.json a changé : « Modèle » non ajouté" >&2; exit 1; fi
   call "ruleset protect-main" ruleset -X POST "repos/$repo/rulesets" --input <(printf '%s\n' "$ruleset")
-  # the manual import brings protect-main.json as is: the code owners' flag is a second step
-  if $codeowners && [[ " ${failed[*]-} " == *" ruleset "* ]]; then failed+=(codeowners); fi
 fi
 
 if [ ${#failed[@]} -gt 0 ]; then

@@ -95,34 +95,11 @@ for answers in all-on all-off; do
   )
   echo "ok: $answers"
 done
-# setup-repo.sh against a fake gh: code owners' review required with .github/CODEOWNERS (HAS_TEAM) only.
-mkdir -p "$work/sr" && jq '. + {id: 7, source: "o/r"}' "$root/tools/template/protect-main.json" > "$work/sr/live.json"
-cat > "$work/sr/gh" <<'GH'
-#!/usr/bin/env bash
-prev=
-for a in "$@"; do [ "$prev" = --input ] && cat "$a" > "$OUT"; prev=$a; done
-case "$2" in
-  repos/o/r/rulesets) [ -z "${EXISTING:-}" ] || echo protect-main ;;
-  "repos/o/r/rulesets?"*) echo 7 ;;
-  repos/o/r/rulesets/7) cat "$LIVE" ;;
-esac
-GH
-chmod +x "$work/sr/gh"
-sr() { # sr <project> [EXISTING=1] : the ruleset sent, in $work/sr/out.json
-  rm -f "$work/sr/out.json"
-  (cd "$work/$1" && PATH="$work/sr:$PATH" OUT="$work/sr/out.json" LIVE="$work/sr/live.json" EXISTING="${2:-}" \
-    tools/template/setup-repo.sh o/r M > "$work/sr/log" 2>&1) || { cat "$work/sr/log"; echo "FAIL setup-repo: $1 failed"; exit 1; }
-}
-owners() { jq -r '.rules[] | select(.type == "pull_request") | .parameters.require_code_owner_review' "$work/sr/out.json"; }
+# CODEOWNERS with HAS_TEAM only, owned by REVIEWERS; protect-main requires their review (no-op without the file).
 if [ ! -f "$work/all-on/.github/CODEOWNERS" ] || [ -e "$work/all-off/.github/CODEOWNERS" ]; then echo "FAIL: CODEOWNERS only with HAS_TEAM"; exit 1; fi
 grep -qE '^/\.github/ +@alice @bob$' "$work/all-on/.github/CODEOWNERS" || { echo "FAIL: CODEOWNERS without REVIEWERS"; exit 1; }
-sr all-on; [ "$(owners)" = true ] || { echo "FAIL setup-repo: new ruleset without code owners' review"; exit 1; }
-sr all-off; [ "$(owners)" = false ] || { echo "FAIL setup-repo: code owners' review without CODEOWNERS"; exit 1; }
-sr all-on 1
-if [ "$(owners)" != true ] || jq -e 'has("id")' "$work/sr/out.json" > /dev/null; then echo "FAIL setup-repo: existing ruleset not updated"; exit 1; fi
-cp "$work/sr/out.json" "$work/sr/live.json"; sr all-on 1
-if [ -e "$work/sr/out.json" ] || ! grep -q '^déjà là : relecture' "$work/sr/log"; then echo "FAIL setup-repo: code owners' review not idempotent"; exit 1; fi
-sr all-off 1; [ ! -e "$work/sr/out.json" ] || { echo "FAIL setup-repo: ruleset changed without CODEOWNERS"; exit 1; }
+jq -e '.rules[] | select(.type == "pull_request") | .parameters.require_code_owner_review' "$root/tools/template/protect-main.json" > /dev/null \
+  || { echo "FAIL: protect-main.json does not require code owners' review"; exit 1; }
 
 # Second sync with the same version: nothing to do.
 bun "$root/tools/template/render.ts" sync --template "$work/tpl" --project "$work/all-on" --base "$work/tpl" | grep -v '^rendered ' && { echo "FAIL: second sync is not a no-op"; exit 1; }

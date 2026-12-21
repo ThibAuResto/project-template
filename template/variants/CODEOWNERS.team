@@ -1,8 +1,10 @@
 # Relecture selon le risque (docs/05-team.md). GitHub demande la relecture aux propriétaires d'un
 # fichier modifié ; avec « Require review from Code Owners » dans le ruleset protect-main
-# (tools/template/setup-repo.sh l'active), il refuse le merge sans l'approbation d'un propriétaire
-# autre que l'auteur. Limite : ce blocage ne vaut que sur un dépôt public, ou privé avec un plan
-# GitHub payant.
+# (tools/template/protect-main.json), il refuse le merge sans l'approbation d'un propriétaire
+# autre que l'auteur. Un ruleset importé avant ce fichier peut ne pas l'avoir : Settings > Rules >
+# Rulesets > protect-main > Require a pull request before merging, cocher « Require review from
+# Code Owners ». Limite : ce blocage ne vaut que sur un dépôt public, ou privé avec un plan GitHub
+# payant.
 #
 # Trois niveaux :
 #   - textes sans décision (README, livrables) : pas de relecture humaine une fois la CI verte ;
