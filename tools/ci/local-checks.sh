@@ -198,10 +198,7 @@ echo "aucun lockfile étranger à bun"
 step "Présentations"
 # chemins filtrés par git, pas par grep : git ls-files met un nom accentué entre guillemets et le code
 decks="$(git ls-files -- ':(icase)*.pptx' ':(icase,glob)**/slides.pdf')"
-if [ -n "$decks" ]; then
-  printf '%s\n' "$decks"
-  fail "pptx ou PDF de présentation suivi par git : une présentation se livre en HTML (git rm --cached <fichier>, puis skill presentation)"
-fi
+[ -z "$decks" ] || fail "pptx ou PDF de présentation suivi par git, une présentation se livre en HTML (git rm --cached <fichier>, puis skill presentation) :"$'\n'"$decks"
 echo "aucun pptx ni PDF de présentation suivi"
 
 printf '\nToutes les vérifications locales passent.\n'
