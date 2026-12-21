@@ -8,6 +8,7 @@ params:
   CURRENT_MILESTONE: Phase 1 — cadrage
   TEAM_MEMBERS: "| @alice | produit |\n| @bob | technique |"
   TRIAGE_OWNER: "@alice"
+  REVIEWERS: "@alice @bob"
   LEGAL_NOTICE: Sample App n’est affilié à aucune marque citée.
   LICENSE: Apache-2.0
 options:

@@ -23,13 +23,14 @@ params:
   - CURRENT_MILESTONE   # premier jalon GitHub
   - TEAM_MEMBERS        # lignes de tableau Markdown « | @login | rôle | »
   - TRIAGE_OWNER        # qui tranche le tri des idées (@login)
+  - REVIEWERS           # relecteurs de .github/CODEOWNERS, logins séparés par des espaces (« @alice @bob »)
   - LEGAL_NOTICE        # mention légale des documents et slides (vide si aucune)
   - LICENSE             # none | MIT | Apache-2.0
 
 options:
   - HAS_WEB_FRONT       # interface web : modern-web-guidance, playwright-cli, emil-design-eng, règles navigateur
   - HAS_PERSONAL_DATA   # données personnelles : RGPD, gdpr-data-handling, docs/07-privacy.md
-  - HAS_TEAM            # plusieurs personnes : 05-team en équipe, synthèse hebdo
+  - HAS_TEAM            # plusieurs personnes : 05-team en équipe, synthèse hebdo, CODEOWNERS
 
 files:
   # --- Claude Code : méthode, réglages, agents ---
@@ -90,6 +91,7 @@ files:
   - { path: tools/claude/weekly-summary.md, status: managed, when: HAS_TEAM }
   - { path: docs/05-team.md, status: seed, from: template/variants/05-team.team.md, when: HAS_TEAM }
   - { path: docs/05-team.md, status: seed, from: template/variants/05-team.solo.md, when: "!HAS_TEAM" }
+  - { path: .github/CODEOWNERS, status: seed, from: template/variants/CODEOWNERS.team, when: HAS_TEAM }
 
   # --- Verrou des skills tiers (`skills-lock.json` : un fichier par combinaison d'options) ---
   - { path: skills-lock.json, status: managed, when: "HAS_WEB_FRONT, HAS_PERSONAL_DATA" }

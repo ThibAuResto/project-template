@@ -40,6 +40,12 @@ Le minimum, pour tout le monde, est ce que GitHub et la CI imposent déjà :
 
 L'outillage Claude (`/task-start`, `/task-ship`, skills) est facultatif : chacun travaille avec ses outils.
 
-**Relecture** : relecture par une autre personne recommandée, de préférence le responsable du domaine touché. On peut s'en passer pour une PR petite ou urgente, à condition de le dire dans la PR. Un ADR ou un changement de `docs/` doit être relu. C'est l'auteur qui fusionne sa PR.
+**Relecture selon le risque**, décrite et appliquée par [`.github/CODEOWNERS`](../.github/CODEOWNERS) :
+
+- textes sans décision (`README.md`, `docs/deliverables/`) : pas de relecture humaine une fois la CI verte ;
+- changement ordinaire, `docs/` et ADR compris : un relecteur, de préférence le responsable du domaine touché ;
+- chemins risqués (garde-fous de `.claude/` et `tools/`, hooks git, détection des secrets, CI, ruleset, dev container, données personnelles) : deux relecteurs dès trois membres, l'autre membre à deux.
+
+GitHub refuse le merge sans l'approbation d'un propriétaire du fichier (« Require review from Code Owners » de `protect-main`) sur un dépôt public, ou privé avec un plan payant ; ailleurs, la règle tient par la relecture. C'est l'auteur qui fusionne sa PR.
 
 **Langue** : code, noms de fichiers, branches, commits et valeurs techniques (statuts d'ADR compris) en anglais. Le contenu des docs et des ADR peut être en français.

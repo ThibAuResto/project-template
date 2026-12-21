@@ -5,6 +5,7 @@
 #
 # Squash merge only (PR title as the commit), branches deleted on merge, labels, first milestone,
 # Dependabot alerts and security updates, ruleset protect-main (tools/template/protect-main.json).
+# protect-main requires a code owner's review: without .github/CODEOWNERS (option HAS_TEAM), no file has one.
 # --template also ticks "Template repository" and requires the template's own check, « Modèle (rendu et vérifications) ».
 # Idempotent: what already exists is left as is, except the template's labels, reset to its name,
 # color and description. GitHub's other default labels (duplicate, wontfix…) are kept.

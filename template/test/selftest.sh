@@ -95,6 +95,12 @@ for answers in all-on all-off; do
   )
   echo "ok: $answers"
 done
+# CODEOWNERS with HAS_TEAM only, owned by REVIEWERS; protect-main requires their review (no-op without the file).
+if [ ! -f "$work/all-on/.github/CODEOWNERS" ] || [ -e "$work/all-off/.github/CODEOWNERS" ]; then echo "FAIL: CODEOWNERS only with HAS_TEAM"; exit 1; fi
+grep -qE '^/\.github/ +@alice @bob$' "$work/all-on/.github/CODEOWNERS" || { echo "FAIL: CODEOWNERS without REVIEWERS"; exit 1; }
+jq -e '.rules[] | select(.type == "pull_request") | .parameters.require_code_owner_review' "$root/tools/template/protect-main.json" > /dev/null \
+  || { echo "FAIL: protect-main.json does not require code owners' review"; exit 1; }
+
 # Second sync with the same version: nothing to do.
 bun "$root/tools/template/render.ts" sync --template "$work/tpl" --project "$work/all-on" --base "$work/tpl" | grep -v '^rendered ' && { echo "FAIL: second sync is not a no-op"; exit 1; }
 echo "template self-test ok"
