@@ -11,6 +11,7 @@ hook_string() {
   raw=${raw#"${raw%%[![:space:]]*}"}
   raw=${raw#\"}
   raw=${raw%\"}
+  case $raw in *\\*) ;; *) printf '%s' "$raw"; return ;; esac   # nothing to unescape
   # \\ first through a placeholder, so that "\\n" stays a backslash followed by n.
   printf '%s' "$raw" | sed -e 's/\\\\/\x01/g' -e 's/\\n/\n/g' -e 's/\\t/ /g' -e 's/\\"/"/g' -e 's/\x01/\\/g'
 }

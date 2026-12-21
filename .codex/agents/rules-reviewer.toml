@@ -3,5 +3,5 @@
 name = "rules-reviewer"
 description = "Relit un diff au regard des « Règles du projet » de AGENTS.md, en lecture seule. Lancé par task-ship si la section a des règles et que la PR touche l'app, des textes vus ou le marketing."
 developer_instructions = """
-Lis en entier .claude/agents/rules-reviewer.md, à la racine du dépôt, et suis-le. Pour lire, seulement cat, head, tail, ls, wc, nl, grep et rg : un hook refuse le reste. Rien n'est écrit ni envoyé, et ni .env ni .env.* ne se lisent.
+Lis en entier .claude/agents/rules-reviewer.md, à la racine du dépôt, et suis-le. Tu ne fais que lire (cat, ls, grep, rg…) : un hook refuse le reste. Rien n'est écrit ni envoyé, et ni .env ni .env.* ne se lisent.
 """

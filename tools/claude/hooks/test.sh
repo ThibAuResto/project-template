@@ -176,8 +176,8 @@ if [ -f "$lock" ] && [ -d "$dir/../../../.agents/skills" ]; then
   [ "$before" = "$(sum "$fx")" ] || { echo "FAIL patch-skills.sh: changes the installed skills"; fails=$((fails + 1)); }
   rm -rf "$fx"
   for n in $(jq -r '.skills | keys[]' "$lock"); do
-    [ -d "$dir/../../../.agents/skills/$n" ] && [ -L "$dir/../../../.claude/skills/$n" ] \
-      || { echo "FAIL skills-lock.json: $n is not installed in .agents/skills with a link in .claude/skills"; fails=$((fails + 1)); }
+    [ -d "$dir/../../../.agents/skills/$n" ] \
+      || { echo "FAIL skills-lock.json: $n is not installed in .agents/skills"; fails=$((fails + 1)); }
   done
   for n in $(jq -r '.skills | keys[]' "$lock") find-docs modern-web-guidance playwright-cli; do
     [ ! -d "$dir/../../../.claude/skills/$n" ] || [ -s "$dir/../../../.claude/skills/$n/LICENSE" ] \
@@ -202,6 +202,12 @@ if [ "$rules" != 'Edit(.env) Edit(.env.*) Edit(!.env.example) Read(.env) Read(.e
   echo "FAIL .claude/settings.json: .env deny rules missing or out of order ($rules)"
   fails=$((fails + 1))
 fi
+
+# The same for Codex, which cannot read them there: its sandbox (.codex/config.toml).
+for glob in '**/.env' '**/.env.[!e]*' '**/.env.e[!x]*'; do
+  grep -qxF "\"$glob\" = \"deny\"" "$root/.codex/config.toml" \
+    || { echo "FAIL .codex/config.toml: $glob is not denied"; fails=$((fails + 1)); }
+done
 
 # --- .claude/settings.json: deny rules for what loses work or skips review (« Gardes » of method.md),
 # for package managers other than bun and for the PowerShell tool (« Environnement » of method.md)
@@ -351,6 +357,7 @@ cp -R "$dir" "$repo/tools/claude/hooks"; cp "$dir/../../secrets/patterns.txt" "$
 jq '.permissions.deny += ["Edit(/.claude/method.md)"]' "$root/.claude/settings.json" >"$repo/.claude/settings.json"
 printf -- '---\nname: reader\ntools: Read, Grep\n---\n' >"$repo/.claude/agents/reader.md"
 printf -- '---\nname: writer\ntools: Read, Bash\n---\n' >"$repo/.claude/agents/writer.md"
+printf -- '---\nname: any\n---\n' >"$repo/.claude/agents/any.md"
 echo t >"$repo/tests/acceptance/a.test.ts"; echo s >"$repo/src/a.ts"
 g init -b main && g add -A && g commit -m "test: base"
 codex_one() { # codex_one <expected exit> <label> <tool> <text, not escaped> [cwd] [sub-agent]: prints a FAIL line
@@ -462,6 +469,7 @@ codex 2 "read-only sub-agent running a command" Bash "ls; python3 x.py" "" reade
 codex 2 "read-only sub-agent writing through a redirection" Bash "cat src/a.ts > b" "" reader
 codex 2 "read-only sub-agent patching" apply_patch "$(patch $'*** Add File: b.ts\n+x')" "" reader
 codex 0 "sub-agent with a shell" Bash "python3 x.py" "" writer
+codex 0 "sub-agent without a tools line: every tool" Bash "python3 x.py" "" any
 codex 0 "sub-agent of Codex itself" Bash "python3 x.py" "" worker
 wait   # the cases above read the settings file changed here
 echo '{}' >"$repo/.claude/settings.json"

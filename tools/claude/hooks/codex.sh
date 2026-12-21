@@ -25,7 +25,8 @@ deny_rules() {
     sed -nE "s/^[[:space:]]*\"$1\((.*)\)\",?[[:space:]]*\$/\1/p"
 }
 
-# denied_path <Edit|Read> <path from the root>: gitignore-like, the last matching rule wins (`!` allows).
+# denied_path <rules of Edit or Read> <path from the root>: gitignore-like, the last matching rule wins
+# (`!` allows).
 denied_path() {
   local rule hit=1 no target
   while IFS= read -r rule; do
@@ -34,7 +35,7 @@ denied_path() {
     # shellcheck disable=SC2053 # the rule is a pattern
     [[ $target == $no ]] || continue
     if [ "$no" = "$rule" ]; then hit=0; else hit=1; fi
-  done < <(deny_rules "$1")
+  done <<<"$1"
   return "$hit"
 }
 
@@ -104,8 +105,23 @@ simple_commands() {
     }'
 }
 
+# Commands that show a file: checked against the Read rules, and allowed to a read-only sub-agent.
+readers='cat|head|tail|nl|wc'
+
+check_reads() { # check_reads <simple command> <folder it runs in>
+  local rules word words
+  # grep and rg are left out: they often name .env as a pattern. The sandbox (.codex/config.toml) stops them.
+  [[ $1 =~ ^($readers|less|more|sed)\  ]] || return 0
+  rules=$(deny_rules Read)
+  read -ra words <<<"$1"
+  for word in "${words[@]:1}"; do
+    word=$(from_root "${word//[\"\']/}" "$2")
+    if denied_path "$rules" "${word#"$root"/}"; then block "la lecture de ${word##*/} est interdite (règle deny Read de .claude/settings.json)."; fi
+  done
+}
+
 check_command() { # check_command <command line> <folder it runs in>
-  local rules cmd rule bare word words
+  local rules cmd rule bare
   rules=$(deny_rules Bash)
   [ -n "$rules" ] || block "aucune règle deny lue dans .claude/settings.json, les gardes ne peuvent pas tourner."
   while IFS= read -r cmd; do
@@ -121,34 +137,34 @@ check_command() { # check_command <command line> <folder it runs in>
     if [[ $cmd =~ ^([^ ]*/)?(ba|z|da|k|fi)?sh(\ [-+][^ ]*)*$ && $cmd != *' --version' ]]; then
       block "« $cmd » ouvre un shell dont les commandes échapperaient aux gardes : lance chaque commande directement."
     fi
-    # Read rules: the usual commands that show a file. The sandbox (.codex/config.toml) stops the others.
-    case $cmd in "cat "* | "head "* | "tail "* | "less "* | "more "* | "sed "*) ;; *) continue ;; esac
-    read -ra words <<<"$cmd"
-    for word in "${words[@]:1}"; do
-      word=${word//[\"\']/}
-      word=$(from_root "$word" "$2")
-      if denied_path Read "${word#"$root"/}"; then block "la lecture de ${word##*/} est interdite (règle deny Read de .claude/settings.json)."; fi
-    done
+    check_reads "$cmd" "$2"
   done < <(printf '%s' "$1" | simple_commands)
 }
 
-# check_read_only <command line>: for a sub-agent that has no shell in Claude Code.
-check_read_only() {
+# read_only_agent <name>: a sub-agent of .claude/agents/ whose `tools:` line names nothing that runs or writes.
+read_only_agent() {
+  local file=$root/.claude/agents/$1.md
+  [ -f "$file" ] && grep -qE '^tools: *[^ ]' "$file" && ! grep -qE '^tools:.*(Bash|Write|Edit)' "$file"
+}
+
+check_read_only() { # check_read_only <command line>: for such a sub-agent
   local cmd
   while IFS= read -r cmd; do
-    if [[ ! $cmd =~ ^(cat|head|tail|ls|wc|nl|grep|rg)(\ |$) || $cmd == *'>'* || $cmd == *--pre* ]]; then
-      block "« $cmd » : ce sous-agent est en lecture seule (cat, head, tail, ls, wc, nl, grep, rg, sans redirection)."
+    if [[ ! $cmd =~ ^($readers|ls|grep|rg)(\ |$) || $cmd == *'>'* || $cmd == *--pre* ]]; then
+      block "« $cmd » : ce sous-agent est en lecture seule (${readers//|/, }, ls, grep, rg, sans redirection)."
     fi
   done < <(printf '%s' "$1" | simple_commands)
 }
 
 check_patch() { # check_patch <patch> <folder its paths start from>
-  local path
+  local path rules
+  rules=$(deny_rules Edit)
   # Only the lines added: a secret already in a file can still be removed.
   sed -n 's/^+//p' <<<"$1" | bash "$here/guard-secrets.sh" || exit 2
   while IFS= read -r path; do
     path=$(from_root "${path%$'\r'}" "$2")
-    if denied_path Edit "${path#"$root"/}"; then block "${path#"$root"/} ne se modifie pas (règle deny Edit de .claude/settings.json)."; fi
+    if denied_path "$rules" "${path#"$root"/}"; then block "${path#"$root"/} ne se modifie pas (règle deny Edit de .claude/settings.json)."; fi
+    [[ $path == */acceptance/* ]] || continue   # the hook's own pre-filter: one process less per file
     path=${path//\\/\\\\}
     printf '{"tool_input":{"file_path":"%s"}}' "${path//\"/\\\"}" | bash "$here/guard-acceptance.sh" || exit 2
   done < <(sed -nE 's/^\*\*\* (Add File|Update File|Delete File|Move to): //p' <<<"$1")
@@ -160,25 +176,23 @@ case ${1:-} in
     cwd=$(hook_string "$json" cwd)
     text=$(hook_string "$json" command)
     [ -n "$text" ] || exit 0
-    # The sub-agents of .claude/agents/ whose tools hold no Bash; the name comes from Codex.
-    agent=$root/.claude/agents/$(hook_string "$json" agent_type | tr -cd 'A-Za-z0-9_-').md
-    read_only=false
-    if [ -f "$agent" ] && ! grep -qE '^tools:.*(Bash|Write|Edit)' "$agent"; then read_only=true; fi
+    agent=$(hook_string "$json" agent_type | tr -cd 'A-Za-z0-9_-')
     if [ "$(hook_string "$json" tool_name)" = apply_patch ]; then
-      [ "$read_only" = false ] || block "ce sous-agent est en lecture seule."
+      if read_only_agent "$agent"; then block "ce sous-agent est en lecture seule."; fi
       check_patch "$text" "${cwd:-$root}"
     else
       printf '%s' "$text" | bash "$here/guard-secrets.sh" || exit 2
       check_command "$text" "${cwd:-$root}"
-      [ "$read_only" = false ] || check_read_only "$text"
+      if read_only_agent "$agent"; then check_read_only "$text"; fi
     fi
     ;;
   start)
     echo "Gardes actives : hooks du projet approuvés, mêmes interdits qu'avec Claude Code."
     bash "$here/session-start.sh"
-    for f in .agents/method.md .claude/web.md .claude/privacy.md; do
-      if [ -f "$root/$f" ]; then printf '\n'; cat "$root/$f"; fi
-    done
+    # The @ imports of AGENTS.md, which Codex does not follow; method.md has its own event.
+    while IFS= read -r f; do
+      if [ -f "$root/$f" ] && [ "$f" != .claude/method.md ]; then printf '\n'; cat "$root/$f"; fi
+    done < <(echo .agents/method.md; sed -n 's/^@\([^ ~/][^ ]*\)$/\1/p' "$root/AGENTS.md")
     ;;
   method) cat "$root/.claude/method.md" ;;
   *) block "codex.sh attend pre, start ou method." ;;
