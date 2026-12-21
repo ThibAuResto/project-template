@@ -114,13 +114,14 @@ sr() { # sr <project> [EXISTING=1] : the ruleset sent, in $work/sr/out.json
     tools/template/setup-repo.sh o/r M > "$work/sr/log" 2>&1) || { cat "$work/sr/log"; echo "FAIL setup-repo: $1 failed"; exit 1; }
 }
 owners() { jq -r '.rules[] | select(.type == "pull_request") | .parameters.require_code_owner_review' "$work/sr/out.json"; }
-[ -f "$work/all-on/.github/CODEOWNERS" ] && [ ! -e "$work/all-off/.github/CODEOWNERS" ] || { echo "FAIL: CODEOWNERS only with HAS_TEAM"; exit 1; }
+if [ ! -f "$work/all-on/.github/CODEOWNERS" ] || [ -e "$work/all-off/.github/CODEOWNERS" ]; then echo "FAIL: CODEOWNERS only with HAS_TEAM"; exit 1; fi
 grep -qE '^/\.github/ +@alice @bob$' "$work/all-on/.github/CODEOWNERS" || { echo "FAIL: CODEOWNERS without REVIEWERS"; exit 1; }
 sr all-on; [ "$(owners)" = true ] || { echo "FAIL setup-repo: new ruleset without code owners' review"; exit 1; }
 sr all-off; [ "$(owners)" = false ] || { echo "FAIL setup-repo: code owners' review without CODEOWNERS"; exit 1; }
-sr all-on 1; [ "$(owners)" = true ] && ! jq -e 'has("id")' "$work/sr/out.json" > /dev/null || { echo "FAIL setup-repo: existing ruleset not updated"; exit 1; }
+sr all-on 1
+if [ "$(owners)" != true ] || jq -e 'has("id")' "$work/sr/out.json" > /dev/null; then echo "FAIL setup-repo: existing ruleset not updated"; exit 1; fi
 cp "$work/sr/out.json" "$work/sr/live.json"; sr all-on 1
-[ ! -e "$work/sr/out.json" ] && grep -q '^déjà là : relecture' "$work/sr/log" || { echo "FAIL setup-repo: code owners' review not idempotent"; exit 1; }
+if [ -e "$work/sr/out.json" ] || ! grep -q '^déjà là : relecture' "$work/sr/log"; then echo "FAIL setup-repo: code owners' review not idempotent"; exit 1; fi
 sr all-off 1; [ ! -e "$work/sr/out.json" ] || { echo "FAIL setup-repo: ruleset changed without CODEOWNERS"; exit 1; }
 
 # Second sync with the same version: nothing to do.
