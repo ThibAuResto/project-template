@@ -91,6 +91,7 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 | `CURRENT_MILESTONE` | premier jalon GitHub | `Phase 1 — cadrage` |
 | `TEAM_MEMBERS` | lignes de tableau Markdown, une par membre | `\| @alice \| produit \|` |
 | `TRIAGE_OWNER` | qui tranche le tri des idées | `@alice` |
+| `REVIEWERS` | relecteurs de `.github/CODEOWNERS` (avec `HAS_TEAM`), séparés par des espaces | `@alice @bob` |
 | `LEGAL_NOTICE` | mention légale des documents et slides, vide si aucune | |
 | `LICENSE` | `none`, `MIT` ou `Apache-2.0` | `none` |
 
@@ -98,7 +99,7 @@ Demandés au démarrage, gardés dans `.template-answers.yml` du projet, remplac
 |---|---|
 | `HAS_WEB_FRONT` | `.claude/web.md` (plateforme d'abord, support navigateur), `modern-web-guidance` et son hook, `playwright-cli`, `emil-design-eng` (les autres skills d'Emil s'installent au besoin), `.claude/launch.json` |
 | `HAS_PERSONAL_DATA` | `.claude/privacy.md`, `gdpr-data-handling`, `docs/07-privacy.md` |
-| `HAS_TEAM` | `docs/05-team.md` version équipe (sinon version solo), synthèse hebdo (`tools/claude/weekly-summary.md`) |
+| `HAS_TEAM` | `docs/05-team.md` version équipe (sinon version solo), synthèse hebdo (`tools/claude/weekly-summary.md`), `.github/CODEOWNERS` (relecture selon le risque) |
 
 ## Comment ça marche
 

@@ -1,0 +1,30 @@
+# Relecture selon le risque (docs/05-team.md). GitHub demande la relecture aux propriétaires d'un
+# fichier modifié ; avec « Require review from Code Owners » dans le ruleset protect-main
+# (tools/template/setup-repo.sh l'active), il refuse le merge sans l'approbation d'un propriétaire
+# autre que l'auteur. Limite : ce blocage ne vaut que sur un dépôt public, ou privé avec un plan
+# GitHub payant.
+#
+# Trois niveaux :
+#   - textes sans décision (README, livrables) : pas de relecture humaine une fois la CI verte ;
+#   - changement ordinaire, référence (docs/) et ADR compris : un relecteur ;
+#   - chemins risqués (garde-fous, CI, données personnelles) : deux relecteurs dès trois membres,
+#     l'autre membre à deux. GitHub ne compte pas les approbations par chemin : la règle est écrite ici.
+#
+# La dernière ligne qui correspond à un fichier l'emporte. Une ligne sans propriétaire n'en a aucun.
+# Chaque propriétaire doit avoir l'accès en écriture au dépôt.
+
+# Changement ordinaire : un relecteur.
+*                       {{REVIEWERS}}
+
+# Textes sans décision : pas de relecture humaine.
+/README.md
+/docs/deliverables/
+
+# Chemins risqués : deux relecteurs dès trois membres. Ajouter ici ceux de l'app qui touchent aux
+# données personnelles.
+/.github/               {{REVIEWERS}}
+/.claude/               {{REVIEWERS}}
+/.devcontainer/         {{REVIEWERS}}
+/tools/ci/              {{REVIEWERS}}
+/tools/claude/hooks/    {{REVIEWERS}}
+/docs/07-privacy.md     {{REVIEWERS}}
