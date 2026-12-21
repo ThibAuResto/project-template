@@ -262,6 +262,7 @@ rm -rf "$repo"
 repo=$(mktemp -d)
 g init -b main && mkdir -p "$repo/apps/a/tests/acceptance" "$repo/apps/a/src"
 echo t >"$repo/apps/a/tests/acceptance/login.test.ts"; echo n >"$repo/apps/a/tests/acceptance/n.ipynb"; echo s >"$repo/apps/a/src/a.ts"
+mkdir -p "$repo/apps/démo/acceptance"; echo t >"$repo/apps/a/tests/acceptance/été.test.ts"; echo t >"$repo/apps/démo/acceptance/a.test.ts"
 g add -A && g commit -m "test: base"
 echo d >"$repo/apps/a/tests/acceptance/draft.test.ts"
 accept() { # accept <expected exit> <label> <tool> <path key> <path> [project dir]
@@ -271,6 +272,9 @@ accept() { # accept <expected exit> <label> <tool> <path key> <path> [project di
 accept 2 "Edit of a committed acceptance test" Edit file_path "$repo/apps/a/tests/acceptance/login.test.ts"
 accept 2 "Write over a committed acceptance test" Write file_path "$repo/apps/a/tests/acceptance/login.test.ts"
 accept 2 "NotebookEdit of a committed acceptance notebook" NotebookEdit notebook_path "$repo/apps/a/tests/acceptance/n.ipynb"
+accept 2 "committed acceptance test with an accented name" Edit file_path "$repo/apps/a/tests/acceptance/été.test.ts"
+accept 2 "committed acceptance test in a folder with an accented name" Edit file_path "$repo/apps/démo/acceptance/a.test.ts"
+accept 0 "new acceptance test with an accented name" Write file_path "$repo/apps/a/tests/acceptance/thé.test.ts"
 accept 0 "Write of a new acceptance test" Write file_path "$repo/apps/a/tests/acceptance/new.test.ts"
 accept 0 "Edit of an acceptance test not committed yet" Edit file_path "$repo/apps/a/tests/acceptance/draft.test.ts"
 accept 0 "Edit of committed code" Edit file_path "$repo/apps/a/src/a.ts"
