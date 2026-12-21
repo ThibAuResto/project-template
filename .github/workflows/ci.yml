@@ -105,7 +105,16 @@ jobs:
       - name: Hooks Claude Code (garde des secrets, session-start)
         run: bash tools/claude/hooks/test.sh
       - name: Lockfiles (bun seulement, aucun lockfile npm, yarn ni pnpm suivi)
-        run: "! git ls-files | grep -E '(^|/)(package-lock\\.json|npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml)$'"
+        run: "! git -c core.quotePath=false ls-files | grep -E '(^|/)(package-lock\\.json|npm-shrinkwrap\\.json|yarn\\.lock|pnpm-lock\\.yaml)$'"
+      - name: Présentations (HTML seulement, aucun .pptx ni slides.pdf suivi)
+        run: |
+          # chemins filtrés par git, pas par grep : git ls-files met un nom accentué entre guillemets et le code
+          decks="$(git ls-files -- ':(icase)*.pptx' ':(icase,glob)**/slides.pdf')"
+          if [ -n "$decks" ]; then
+            printf '%s\n' "$decks"
+            echo "::error::pptx ou PDF de présentation suivi par git : une présentation se livre en HTML (skill presentation)."
+            exit 1
+          fi
       - name: "Hooks git (.githooks/ : message de commit, secrets indexés)"
         run: bun install --cwd tools/commitlint --frozen-lockfile && bash .githooks/test.sh
 

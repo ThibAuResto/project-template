@@ -23,8 +23,9 @@ dir=${path%/*}
 # whatever the spelling of the absolute path). Where git cannot answer (Windows side, where git
 # is never used), the path from the project folder, and an existing file counts as committed.
 if top=$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null) || top=$(git -C "$root" rev-parse --show-toplevel 2>/dev/null); then
-  rel=$(cd "$dir" 2>/dev/null && git ls-files --full-name --error-unmatch --with-tree=HEAD -- "${path##*/}" 2>/dev/null) \
-    || rel=$(cd "$top" && git ls-files --full-name --error-unmatch --with-tree=HEAD -- "$path" 2>/dev/null) || exit 0
+  # core.quotePath=false: git would quote an accented path, and HEAD:$rel would not exist.
+  rel=$(cd "$dir" 2>/dev/null && git -c core.quotePath=false ls-files --full-name --error-unmatch --with-tree=HEAD -- "${path##*/}" 2>/dev/null) \
+    || rel=$(cd "$top" && git -c core.quotePath=false ls-files --full-name --error-unmatch --with-tree=HEAD -- "$path" 2>/dev/null) || exit 0
   [[ $rel =~ (^|/)acceptance/ ]] || exit 0
   git -C "$top" cat-file -e "HEAD:$rel" 2>/dev/null || exit 0
 else
