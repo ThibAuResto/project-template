@@ -100,7 +100,7 @@ Idée reprise du skill `/done` de Melvynx/kit-cerveau-ia (commit `a12e0e5`) : un
 
 - **Plan sur l'issue** : au feu vert, `/task-start` commente le plan validé sur l'issue.
 - **Point d'étape avant la PR** : une ligne de `method.md` (« Mémoire »), sans nouveau skill, car chaque description est chargée à chaque session. Un skill seulement si la ligne n'est pas suivie.
-- **Préférences** : la même ligne dit où les écrire (`CLAUDE.md`, après accord, dans la PR en cours, hors de « Règles du projet » que `rules-reviewer` relit sur le code de l'app). Le plugin `task-observer` n'est pas ajouté.
+- **Préférences** : la même ligne dit où les écrire (`CLAUDE.md`, après accord, dans la PR en cours, hors de « Règles du projet » que `rules-reviewer` relit sur le code de l'app). Le plugin `task-observer` n'est pas ajouté. *Décision changée (#141, #160)* : dans `AGENTS.md`, et cette règle prime sur un plugin installé sur un compte.
 - **Écarté** : un fichier de mémoire dans le dépôt (diff dans chaque branche, contraire à « une issue, une branche, une PR »). La mémoire reste dans GitHub, `CLAUDE.md`, `docs/` et les ADR.
 
 ## Installer les skills tiers (#99, jalon v4)
@@ -175,3 +175,10 @@ Décidé par l'utilisateur le 2026-12-21.
 - **Hooks non approuvés** : Codex les ignore sans le dire. L'utilisateur accepte de les approuver une fois par machine ; le hook de début de session annonce « Gardes actives », et sans cette ligne `AGENTS.md` demande à Codex de s'arrêter. C'est une consigne, pas un blocage. Codex approuve chaque hook à part : cette ligne demande donc aussi d'essayer une commande interdite.
 - **Reste propre à Claude Code** : les plugins, `/simplify`, `/code-review`, `/security-review`, le suivi automatique des PR, le hook de fin de tour des sessions cloud et l'autorisation automatique de `modern-web-guidance`. Codex fait les relectures lui-même et le dit dans la PR.
 - **Écarté** : support limité au neutre (CI, docs, kits, skills) ; méthode recopiée dans `AGENTS.md` (deux textes qui divergent) ; seconde liste d'interdits au format de règles de Codex (idem) ; écriture de `.git` et réseau ouverts d'avance dans le bac à sable (Codex demande l'accord, comme Claude Code).
+
+## Méthode et skill `tdd` (#160, jalon v5)
+Décidé par l'utilisateur le 2026-12-22.
+
+- **Emplacement des tests** : `/task-start` nomme dans le plan l'interface par laquelle passe chaque test prévu, et le plan validé vaut accord. Pendant une issue, un emplacement absent du plan est choisi par l'agent et justifié dans la PR ; hors `/task-start`, `tdd` demande à l'utilisateur.
+- **Ordre** : un test à la fois, sauf les tests d'acceptation, écrits avant le code (#138).
+- **Écarté** : redemander en cours de travail, parce que l'utilisateur n'est pas là.
