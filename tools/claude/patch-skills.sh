@@ -2,7 +2,7 @@
 # Local touch-ups of the third-party skills installed by the `skills` CLI (see .claude/skills/SOURCES.md).
 # Run after every `skills add`, `install` or `update`; safe to run again. Usage: patch-skills.sh [project root]
 set -euo pipefail
-root=${1:-$(cd "$(dirname "$0")/../.." && pwd)}
+root=$(cd "${1:-$(dirname "$0")/../..}" && pwd)
 skills="$root/.agents/skills"
 patches="$root/tools/claude/skill-patches"
 [ -d "$skills" ] || exit 0
@@ -33,3 +33,20 @@ add_license() { # <licence file> <skill>...
 add_license mattpocock-skills.LICENSE grilling tdd domain-modeling diagnosing-bugs
 add_license emilkowalski-skills.LICENSE emil-design-eng
 add_license wshobson-agents.LICENSE gdpr-data-handling
+
+# Wording touch-ups: skill-patches/<skill>.patch, applied to a fresh copy and skipped when already there.
+# A patch that no longer fits means the source changed: redo or delete it (SOURCES.md), never drop it silently.
+stale=0
+for p in "$patches"/*.patch; do
+  [ -f "$p" ] || continue
+  s=$(basename "$p" .patch)
+  [ -d "$skills/$s" ] || continue
+  # The ceiling hides the project's repository: inside it, git apply silently skips paths it does not expect.
+  apply() { (cd -P "$skills/$s" && env -u GIT_DIR -u GIT_WORK_TREE GIT_CEILING_DIRECTORIES="$(cd -P .. && pwd)" git apply "$@" "$p"); }
+  if apply --reverse --check 2>/dev/null; then continue; fi
+  if ! apply; then
+    echo "patch-skills.sh: $s.patch no longer applies to $s, see .claude/skills/SOURCES.md" >&2
+    stale=1
+  fi
+done
+exit "$stale"
