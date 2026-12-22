@@ -172,7 +172,7 @@ if [ -f "$lock" ] && [ -d "$dir/../../../.agents/skills" ]; then
   fx=$(mktemp -d)
   mkdir -p "$fx/tools/claude" && cp -R "$dir/../skill-patches" "$fx/tools/claude/" && cp -R "$dir/../../../.agents" "$lock" "$fx/"
   before=$(sum "$fx")
-  bash "$dir/../patch-skills.sh" "$fx"
+  bash "$dir/../patch-skills.sh" "$fx" || { echo "FAIL patch-skills.sh: a touch-up no longer applies (see SOURCES.md)"; fails=$((fails + 1)); }
   [ "$before" = "$(sum "$fx")" ] || { echo "FAIL patch-skills.sh: changes the installed skills"; fails=$((fails + 1)); }
   rm -rf "$fx"
   for n in $(jq -r '.skills | keys[]' "$lock"); do
