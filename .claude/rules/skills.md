@@ -5,7 +5,7 @@ paths:
 ---
 # Écrire un skill
 
-Ne vaut que pour les skills maison : les skills tiers de `SOURCES.md` restent tels que leur source les livre.
+Ne vaut que pour les skills maison : les skills tiers de `SOURCES.md` restent tels que leur source les livre, sauf les retouches qui y sont décrites.
 
 La description est le seul texte chargé à chaque session : de 50 à 300 caractères, qui disent ce que fait le skill puis quand s'en servir, avec les mots que l'utilisateur emploierait. Le déroulé n'y a pas sa place.
 

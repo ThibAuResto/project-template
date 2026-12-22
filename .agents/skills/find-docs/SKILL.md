@@ -30,12 +30,6 @@ bunx ctx7@0.13.2 library <name> "<query>"
 bunx ctx7@0.13.2 docs <libraryId> "<query>"
 ```
 
-Optionally install globally if you prefer a bare `ctx7` command:
-
-```bash
-bun add -g ctx7@0.13.2
-```
-
 ## Workflow
 
 Two-step process: resolve the library name to an ID, then query docs with that ID.
@@ -48,9 +42,9 @@ bunx ctx7@0.13.2 library <name> "<query>"
 bunx ctx7@0.13.2 docs <libraryId> "<query>"
 ```
 
-You MUST call `library` first to obtain a valid library ID UNLESS the user explicitly provides a library ID in the format `/org/project` or `/org/project/version`.
+Call `library` first to get a valid library ID, unless the user provides one in the format `/org/project` or `/org/project/version`.
 
-IMPORTANT: Do not run these commands more than 3 times per question. If you cannot find what you need after 3 attempts, use the best result you have.
+Do not run these commands more than 3 times per question. If you cannot find what you need after 3 attempts, use the best result you have.
 
 ## Step 1: Resolve a Library
 

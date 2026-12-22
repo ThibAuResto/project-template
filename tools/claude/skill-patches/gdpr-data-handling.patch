@@ -1,0 +1,22 @@
+diff --git a/SKILL.md b/SKILL.md
+--- a/SKILL.md
++++ b/SKILL.md
+@@ -69,5 +69,5 @@ Detailed sections (starting with `## Implementation Patterns`) live in `referenc
+ - **Don't pre-check consent boxes** - Must be opt-in
+ - **Don't bundle consent** - Separate purposes separately
+ - **Don't retain indefinitely** - Define and enforce retention
+-- **Don't ignore DSARs** - 30-day response required
++- **Don't ignore DSARs** - response due within one month (Art. 12(3))
+ - **Don't transfer without safeguards** - SCCs or adequacy decisions
+diff --git a/references/details.md b/references/details.md
+--- a/references/details.md
++++ b/references/details.md
+@@ -533,7 +533,7 @@ class BreachNotificationHandler:
+ - [ ] Erasure request process implemented
+ - [ ] Portability export available
+ - [ ] Rectification process available
+-- [ ] Response within 30-day deadline
++- [ ] Response within one month (Art. 12(3))
+ 
+ ### Security
+ 

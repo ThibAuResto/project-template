@@ -12,6 +12,7 @@ Vient du modèle : **ne modifie pas ce fichier** (dans un projet, une règle `de
 - **Bugs récurrents** : `/recurring-bugs` toutes les 4 semaines environ, parce qu’un bug corrigé à la main revient tant qu’aucun test ni aucune règle ne l’arrête.
 - **Dans la même PR** : une décision changée (`docs/` ou ADR), une limite de plateforme découverte (« Limites connues » de `AGENTS.md`), parce que remise à plus tard, la référence reste fausse et la limite se redécouvre.
 - **Doc de librairie** jamais de mémoire (`find-docs`), parce que les API changent plus vite que la mémoire du modèle. Pas de serveur MCP si une CLI suffit, parce qu’un serveur charge ses outils dans chaque session et ouvre un accès de plus ; sinon, sa raison dans un ADR.
+- **Glossaire et ADR des skills tiers** : quand un skill tiers (`domain-modeling`, `tdd`, `diagnosing-bugs`) parle de `GLOSSARY.md`, c’est `docs/04-glossary.md`, et un ADR suit `docs/adr/template.md`, parce que ces skills sont écrits pour d’autres dépôts et qu’un second glossaire divergerait du premier.
 
 ## Gardes
 - **Jamais de merge** : l'auteur merge après relecture, et un merge par l'agent la sauterait. Rien poussé sur `main` sans accord, parce que `main` est la branche que le déploiement suit (`deploy.yml`) et que rien n’y est relu avant.

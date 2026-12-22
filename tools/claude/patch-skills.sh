@@ -33,3 +33,18 @@ add_license() { # <licence file> <skill>...
 add_license mattpocock-skills.LICENSE grilling tdd domain-modeling diagnosing-bugs
 add_license emilkowalski-skills.LICENSE emil-design-eng
 add_license wshobson-agents.LICENSE gdpr-data-handling
+
+# Wording touch-ups: skill-patches/<skill>.patch, applied to a fresh copy and skipped when already there.
+# A patch that no longer fits means the source changed: redo or delete it (SOURCES.md), never drop it silently.
+# GIT_DIR=/dev/null: inside a repository, git apply silently skips paths it does not expect.
+apply() { GIT_DIR=/dev/null git -C "$skills/$s" apply "$@" <"$p"; }
+stale=0
+for p in "$patches"/*.patch; do
+  s=$(basename "$p" .patch)
+  [ -d "$skills/$s" ] || continue
+  if ! apply --reverse --check 2>/dev/null && ! apply; then
+    echo "patch-skills.sh: $s.patch no longer applies to $s, see .claude/skills/SOURCES.md" >&2
+    stale=1
+  fi
+done
+exit "$stale"
