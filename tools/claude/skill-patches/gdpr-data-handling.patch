@@ -8,3 +8,15 @@ diff --git a/SKILL.md b/SKILL.md
 -- **Don't ignore DSARs** - 30-day response required
 +- **Don't ignore DSARs** - response due within one month (Art. 12(3))
  - **Don't transfer without safeguards** - SCCs or adequacy decisions
+diff --git a/references/details.md b/references/details.md
+--- a/references/details.md
++++ b/references/details.md
+@@ -533,7 +533,7 @@ class BreachNotificationHandler:
+ - [ ] Erasure request process implemented
+ - [ ] Portability export available
+ - [ ] Rectification process available
+-- [ ] Response within 30-day deadline
++- [ ] Response within one month (Art. 12(3))
+ 
+ ### Security
+ 

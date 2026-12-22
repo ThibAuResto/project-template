@@ -533,7 +533,7 @@ class BreachNotificationHandler:
 - [ ] Erasure request process implemented
 - [ ] Portability export available
 - [ ] Rectification process available
-- [ ] Response within 30-day deadline
+- [ ] Response within one month (Art. 12(3))
 
 ### Security
 
