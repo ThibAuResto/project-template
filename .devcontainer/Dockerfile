@@ -5,7 +5,7 @@
 # Debian, not Ubuntu: its `chromium` package is a real one (Ubuntu's is a snap), for arm64.
 # Images pinned by tag and digest, bumped by Dependabot (docker ecosystem). Dependabot only
 # rewrites FROM lines, so tools come from named stages, not `COPY --from=<image>`.
-FROM oven/bun:1.4.5@sha256:3aa040e5445efa09d75bb428a64ba50db13e2b3ac9b6b0c7f145615f62b2ee18 AS bun
+FROM oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8 AS bun
 FROM node:24.23.0-bookworm-slim@sha256:f3690d9da7fcdea20facb2f14f08cbd0f6e442164d8b4bae44f11e850597b48f AS node
 FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
