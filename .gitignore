@@ -24,8 +24,9 @@ __pycache__/
 .idea/
 .vscode/
 
-# Claude Code, personal settings
+# Claude Code: personal settings, worktrees of the subagents (/big-task)
 .claude/settings.local.json
+.claude/worktrees/
 
 # playwright-cli output (snapshots, console logs, screenshots)
 .playwright-cli/
