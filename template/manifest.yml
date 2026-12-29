@@ -65,6 +65,8 @@ files:
   - { path: .claude/skills/task-start, status: managed }
   - { path: .agents/skills/task-ship/, status: managed }
   - { path: .claude/skills/task-ship, status: managed }
+  - { path: .agents/skills/big-task/, status: managed }
+  - { path: .claude/skills/big-task, status: managed }
   - { path: .agents/skills/idea/, status: managed }
   - { path: .claude/skills/idea, status: managed }
   - { path: .agents/skills/issue/, status: managed }

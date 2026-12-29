@@ -182,3 +182,11 @@ Décidé par l'utilisateur le 2026-12-22.
 - **Emplacement des tests** : `/task-start` nomme dans le plan l'interface par laquelle passe chaque test prévu, et le plan validé vaut accord. Pendant une issue, un emplacement absent du plan est choisi par l'agent et justifié dans la PR ; hors `/task-start`, `tdd` demande à l'utilisateur.
 - **Ordre** : un test à la fois, sauf les tests d'acceptation, écrits avant le code (#138).
 - **Écarté** : redemander en cours de travail, parce que l'utilisateur n'est pas là.
+
+## Grosses demandes : `/big-task` (#163, jalon v5)
+Décidé par l'utilisateur le 2026-12-29, sur le modèle de Boris Cherny (créateur de Claude Code), qui donne de grosses tâches à répartir entre des sous-agents.
+
+- **Un skill à part** : `/task-start` reste l'entrée pour une issue. `/big-task` découpe, demande un seul feu vert pour tout, puis confie chaque issue indépendante à un sous-agent dans son worktree. Une issue, une branche, une PR ; l'utilisateur merge.
+- **Gardes vérifiées** : les hooks et les règles `deny` de `.claude/settings.json` valent aussi pour les sous-agents ([doc](https://code.claude.com/docs/en/sub-agents)), essayé avant l'ajout. Ils ne valent pas dans les sessions cloud de Projects ([doc](https://code.claude.com/docs/en/claude-projects)) : le skill ne s'y lance pas.
+- **Dépendances** : une issue qui dépend d'une PR attend son merge.
+- **Écarté** : branches posées l'une sur l'autre (au squash, il faudrait réécrire l'historique poussé) ; une seule PR pour toute la demande (trop grosse à relire et à annuler) ; plus de trois agents à la fois (ils partagent la machine, ses ports et sa base).
