@@ -4,7 +4,7 @@ Un choix, pas une liste à dérouler : prends ce que le changement peut casser, 
 
 | Famille | Essais |
 |---|---|
-| Saisie | vide, espaces seuls, énorme (10 000 caractères), un mot sans espace, accents, emoji, écriture de droite à gauche, `<b>` et guillemets, collé au lieu de tapé |
+| Saisie | vide, espaces seuls, énorme (10 000 caractères), la plus longue encore acceptée, un mot sans espace, accents, emoji, écriture de droite à gauche, `<b>` et guillemets, collé au lieu de tapé |
 | Nombre et date | 0, négatif, décimal, virgule et point, très grand, changement d'année ou d'heure |
 | Répétition | double clic, même envoi deux fois, deux onglets sur la même donnée |
 | Interruption | « Précédent » puis « Suivant », rechargement pendant un envoi, Échap ou Ctrl+C au milieu, relance après un arrêt brutal |
@@ -16,13 +16,15 @@ Un choix, pas une liste à dérouler : prends ce que le changement peut casser, 
 ## Dans un navigateur
 Avec `playwright-cli` (la commande exacte est dans `.claude/web.md`). Une session par configuration (`-s=<nom>`) garde ses cookies à part : utile pour deux rôles à la fois.
 
-- **Téléphone** : `resize 390 844` ; **ordinateur** : `resize 1440 900`. Regarde la capture : débordement, texte coupé, bouton hors de l'écran.
-- **Sombre** : `run-code "async page => { await page.emulateMedia({ colorScheme: 'dark' }); }"`.
-- **Clavier seul** : `press Tab`, `press Enter`, `press Escape` ; le focus reste visible et dans l'ordre.
+- **Navigateur introuvable** : `open --config=<fichier>`, avec dans `browser.launchOptions.executablePath` celui de `CHROME_PATH` (session cloud) ou un Chromium de `~/.cache/ms-playwright/`.
+- **Téléphone** : `resize 390 844` ; **ordinateur** : `resize 1440 900`. Regarde la capture, et mesure ce qu'elle cache : la page déborde si `document.documentElement.scrollWidth` dépasse `innerWidth`.
+- **Sombre** : `set-color-scheme dark`. Croise sombre et téléphone avec les messages d'erreur et les longues valeurs, pas seulement avec l'écran au repos : c'est là que ça casse. Un texte a un contraste d'au moins 4,5.
+- **Clavier seul** : `press Tab`, `press Enter`, `press Escape` ; à chaque Tab, le focus se voit et suit l'ordre de lecture.
+- **Double clic, attente** : clic, 300 ms, lecture de l'écran et compte des requêtes dans un seul `run-code`. En commandes séparées, la réponse est déjà arrivée et l'essai ne prouve rien.
 - **Panne** : `route "**/api/**" --status=500`, puis `unroute`. **Hors ligne** : `run-code "async page => { await page.context().setOffline(true); }"`.
 - **Lent** : `run-code "async page => { await page.route('**/api/**', async route => { await new Promise(r => setTimeout(r, 5000)); await route.continue(); }); }"`.
 - **Console** : `console` après chaque parcours. Une erreur attendue (un 401 voulu) se dit ; les autres sont des bugs.
 - **Temps d'affichage** : dans un seul `run-code`, note `Date.now()`, clique, attends le contenu (`waitFor`), note la différence. Cinq fois, et donne la médiane et le pire : une mesure seule ne dit rien.
 
 ## En session cloud
-Le navigateur, Docker, Postgres et Redis sont déjà dans l'image, mais rien ne tourne : lance le service avant l'app. Il n'y a pas de dev container. Si `playwright-cli` ne trouve pas de navigateur, donne-lui celui de `CHROME_PATH` par un fichier passé à `open --config` (`browser.launchOptions.executablePath`).
+Le navigateur, Docker, Postgres et Redis sont déjà dans l'image, mais rien ne tourne : lance le service avant l'app. Il n'y a pas de dev container.
